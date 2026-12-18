@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk — Administrasi Guru</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .auth-shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      background:
+        radial-gradient(circle at 12% 15%, #dbeafe 0%, transparent 42%),
+        radial-gradient(circle at 88% 85%, #e0f2fe 0%, transparent 40%),
+        var(--bg);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 26px;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.08);
+    }
+    .auth-logos {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .auth-logos img {
+      height: 54px;
+      max-width: 80px;
+      object-fit: contain;
+    }
+    .auth-logo-fallback {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+    .auth-header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .auth-instansi {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+    .auth-school {
+      font-size: 1.28rem;
+      margin: 0;
+      color: var(--text);
+    }
+    .auth-subtitle {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 6px 0 0;
+    }
+    .google-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #1e293b;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .google-btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    .google-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .auth-alert {
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+    }
+    .auth-alert-warning {
+      background: var(--warning-bg);
+      color: #92400e;
+      border-color: #fde68a;
+    }
+    .auth-alert-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    .auth-alert-info {
+      background: #eff6ff;
+      color: #1e40af;
+      border-color: #bfdbfe;
+    }
+    .account-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .account-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .account-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .account-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .account-info strong {
+      display: block;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .account-info small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .state-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .auth-features {
+      margin: 20px 0 0;
+      padding: 14px 0 0;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 6px;
+      font-size: 0.81rem;
+      color: var(--muted);
+    }
+    .auth-features div::before {
+      content: '✓';
+      color: var(--success);
+      font-weight: 700;
+      margin-right: 7px;
+    }
+    .auth-footnote {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+    .loading-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid #cbd5e1;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 480px) {
+      .state-actions { grid-template-columns: 1fr; }
+      .auth-card { padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="auth-shell">
+    <div>
+      <section class="auth-card" aria-live="polite">
+        <div class="auth-logos" id="brandingLogos">
+          <div class="auth-logo-fallback">S</div>
+        </div>
+
+        <header class="auth-header">
+          <p class="auth-instansi hidden" id="brandingInstansi"></p>
+          <h1 class="auth-school" id="brandingSchool">Administrasi Guru</h1>
+          <p class="auth-subtitle" id="brandingSubtitle">
+            Sistem Terpadu Kaldik, Modul RPM, Prota/Promes, RME & Administrasi Siswa
+          </p>
+        </header>
+
+        <div id="authNotice" class="hidden"></div>
+
+        <!-- Status Loading -->
+        <div id="viewLoading" class="loading-row">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Memeriksa sesi login...</span>
+        </div>
+
+        <!-- Tampilan Login Google -->
+        <div id="viewLogin" class="hidden">
+          <button type="button" class="google-btn" id="googleLoginBtn">
+            <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+              <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+              <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+              <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+            </svg>
+            <span id="googleBtnText">Masuk dengan Google</span>
+          </button>
+
+          <div class="auth-features">
+            <div>Akun baru akan menunggu verifikasi manual oleh Admin sekolah</div>
+            <div>Data identitas guru & sekolah tersinkron otomatis di setiap dokumen</div>
+            <div>Daftar nilai bersifat privat khusus milik guru bersangkutan</div>
+          </div>
+        </div>
+
+        <!-- Tampilan Pending / Nonaktif / Error Profil -->
+        <div id="viewStatus" class="hidden">
+          <div class="account-box" id="accountBox"></div>
+          <div id="statusMessage" class="auth-alert auth-alert-warning"></div>
+          <div class="state-actions">
+            <button type="button" class="btn btn-primary" id="recheckStatusBtn">Cek Status Lagi</button>
+            <button type="button" class="btn btn-secondary" id="switchAccountBtn">Keluar / Ganti Akun</button>
+          </div>
+        </div>
+      </section>
+
+      <p class="auth-footnote" id="authFootnote">Portal Internal Sekolah · Dilindungi Supabase Auth & RLS</p>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script>
+    (function () {
+      const esc = (str) => String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+      const els = {
+        logos: document.getElementById('brandingLogos'),
+        instansi: document.getElementById('brandingInstansi'),
+        school: document.getElementById('brandingSchool'),
+        subtitle: document.getElementById('brandingSubtitle'),
+        notice: document.getElementById('authNotice'),
+        loading: document.getElementById('viewLoading'),
+        login: document.getElementById('viewLogin'),
+        status: document.getElementById('viewStatus'),
+        googleBtn: document.getElementById('googleLoginBtn'),
+        googleText: document.getElementById('googleBtnText'),
+        accountBox: document.getElementById('accountBox'),
+        statusMsg: document.getElementById('statusMessage'),
+        recheckBtn: document.getElementById('recheckStatusBtn'),
+        switchBtn: document.getElementById('switchAccountBtn'),
+        footnote: document.getElementById('authFootnote'),
+      };
+
+      function showView(name) {
+        els.loading.classList.toggle('hidden', name !== 'loading');
+        els.login.classList.toggle('hidden', name !== 'login');
+        els.status.classList.toggle('hidden', name !== 'status');
+      }
+
+      function showNotice(html, type = 'info') {
+        els.notice.className = `auth-alert auth-alert-${type}`;
+        els.notice.innerHTML = html;
+      }
+
+      function clearNotice() {
+        els.notice.className = 'hidden';
+        els.notice.innerHTML = '';
+      }
+
+      function isSupabaseConfigured() {
+        const url = window.APP_CONFIG?.supabaseUrl || '';
+        const key = window.APP_CONFIG?.supabaseAnonKey || '';
+        return Boolean(
+          window.sb &&
+          url.startsWith('https://') &&
+          !url.includes('GANTI-PROJECT-ID') &&
+          !key.includes('GANTI-ANON')
+        );
+      }
+
+      async function renderBranding() {
+        const branding = await window.AppAuth.loadPublicBranding();
+        if (!branding) return;
+
+        const pemdaUrl = branding.logo_pemda_path
+          ? window.AppAuth.getBrandingUrl(branding.logo_pemda_path)
+          : '';
+        const sekolahUrl = branding.logo_sekolah_path
+          ? window.AppAuth.getBrandingUrl(branding.logo_sekolah_path)
+          : '';
+
+        if (pemdaUrl || sekolahUrl) {
+          els.logos.innerHTML = [
+            pemdaUrl ? `<img src="${esc(pemdaUrl)}" alt="Logo Pemda">` : '',
+            sekolahUrl ? `<img src="${esc(sekolahUrl)}" alt="Logo Sekolah">` : '',
+          ].join('');
+        } else {
+          const initial = (branding.nama_sekolah || 'S').trim().slice(0, 1).toUpperCase();
+          els.logos.innerHTML = `<div class="auth-logo-fallback">${esc(initial)}</div>`;
+        }
+
+        if (branding.instansi_induk) {
+          els.instansi.textContent = branding.instansi_induk;
+          els.instansi.classList.remove('hidden');
+        }
+        if (branding.nama_sekolah) {
+          els.school.textContent = branding.nama_sekolah;
+          document.title = `Masuk — ${branding.nama_sekolah}`;
+        }
+        if (branding.kabupaten_kota) {
+          els.footnote.textContent = `${branding.nama_sekolah || 'Portal Sekolah'} · ${branding.kabupaten_kota}`;
+        }
+      }
+
+      function renderAccountBox(profile, userEmail) {
+        const nama = profile?.nama_lengkap || userEmail || 'Pengguna Google';
+        const email = profile?.email || userEmail || '-';
+        const avatar = profile?.avatar_url;
+        const badgeText = profile?.status === 'nonaktif'
+          ? 'Nonaktif'
+          : profile?.status === 'pending'
+            ? 'Menunggu Verifikasi'
+            : 'Perlu Cek';
+        const badgeStyle = profile?.status === 'nonaktif'
+          ? 'background:#fee2e2;color:#b91c1c;'
+          : 'background:#fef3c7;color:#b45309;';
+
+        els.accountBox.innerHTML = `
+          <div class="account-avatar">
+            ${avatar
+              ? `<img src="${esc(avatar)}" alt="Avatar" referrerpolicy="no-referrer">`
+              : esc(nama.slice(0, 1).toUpperCase())
+            }
+          </div>
+          <div class="account-info">
+            <strong>${esc(nama)}</strong>
+            <small>${esc(email)}</small>
+          </div>
+          <span class="badge" style="${badgeStyle}">${esc(badgeText)}</span>`;
+      }
+
+      async function checkSessionAndProfile() {
+        clearNotice();
+        showView('loading');
+
+        const { data: { session }, error: sessErr } = await window.sb.auth.getSession();
+        if (sessErr || !session) {
+          const state = new URLSearchParams(window.location.search).get('state');
+          if (state === 'error') {
+            showNotice('Terjadi kendala saat memverifikasi akun. Silakan masuk kembali.', 'danger');
+          }
+          showView('login');
+          return;
+        }
+
+        const { data: profile, error: profErr } = await window.sb
+          .from('profiles')
+          .select('id, email, nama_lengkap, avatar_url, role, status')
+          .eq('id', session.user.id)
+          .single();
+
+        if (profErr || !profile) {
+          renderAccountBox(null, session.user.email);
+          els.statusMsg.className = 'auth-alert auth-alert-danger';
+          els.statusMsg.innerHTML =
+            '<strong>Profil belum ditemukan.</strong> Pastikan skema <code>supabase/schema.sql</code> sudah dijalankan lalu coba tekan <em>Cek Status Lagi</em>.';
+          showView('status');
+          return;
+        }
+
+        if (profile.status === 'aktif') {
+          window.location.href = 'index.html';
+          return;
+        }
+
+        renderAccountBox(profile, session.user.email);
+
+        if (profile.status === 'pending') {
+          els.statusMsg.className = 'auth-alert auth-alert-warning';
+          els.statusMsg.innerHTML =
+            '<strong>Menunggu Persetujuan Admin.</strong> Akun Google Anda sudah tercatat, tetapi akses ke Kaldik, dokumen, dan data siswa baru dibuka setelah Admin sekolah mengaktifkan akun Anda.';
+        } else {
+          els.statusMsg.className = 'auth-alert auth-alert-danger';
+          els.statusMsg.innerHTML =
+            '<strong>Akun Dinonaktifkan.</strong> Akses untuk akun ini sedang ditutup. Silakan hubungi Admin sekolah apabila ini sebuah kekeliruan.';
+        }
+        showView('status');
+      }
+
+      els.googleBtn.addEventListener('click', async () => {
+        clearNotice();
+        els.googleBtn.disabled = true;
+        els.googleText.textContent = 'Mengarahkan ke Google...';
+        try {
+          await window.AppAuth.signInWithGoogle();
+        } catch (err) {
+          showNotice('Gagal memulai login Google: ' + esc(err.message), 'danger');
+          els.googleBtn.disabled = false;
+          els.googleText.textContent = 'Masuk dengan Google';
+        }
+      });
+
+      els.recheckBtn.addEventListener('click', async () => {
+        els.recheckBtn.disabled = true;
+        await checkSessionAndProfile();
+        els.recheckBtn.disabled = false;
+      });
+
+      els.switchBtn.addEventListener('click', async () => {
+        await window.sb.auth.signOut();
+        if (window.location.search) {
+          history.replaceState({}, '', 'login.html');
+        }
+        clearNotice();
+        showView('login');
+      });
+
+      document.addEventListener('DOMContentLoaded', async () => {
+        if (!isSupabaseConfigured()) {
+          showNotice(
+            '<strong>Konfigurasi Supabase belum diisi.</strong> Lengkapi <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> di file <code>assets/js/supabase-client.js</code> terlebih dahulu.',
+            'danger'
+          );
+          els.googleBtn.disabled = true;
+          showView('login');
+          return;
+        }
+        await renderBranding();
+        await checkSessionAndProfile();
+      });
+    })();
+  </script>
+</body>
+</html>
