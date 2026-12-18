@@ -1,7 +1,7 @@
 (function () {
   // Ganti dua nilai berikut dari Dashboard Supabase -> Project Settings -> API
-  const SUPABASE_URL = 'https://GANTI-PROJECT-ID.supabase.co';
-  const SUPABASE_ANON_KEY = 'GANTI-ANON-OR-PUBLISHABLE-KEY';
+  const SUPABASE_URL = 'https://dacdozomdjorfbdsdwtq.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_G1rclOHZD03AO-Pew3dcVA_hmbhlnjP';
 
   if (!window.supabase || typeof window.supabase.createClient !== 'function') {
     console.error('SDK @supabase/supabase-js v2 belum dimuat.');
