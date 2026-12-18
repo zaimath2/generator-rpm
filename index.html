@@ -3,336 +3,1100 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Beranda — Generator RPM &amp; Suite Perangkat Ajar Guru</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: { rpm: { dark: '#065f46', emerald: '#047857', navy: '#0f172a' } }
-        }
-      }
+  <title>Beranda — Administrasi Guru</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .hero-card {
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 60%, #0f172a 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 22px 24px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
     }
-  </script>
-  <link rel="stylesheet" href="assets/styles.css">
-  <style id="dynamicPrintPageSize">@page { size: 21cm 29.7cm; margin: 1cm; }</style>
+    .hero-eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      margin: 0 0 4px;
+    }
+    .hero-title {
+      margin: 0;
+      font-size: 1.45rem;
+      line-height: 1.25;
+    }
+    .hero-sub {
+      margin: 6px 0 0;
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    .period-controls {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+    .period-controls label {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .period-controls select {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: #fff;
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* Banner Notifikasi Kontekstual */
+    .notice-stack {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .notice-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.88rem;
+    }
+    .notice-warning {
+      background: var(--warning-bg);
+      border-color: #fde68a;
+      color: #92400e;
+    }
+    .notice-info {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+    .notice-banner strong { font-weight: 700; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 1.55rem; font-weight: 800; line-height: 1.15; color: var(--text); }
+    .kpi-foot { font-size: 0.76rem; color: var(--muted); }
+    .kpi-private {
+      background: #f8fafc;
+      border-style: dashed;
+      border-color: #cbd5e1;
+    }
+
+    /* Section Card & Tabs */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .panel-head h2 { margin: 0; font-size: 1.08rem; }
+    .panel-head p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+
+    .tab-bar {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.is-active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Charts Layout */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .chart-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      background: #fcfdff;
+      display: flex;
+      flex-direction: column;
+    }
+    .chart-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      color: var(--text);
+    }
+    .donut-wrap {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      margin: 4px auto 12px;
+    }
+    .donut-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      text-align: center;
+    }
+    .donut-center strong { font-size: 1.6rem; line-height: 1.1; }
+    .donut-center span { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    .donut-caption {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .legend-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    /* Vertical Stacked Bar Chart */
+    .vbar-chart {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      align-items: end;
+      min-height: 196px;
+      padding: 16px 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .vbar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .vbar-total { font-size: 0.78rem; font-weight: 700; color: var(--text); }
+    .vbar-track {
+      width: 100%;
+      max-width: 62px;
+      height: 145px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background: #f1f5f9;
+      border-radius: 8px 8px 4px 4px;
+      overflow: hidden;
+      position: relative;
+    }
+    .vbar-seg {
+      width: 100%;
+      transition: height 0.35s ease;
+    }
+    .seg-final { background: #16a34a; }
+    .seg-draft { background: #f59e0b; }
+    .seg-primary { background: #2563eb; }
+    .vbar-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+      margin-top: 6px;
+    }
+    .vbar-sub {
+      font-size: 0.71rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* School Progress Per Guru Table */
+    .table-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 18px 0 10px;
+    }
+    .table-tools input {
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font: inherit;
+      font-size: 0.85rem;
+      min-width: 240px;
+    }
+    .table-wrap { overflow-x: auto; }
+    .prog-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    .prog-table th, .prog-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    .prog-table th {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      background: #f8fafc;
+    }
+    .count-pill {
+      display: inline-block;
+      min-width: 34px;
+      text-align: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .count-ok { background: var(--success-bg); color: var(--success); }
+    .count-zero { background: #f1f5f9; color: #94a3b8; }
+    .mini-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 120px;
+    }
+    .mini-bar {
+      flex: 1;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .mini-bar > span {
+      display: block;
+      height: 100%;
+      background: #16a34a;
+      border-radius: 999px;
+    }
+
+    /* Module Catalog Grid */
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .mod-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+    }
+    .mod-card:hover {
+      border-color: #93c5fd;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+      transform: translateY(-1px);
+    }
+    .mod-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mod-tag {
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--primary);
+    }
+    .mod-tag-private { background: #f1f5f9; color: #334155; }
+    .mod-tag-admin { background: #ede9fe; color: #5b21b6; }
+    .mod-tag-kepsek { background: #e0f2fe; color: #075985; }
+    .mod-card h3 { margin: 2px 0 0; font-size: 1rem; }
+    .mod-card p { margin: 0; font-size: 0.83rem; color: var(--muted); flex: 1; }
+    .mod-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .mod-link {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: #eff6ff;
+      border: 0;
+      cursor: pointer;
+    }
+    .mod-link:hover { background: #dbeafe; }
+    .mod-link-alt {
+      background: #f8fafc;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .mod-link-alt:hover { background: #f1f5f9; }
+
+    /* Alur 3 Langkah */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .step-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #fcfdff;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      display: grid;
+      place-items: center;
+      margin-bottom: 8px;
+    }
+    .step-card strong { display: block; font-size: 0.92rem; margin-bottom: 4px; }
+    .step-card p { margin: 0; font-size: 0.82rem; color: var(--muted); }
+
+    .privacy-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 12px 0 0;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .charts-grid { grid-template-columns: 1fr; }
+      .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .module-grid, .steps-grid { grid-template-columns: 1fr; }
+      .vbar-chart { gap: 8px; }
+      .table-tools input { min-width: 100%; }
+    }
+  </style>
 </head>
-<body data-page="home" class="text-slate-800 antialiased min-h-screen flex flex-col">
+<body>
+  <div id="appNavbar"></div>
 
-  <!-- Navbar Utama -->
-  <header class="bg-rpm-dark text-white shadow-md sticky top-0 z-40 border-b border-emerald-800/70">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between gap-3 h-16">
-        <a href="index.html" class="flex items-center gap-2.5 text-left group shrink-0">
-          <div class="bg-white/10 group-hover:bg-white/20 p-2 rounded-xl border border-white/20 transition">
-            <i data-lucide="graduation-cap" class="w-5 h-5 text-emerald-300"></i>
-          </div>
-          <div class="leading-tight">
-            <div class="text-sm sm:text-base font-extrabold tracking-tight">Generator RPM</div>
-            <div class="text-[10px] sm:text-[11px] text-emerald-100/85 hidden sm:block">Suite Perangkat Ajar Guru</div>
-          </div>
-        </a>
+  <main class="container">
+    <div id="activeIdentityMount"></div>
 
-        <nav class="hidden lg:flex items-center gap-1" aria-label="Navigasi Utama">
-          <a href="index.html" data-nav="home" class="nav-item-btn is-active px-3 py-2 rounded-lg text-xs font-semibold text-emerald-100 hover:bg-white/10 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="home" class="w-3.5 h-3.5"></i><span>Beranda</span>
-          </a>
-          <a href="modul.html" data-nav="rpm" class="nav-item-btn px-3 py-2 rounded-lg text-xs font-semibold text-emerald-100 hover:bg-white/10 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="file-text" class="w-3.5 h-3.5"></i><span>Modul RPM</span>
-          </a>
-          <a href="protames.html" data-nav="prota" class="nav-item-btn px-3 py-2 rounded-lg text-xs font-semibold text-emerald-100 hover:bg-white/10 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="calendar-range" class="w-3.5 h-3.5"></i><span>Prota &amp; Promes</span>
-          </a>
-          <a href="waktu.html" data-nav="alokasi" class="nav-item-btn px-3 py-2 rounded-lg text-xs font-semibold text-emerald-100 hover:bg-white/10 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="clock" class="w-3.5 h-3.5"></i><span>Alokasi Waktu</span>
-          </a>
-          <a href="kaldik.html" data-nav="kaldik" class="nav-item-btn px-3 py-2 rounded-lg text-xs font-semibold text-emerald-100 hover:bg-white/10 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="calendar" class="w-3.5 h-3.5"></i><span>Kaldik</span>
-          </a>
-          <a href="administrasi-siswa.html#absen" data-nav="absen" class="nav-item-btn px-3 py-2 rounded-lg text-xs font-semibold text-emerald-100 hover:bg-white/10 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i><span>Daftar Hadir</span>
-          </a>
-          <a href="administrasi-siswa.html#nilai" data-nav="nilai" class="nav-item-btn px-3 py-2 rounded-lg text-xs font-semibold text-emerald-100 hover:bg-white/10 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i><span>Daftar Nilai</span>
-          </a>
-        </nav>
+    <!-- Hero & Filter Periode -->
+    <section class="hero-card">
+      <div>
+        <p class="hero-eyebrow" id="heroSchoolLabel">Administrasi Sekolah Terpadu</p>
+        <h1 class="hero-title" id="heroGreeting">Selamat datang</h1>
+        <p class="hero-sub" id="heroSubtitle">
+          Pantau kesiapan perangkat ajar, kaldik sekolah, serta status konfirmasi supervisi.
+        </p>
+      </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-          <a href="modul.html" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-900 shadow-sm transition whitespace-nowrap">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Buat RPM</span>
-          </a>
-          <button type="button" id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Buka menu navigasi" class="lg:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
-            <i data-lucide="menu" class="w-5 h-5"></i>
-          </button>
+      <div class="period-controls">
+        <label>
+          Tahun Ajaran
+          <select id="filterTa"></select>
+        </label>
+        <label>
+          Semester
+          <select id="filterSemester">
+            <option value="1">Semester 1 (Ganjil)</option>
+            <option value="2">Semester 2 (Genap)</option>
+          </select>
+        </label>
+        <button type="button" class="btn btn-sm btn-secondary" id="refreshDashboardBtn">Segarkan</button>
+      </div>
+    </section>
+
+    <!-- Notifikasi Kontekstual (Admin Pending / Kaldik Update) -->
+    <div class="notice-stack" id="noticeStack"></div>
+
+    <!-- KPI Ringkasan -->
+    <section class="kpi-grid" id="kpiGrid">
+      <div class="kpi-card"><span class="kpi-label">Memuat...</span><span class="kpi-value">—</span></div>
+    </section>
+
+    <!-- Panel Grafik Progres -->
+    <section class="panel" id="progressPanel">
+      <div class="panel-head">
+        <div>
+          <h2 id="progressTitle">Grafik Progres Administrasi</h2>
+          <p id="progressSubtitle">Memuat ringkasan data dari Supabase...</p>
         </div>
-      </div>
-    </div>
-
-    <div id="mobileNavMenu" class="hidden lg:hidden bg-slate-900/95 border-t border-white/10 px-4 py-3">
-      <div class="grid grid-cols-2 gap-2">
-        <a href="index.html" data-nav="home" class="nav-item-btn is-active px-3 py-2.5 rounded-xl text-xs font-semibold text-emerald-100 hover:bg-white/10 flex items-center gap-2"><i data-lucide="home" class="w-4 h-4 shrink-0"></i><span>Beranda</span></a>
-        <a href="modul.html" data-nav="rpm" class="nav-item-btn px-3 py-2.5 rounded-xl text-xs font-semibold text-emerald-100 hover:bg-white/10 flex items-center gap-2"><i data-lucide="file-text" class="w-4 h-4 shrink-0"></i><span>Modul RPM</span></a>
-        <a href="protames.html" data-nav="prota" class="nav-item-btn px-3 py-2.5 rounded-xl text-xs font-semibold text-emerald-100 hover:bg-white/10 flex items-center gap-2"><i data-lucide="calendar-range" class="w-4 h-4 shrink-0"></i><span>Prota &amp; Promes</span></a>
-        <a href="waktu.html" data-nav="alokasi" class="nav-item-btn px-3 py-2.5 rounded-xl text-xs font-semibold text-emerald-100 hover:bg-white/10 flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4 shrink-0"></i><span>Alokasi Waktu</span></a>
-        <a href="kaldik.html" data-nav="kaldik" class="nav-item-btn px-3 py-2.5 rounded-xl text-xs font-semibold text-emerald-100 hover:bg-white/10 flex items-center gap-2"><i data-lucide="calendar" class="w-4 h-4 shrink-0"></i><span>Kalender (Kaldik)</span></a>
-        <a href="administrasi-siswa.html#absen" data-nav="absen" class="nav-item-btn px-3 py-2.5 rounded-xl text-xs font-semibold text-emerald-100 hover:bg-white/10 flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 shrink-0"></i><span>Daftar Hadir</span></a>
-        <a href="administrasi-siswa.html#nilai" data-nav="nilai" class="nav-item-btn col-span-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-emerald-100 hover:bg-white/10 flex items-center justify-center gap-2"><i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i><span>Daftar Nilai Siswa</span></a>
-      </div>
-    </div>
-  </header>
-
-  <main class="flex-1 w-full">
-    <section id="view-home" class="block">
-      <!-- Hero Banner -->
-      <div class="relative overflow-hidden bg-gradient-to-br from-slate-950 via-rpm-dark to-emerald-900 text-white">
-        <div class="hero-grid-bg absolute inset-0 pointer-events-none"></div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 relative">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            <div class="lg:col-span-7 space-y-5">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-emerald-300/30 text-emerald-200 text-[11px] sm:text-xs font-semibold">
-                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-300"></i>
-                <span>Selaras BSKAP Nomor 46 Tahun 2025 • Pembelajaran Mendalam</span>
-              </div>
-              <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
-                Susun Seluruh <span class="text-emerald-300">Perangkat Ajar</span> &amp; Administrasi Kelas dalam Satu Aplikasi
-              </h1>
-              <p class="text-sm sm:text-base text-emerald-50/85 max-w-2xl leading-relaxed">
-                Mulai dari <strong>Modul RPM</strong> dengan dukungan <strong>AI Online (/api/generate-rpm)</strong>, <strong>Prota &amp; Promes</strong>, <strong>Alokasi Waktu (RME)</strong>, <strong>Kalender Pendidikan</strong>, hingga <strong>Daftar Hadir</strong> dan <strong>Daftar Nilai Siswa</strong>. Satu kali isi identitas sekolah &amp; guru, semua dokumen otomatis tersinkronisasi dan siap unduh <strong>Word (.doc)</strong>, <strong>Excel (.xls)</strong>, maupun <strong>PDF</strong>.
-              </p>
-              <div class="flex flex-wrap items-center gap-3 pt-1">
-                <a href="modul.html" class="px-5 py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-900 font-bold text-sm shadow-lg shadow-emerald-950/30 transition flex items-center gap-2">
-                  <i data-lucide="sparkles" class="w-4 h-4"></i><span>Mulai Buat Modul RPM</span>
-                </a>
-                <a href="#katalog-fitur" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-semibold text-sm transition flex items-center gap-2">
-                  <i data-lucide="layout-grid" class="w-4 h-4"></i><span>Jelajahi 7 Generator</span>
-                </a>
-              </div>
-            </div>
-
-            <div class="lg:col-span-5">
-              <div class="bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 p-5 sm:p-6 shadow-2xl space-y-4">
-                <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/15">
-                  <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-200">Identitas Aktif Tersinkron</span>
-                  </div>
-                  <a href="modul.html" class="text-[11px] font-semibold text-emerald-200 hover:text-white underline">Ubah</a>
-                </div>
-                <div class="space-y-1.5 text-sm">
-                  <div id="homeSchoolName" class="font-extrabold text-base text-white">UPTD SMP Negeri 3 Sinjai</div>
-                  <div id="homeTeacherMeta" class="text-xs text-emerald-100/90">Nurul Hidayah, S.Pd. • Matematika • Kelas 8 (SMP)</div>
-                  <div id="homeTahunAjaran" class="text-[11px] text-emerald-200/80">TA 2026/2027 • Semester I (Ganjil)</div>
-                </div>
-                <div class="grid grid-cols-2 gap-2.5 pt-1">
-                  <a href="modul.html" class="text-left bg-slate-900/45 hover:bg-slate-900/65 border border-white/10 rounded-xl p-3 transition">
-                    <div class="text-[10px] font-semibold text-emerald-300 uppercase">Modul RPM</div>
-                    <div id="homeRpmMeta" class="text-xs font-bold text-white mt-0.5 truncate">4 Pertemuan</div>
-                  </a>
-                  <a href="protames.html" class="text-left bg-slate-900/45 hover:bg-slate-900/65 border border-white/10 rounded-xl p-3 transition">
-                    <div class="text-[10px] font-semibold text-sky-300 uppercase">Prota &amp; Promes</div>
-                    <div id="homeProtaMeta" class="text-xs font-bold text-white mt-0.5 truncate">Sem I &amp; II</div>
-                  </a>
-                  <a href="waktu.html" class="text-left bg-slate-900/45 hover:bg-slate-900/65 border border-white/10 rounded-xl p-3 transition">
-                    <div class="text-[10px] font-semibold text-amber-300 uppercase">Alokasi (RME)</div>
-                    <div id="homeAlokasiMeta" class="text-xs font-bold text-white mt-0.5 truncate">Efektif TA</div>
-                  </a>
-                  <a href="kaldik.html" class="text-left bg-slate-900/45 hover:bg-slate-900/65 border border-white/10 rounded-xl p-3 transition">
-                    <div class="text-[10px] font-semibold text-indigo-300 uppercase">Kalender (Kaldik)</div>
-                    <div id="homeKaldikMeta" class="text-xs font-bold text-white mt-0.5 truncate">TA 2026/2027</div>
-                  </a>
-                  <a href="administrasi-siswa.html#absen" class="text-left bg-slate-900/45 hover:bg-slate-900/65 border border-white/10 rounded-xl p-3 transition">
-                    <div class="text-[10px] font-semibold text-teal-300 uppercase">Daftar Hadir</div>
-                    <div id="homeSiswaMeta1" class="text-xs font-bold text-white mt-0.5 truncate">15 Siswa</div>
-                  </a>
-                  <a href="administrasi-siswa.html#nilai" class="text-left bg-slate-900/45 hover:bg-slate-900/65 border border-white/10 rounded-xl p-3 transition">
-                    <div class="text-[10px] font-semibold text-violet-300 uppercase">Daftar Nilai</div>
-                    <div id="homeSiswaMeta2" class="text-xs font-bold text-white mt-0.5 truncate">KKTP 75</div>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
+        <div class="tab-bar hidden" id="progressTabBar">
+          <button type="button" class="tab-btn is-active" data-tab="school">Progres Sekolah</button>
+          <button type="button" class="tab-btn" data-tab="personal">Progres Pribadi</button>
         </div>
       </div>
 
-      <!-- Bar Keunggulan Ringkas -->
-      <div class="bg-white border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-center sm:text-left">
-            <div class="flex flex-col sm:flex-row items-center gap-2.5">
-              <div class="p-2 rounded-lg bg-emerald-50 text-rpm-emerald shrink-0"><i data-lucide="refresh-cw" class="w-5 h-5"></i></div>
-              <div><div class="text-xs font-bold text-slate-900">1× Isi, Tersinkron</div><div class="text-[11px] text-slate-500">Identitas &amp; siswa otomatis terbagi</div></div>
-            </div>
-            <div class="flex flex-col sm:flex-row items-center gap-2.5">
-              <div class="p-2 rounded-lg bg-sky-50 text-sky-700 shrink-0"><i data-lucide="sparkles" class="w-5 h-5"></i></div>
-              <div><div class="text-xs font-bold text-slate-900">AI + Fallback Offline</div><div class="text-[11px] text-slate-500">Proxy Cloudflare &amp; bank lokal</div></div>
-            </div>
-            <div class="flex flex-col sm:flex-row items-center gap-2.5">
-              <div class="p-2 rounded-lg bg-amber-50 text-amber-700 shrink-0"><i data-lucide="file-spreadsheet" class="w-5 h-5"></i></div>
-              <div><div class="text-xs font-bold text-slate-900">Word, Excel &amp; PDF</div><div class="text-[11px] text-slate-500">Siap cetak kertas A4 atau F4</div></div>
-            </div>
-            <div class="flex flex-col sm:flex-row items-center gap-2.5">
-              <div class="p-2 rounded-lg bg-violet-50 text-violet-700 shrink-0"><i data-lucide="shield" class="w-5 h-5"></i></div>
-              <div><div class="text-xs font-bold text-slate-900">Tersimpan di Browser</div><div class="text-[11px] text-slate-500">Otomatis tersimpan lokal (localStorage)</div></div>
-            </div>
-          </div>
+      <div id="progressContent">
+        <p class="muted">Memuat grafik progres...</p>
+      </div>
+    </section>
+
+    <!-- Katalog Modul -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Katalog Modul Terintegrasi</h2>
+          <p>Pilih modul untuk membuka atau menyusun perangkat pembelajaran.</p>
         </div>
       </div>
+      <div class="module-grid" id="moduleCatalog"></div>
+    </section>
 
-      <!-- Katalog 7 Generator -->
-      <div id="katalog-fitur" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
-          <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-rpm-dark">Katalog Lengkap Perangkat Ajar</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">7 Modul Terintegrasi dalam Satu Aplikasi</h2>
-          <p class="text-xs sm:text-sm text-slate-600">Pilih perangkat ajar atau administrasi yang ingin Anda susun hari ini. Seluruh hasil ekspor mengikuti tema warna dan ukuran kertas pilihan Anda.</p>
+    <!-- Alur 3 Langkah -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Alur Kerja Ringkas</h2>
+          <p>Urutan yang disarankan agar seluruh dokumen tersinkron dengan rapi.</p>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          <div class="suite-card bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <div class="w-11 h-11 rounded-xl bg-emerald-100 text-rpm-dark flex items-center justify-center"><i data-lucide="file-text" class="w-5 h-5"></i></div>
-                <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-emerald-50 text-rpm-dark border border-emerald-200">AI Ready</span>
-              </div>
-              <h3 class="text-base font-bold text-slate-900">1. Generator Modul RPM</h3>
-              <p class="text-xs text-slate-600 leading-relaxed">Rencana Pembelajaran Mendalam lengkap: identitas, profil lulusan, RHK PMM, peta jalan pertemuan, langkah Mindful/Meaningful/Joyful, rubrik KKTP, &amp; glosarium.</p>
-            </div>
-            <a href="modul.html" class="mt-5 w-full py-2.5 px-4 rounded-xl bg-rpm-dark hover:bg-rpm-emerald text-white text-xs font-bold transition flex items-center justify-center gap-1.5"><span>Buka Modul RPM</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>
-          </div>
-
-          <div class="suite-card bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center"><i data-lucide="calendar-range" class="w-5 h-5"></i></div>
-                <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">Sem I &amp; II</span>
-              </div>
-              <h3 class="text-base font-bold text-slate-900">2. Program Tahunan (Prota)</h3>
-              <p class="text-xs text-slate-600 leading-relaxed">Susun unit materi/TP setahun penuh, validasi otomatis total JP terhadap RME, serta tarik materi langsung dari Modul RPM.</p>
-            </div>
-            <a href="protames.html#prota" class="mt-5 w-full py-2.5 px-4 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold transition flex items-center justify-center gap-1.5"><span>Buka Prota</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>
-          </div>
-
-          <div class="suite-card bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <div class="w-11 h-11 rounded-xl bg-cyan-100 text-cyan-800 flex items-center justify-center"><i data-lucide="grid-3x3" class="w-5 h-5"></i></div>
-                <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-cyan-50 text-cyan-800 border border-cyan-200">Bagi JP Auto</span>
-              </div>
-              <h3 class="text-base font-bold text-slate-900">3. Program Semester (Promes)</h3>
-              <p class="text-xs text-slate-600 leading-relaxed">Matriks distribusi JP mingguan Juli–Desember &amp; Januari–Juni dengan penanda MPLS/STS/SAS/Libur serta tombol bagi JP otomatis.</p>
-            </div>
-            <a href="protames.html#promes1" class="mt-5 w-full py-2.5 px-4 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-bold transition flex items-center justify-center gap-1.5"><span>Buka Promes</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>
-          </div>
-
-          <div class="suite-card bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center"><i data-lucide="clock" class="w-5 h-5"></i></div>
-                <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Sinkron Kaldik</span>
-              </div>
-              <h3 class="text-base font-bold text-slate-900">4. Alokasi Waktu (RME)</h3>
-              <p class="text-xs text-slate-600 leading-relaxed">Hitung otomatis minggu total, minggu tidak efektif, minggu efektif, dan pembagian JP intrakurikuler, projek kokurikuler, serta cadangan.</p>
-            </div>
-            <a href="waktu.html" class="mt-5 w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition flex items-center justify-center gap-1.5"><span>Buka Alokasi Waktu</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>
-          </div>
-
-          <div class="suite-card bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <div class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center"><i data-lucide="calendar" class="w-5 h-5"></i></div>
-                <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">SKB 2026/2027</span>
-              </div>
-              <h3 class="text-base font-bold text-slate-900">5. Kalender Pendidikan (Kaldik)</h3>
-              <p class="text-xs text-slate-600 leading-relaxed">Kalender TA 2026/2027 sistem 5 atau 6 hari sekolah dengan hari libur resmi SKB 3 Menteri, kuas penanda tanggal interaktif, &amp; sinkronisasi ke RME.</p>
-            </div>
-            <a href="kaldik.html" class="mt-5 w-full py-2.5 px-4 rounded-xl bg-indigo-700 hover:bg-indigo-600 text-white text-xs font-bold transition flex items-center justify-center gap-1.5"><span>Buka Kaldik</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>
-          </div>
-
-          <div class="suite-card bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <div class="w-11 h-11 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center"><i data-lucide="clipboard-check" class="w-5 h-5"></i></div>
-                <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">Excel &amp; Word</span>
-              </div>
-              <h3 class="text-base font-bold text-slate-900">6. Daftar Hadir Siswa</h3>
-              <p class="text-xs text-slate-600 leading-relaxed">Impor nama siswa massal dari Excel/WhatsApp, klik status H/S/I/A secara cepat, rekap otomatis persentase hadir, serta ekspor siap cetak.</p>
-            </div>
-            <a href="administrasi-siswa.html#absen" class="mt-5 w-full py-2.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold transition flex items-center justify-center gap-1.5"><span>Buka Daftar Hadir</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>
-          </div>
-
-          <div class="suite-card bg-white rounded-2xl border border-slate-200 p-6 md:col-span-2 lg:col-span-3 flex flex-col md:flex-row md:items-center justify-between gap-5">
-            <div class="flex items-start gap-4">
-              <div class="w-12 h-12 rounded-xl bg-violet-100 text-violet-800 flex items-center justify-center shrink-0"><i data-lucide="bar-chart-3" class="w-6 h-6"></i></div>
-              <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <h3 class="text-base font-bold text-slate-900">7. Daftar Nilai Siswa &amp; Analisis KKTP</h3>
-                  <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-800 border border-violet-200">Tersinkron Daftar Hadir</span>
-                </div>
-                <p class="text-xs text-slate-600 leading-relaxed max-w-3xl">Atur bobot formatif, STS, SAS, &amp; proyek sesuka hati. Nilai akhir, predikat huruf, status Tuntas/Remedial, peringkat, serta statistik ketuntasan klasikal langsung terhitung otomatis dan siap ekspor Excel/Word/PDF.</p>
-              </div>
-            </div>
-            <a href="administrasi-siswa.html#nilai" class="shrink-0 py-2.5 px-5 rounded-xl bg-violet-700 hover:bg-violet-600 text-white text-xs font-bold transition flex items-center justify-center gap-1.5"><span>Buka Daftar Nilai</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>
-          </div>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <strong>Cek Kaldik & Profil</strong>
+          <p>Pastikan gelar, NIP/NUPTK, dan tanda tangan digital di profil sudah lengkap, lalu periksa Kaldik aktif dari Admin.</p>
         </div>
-
-        <div class="mt-14 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
-          <div class="text-center max-w-xl mx-auto mb-7">
-            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Alur Kerja 3 Langkah Cepat</h3>
-            <p class="text-xs text-slate-500 mt-1">Hemat waktu penyusunan perangkat ajar dari berjam-jam menjadi hitungan menit.</p>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="flex items-start gap-3">
-              <span class="w-8 h-8 rounded-full bg-rpm-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
-              <div><div class="text-sm font-bold text-slate-900">Lengkapi Identitas &amp; Kaldik</div><p class="text-xs text-slate-600 mt-1">Masukkan data sekolah, guru, kelas, mapel, serta sesuaikan tanggal efektif Kaldik TA 2026/2027.</p></div>
-            </div>
-            <div class="flex items-start gap-3">
-              <span class="w-8 h-8 rounded-full bg-rpm-emerald text-white text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
-              <div><div class="text-sm font-bold text-slate-900">Susun RPM, RME, Prota &amp; Nilai</div><p class="text-xs text-slate-600 mt-1">Gunakan tombol Generate AI Otomatis di Modul RPM, sinkronkan target JP ke Prota/Promes, lalu kelola presensi &amp; nilai.</p></div>
-            </div>
-            <div class="flex items-start gap-3">
-              <span class="w-8 h-8 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
-              <div><div class="text-sm font-bold text-slate-900">Unduh Word, Excel, atau PDF</div><p class="text-xs text-slate-600 mt-1">Ekspor seluruh dokumen berformat rapi dan profesional ukuran A4/F4 dengan tanda tangan pengesahan lengkap.</p></div>
-            </div>
-          </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <strong>Susun Perangkat & Administrasi</strong>
+          <p>Kerjakan Alokasi Waktu (RME), Prota & Promes, Modul RPM, serta Daftar Hadir/Nilai berbasis dropdown kelas resmi.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <strong>Konfirmasi Fix untuk Supervisi</strong>
+          <p>Dokumen berstatus Draft tetap privat. Tekan tombol Konfirmasi Fix jika sudah final agar terbaca Kepala Sekolah (read-only).</p>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="bg-white border-t border-slate-200 py-5 mt-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <div>&copy; 2026 Generator RPM &amp; Suite Perangkat Ajar Guru • Selaras BSKAP Nomor 46 Tahun 2025</div>
-      <div>Terintegrasi Proxy AI Cloudflare Pages (<code>/api/generate-rpm</code>) • Data tersimpan lokal di browser</div>
-    </div>
-  </footer>
+  <div id="appFooter"></div>
 
-  <div id="printRoot"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/shared.js"></script>
+  <script>
+    (function () {
+      const state = {
+        tahunAjaran: '',
+        semester: 1,
+        activeTab: 'personal', // 'school' | 'personal'
+        myProgress: null,
+        schoolProgress: null,
+        teacherSearch: '',
+      };
 
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-sm w-full p-5 space-y-4">
-      <div class="space-y-1">
-        <h3 id="confirmModalTitle" class="text-base font-extrabold text-slate-900">Konfirmasi</h3>
-        <p id="confirmModalMessage" class="text-xs text-slate-600 leading-relaxed"></p>
-      </div>
-      <div class="flex items-center justify-end gap-2">
-        <button type="button" onclick="closeConfirmModal(false)" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Batal</button>
-        <button type="button" id="confirmModalOkBtn" onclick="closeConfirmModal(true)" class="px-4 py-2 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white">Ya, Lanjutkan</button>
-      </div>
-    </div>
-  </div>
+      const el = {
+        heroSchool: document.getElementById('heroSchoolLabel'),
+        heroGreeting: document.getElementById('heroGreeting'),
+        heroSubtitle: document.getElementById('heroSubtitle'),
+        filterTa: document.getElementById('filterTa'),
+        filterSem: document.getElementById('filterSemester'),
+        refreshBtn: document.getElementById('refreshDashboardBtn'),
+        notices: document.getElementById('noticeStack'),
+        kpiGrid: document.getElementById('kpiGrid'),
+        progressTitle: document.getElementById('progressTitle'),
+        progressSubtitle: document.getElementById('progressSubtitle'),
+        progressTabBar: document.getElementById('progressTabBar'),
+        progressContent: document.getElementById('progressContent'),
+        moduleCatalog: document.getElementById('moduleCatalog'),
+      };
 
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50">
-    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-xs sm:text-sm max-w-sm">
-      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-      <span id="toastMessage">Berhasil!</span>
-    </div>
-  </div>
+      const esc = (s) => window.AppSuite.escapeHtml(s);
 
-  <script src="assets/app.js"></script>
+      function buildDonutSvg(pct, color = '#16a34a') {
+        const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+        const r = 58;
+        const c = 2 * Math.PI * r;
+        const filled = (clamped / 100) * c;
+        return `
+          <div class="donut-wrap">
+            <svg class="donut-svg" viewBox="0 0 140 140" role="img" aria-label="Ketercapaian ${clamped}%">
+              <circle cx="70" cy="70" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="14"></circle>
+              <circle cx="70" cy="70" r="${r}" fill="none" stroke="${color}" stroke-width="14"
+                stroke-linecap="round" stroke-dasharray="${filled.toFixed(2)} ${c.toFixed(2)}"></circle>
+            </svg>
+            <div class="donut-center">
+              <strong>${Math.round(clamped)}%</strong>
+              <span>Tercapai</span>
+            </div>
+          </div>`;
+      }
+
+      function handleDeniedQuery() {
+        const denied = new URLSearchParams(window.location.search).get('denied');
+        if (!denied) return;
+        const msg = denied === 'admin'
+          ? 'Halaman Panel Admin hanya dapat diakses oleh Admin sekolah.'
+          : denied === 'kepsek'
+            ? 'Halaman Supervisi hanya dapat diakses oleh Kepala Sekolah.'
+            : 'Anda tidak memiliki izin mengakses halaman tersebut.';
+        window.AppSuite.toast(msg, 'error', 4500);
+        history.replaceState({}, '', 'index.html');
+      }
+
+      async function populateTahunAjaranOptions() {
+        const activeTa = window.AppAuth.school?.tahun_ajaran_aktif || '2026/2027';
+        const activeSem = Number(window.AppAuth.school?.semester_aktif) === 2 ? 2 : 1;
+
+        const taSet = new Set([activeTa]);
+        const { data: configs } = await window.sb
+          .from('kaldik_config')
+          .select('tahun_ajaran')
+          .order('start_year', { ascending: false });
+
+        (configs || []).forEach((row) => {
+          if (row.tahun_ajaran) taSet.add(row.tahun_ajaran);
+        });
+
+        el.filterTa.innerHTML = Array.from(taSet)
+          .map((ta) => `<option value="${esc(ta)}">${esc(ta)}${ta === activeTa ? ' (Aktif)' : ''}</option>`)
+          .join('');
+
+        state.tahunAjaran = activeTa;
+        state.semester = activeSem;
+        el.filterTa.value = activeTa;
+        el.filterSem.value = String(activeSem);
+      }
+
+      function renderModuleCatalog() {
+        const isAdmin = window.AppAuth.isAdmin();
+        const isKepsek = window.AppAuth.isKepsek();
+
+        const cards = [
+          {
+            tag: isAdmin ? 'Mode Edit Admin' : 'Read-Only Guru',
+            tagClass: isAdmin ? 'mod-tag-admin' : '',
+            title: 'Kaldik Sekolah',
+            desc: 'Kalender pendidikan 12 bulan berbasis SKB 3 Menteri beserta penyesuaian libur dan agenda lokal sekolah.',
+            links: `<a href="kaldik.html" class="mod-link">Buka Kaldik</a>`,
+          },
+          {
+            tag: 'Draft → Fix',
+            tagClass: '',
+            title: 'Modul RPM',
+            desc: 'Susun Rencana Pembelajaran Mendalam lengkap dengan profil lulusan, tujuan pembelajaran, pertemuan, dan cetak.',
+            links: `<a href="modul.html" class="mod-link">Buka Modul RPM</a>`,
+          },
+          {
+            tag: 'Draft → Fix',
+            tagClass: '',
+            title: 'Prota & Promes',
+            desc: 'Kelola Program Tahunan serta distribusi Program Semester I dan II yang terhubung dengan topik Modul RPM.',
+            links: `
+              <a href="protames.html" class="mod-link">Prota</a>
+              <a href="protames.html#promes1" class="mod-link mod-link-alt">Promes I</a>
+              <a href="protames.html#promes2" class="mod-link mod-link-alt">Promes II</a>`,
+          },
+          {
+            tag: 'Sinkron Kaldik',
+            tagClass: '',
+            title: 'Alokasi Waktu (RME)',
+            desc: 'Hitung pekan efektif dan jam pelajaran per semester berdasarkan hari efektif Kaldik sekolah terbaru.',
+            links: `<a href="waktu.html" class="mod-link">Buka RME</a>`,
+          },
+          {
+            tag: 'Absen & Nilai Privat',
+            tagClass: 'mod-tag-private',
+            title: 'Administrasi Siswa',
+            desc: 'Pilih kelas dari dropdown resmi Admin untuk mengisi Daftar Hadir dan Daftar Nilai privat per mapel.',
+            links: `
+              <a href="administrasi-siswa.html#absen" class="mod-link">Daftar Hadir</a>
+              <a href="administrasi-siswa.html#nilai" class="mod-link mod-link-alt">Daftar Nilai</a>`,
+          },
+        ];
+
+        if (isAdmin) {
+          cards.push({
+            tag: 'Khusus Admin',
+            tagClass: 'mod-tag-admin',
+            title: 'Panel Admin',
+            desc: 'Setujui akun guru baru, atur identitas & logo sekolah, TTD Kepsek, serta kelola kelas dan input massal siswa.',
+            links: `<a href="admin.html" class="mod-link">Kelola Sekolah</a>`,
+          });
+        } else if (isKepsek) {
+          cards.push({
+            tag: 'Khusus Kepsek',
+            tagClass: 'mod-tag-kepsek',
+            title: 'Supervisi Dokumen',
+            desc: 'Tinjau seluruh dokumen RPM, Prota/Promes, RME, dan Daftar Hadir yang sudah dikonfirmasi Fix oleh guru.',
+            links: `<a href="supervisi.html" class="mod-link">Buka Supervisi</a>`,
+          });
+        } else {
+          cards.push({
+            tag: 'Akun & Identitas',
+            tagClass: 'mod-tag-private',
+            title: 'Profil & TTD Digital',
+            desc: 'Perbarui gelar, NIP/NUPTK, mapel ampuan, dan unggah tanda tangan digital privat untuk seluruh dokumen cetak.',
+            links: `<button type="button" class="mod-link" id="catalogEditProfileBtn">Edit Profil & TTD</button>`,
+          });
+        }
+
+        el.moduleCatalog.innerHTML = cards.map((c) => `
+          <article class="mod-card">
+            <div class="mod-top">
+              <span class="mod-tag ${c.tagClass}">${esc(c.tag)}</span>
+            </div>
+            <h3>${esc(c.title)}</h3>
+            <p>${esc(c.desc)}</p>
+            <div class="mod-links">${c.links}</div>
+          </article>
+        `).join('');
+
+        document.getElementById('catalogEditProfileBtn')?.addEventListener('click', () => {
+          window.AppSuite.openProfileModal();
+        });
+      }
+
+      async function loadContextualNotices() {
+        const items = [];
+        const school = window.AppAuth.school;
+        const userId = window.AppAuth.profile.id;
+
+        if (window.AppAuth.isAdmin()) {
+          const { count } = await window.sb
+            .from('profiles')
+            .select('id', { count: 'exact', head: true })
+            .eq('status', 'pending');
+
+          if (count && count > 0) {
+            items.push(`
+              <div class="notice-banner notice-warning">
+                <div><strong>${count} akun baru menunggu persetujuan.</strong> Tinjau dan aktifkan agar guru dapat mulai mengakses aplikasi.</div>
+                <a href="admin.html#persetujuan" class="btn btn-sm btn-primary" style="text-decoration:none;">Buka Panel Admin</a>
+              </div>`);
+          }
+        }
+
+        if (school?.kaldik_updated_at) {
+          const { data: rmeRows } = await window.sb
+            .from('rme_allocations')
+            .select('kaldik_synced_at')
+            .eq('user_id', userId)
+            .eq('tahun_ajaran', state.tahunAjaran)
+            .eq('semester', state.semester);
+
+          const kaldikTime = new Date(school.kaldik_updated_at).getTime();
+          const syncedTimes = (rmeRows || [])
+            .map((r) => (r.kaldik_synced_at ? new Date(r.kaldik_synced_at).getTime() : 0))
+            .filter((t) => t > 0);
+          const latestSync = syncedTimes.length ? Math.max(...syncedTimes) : 0;
+
+          if (syncedTimes.length > 0 && kaldikTime > latestSync) {
+            items.push(`
+              <div class="notice-banner notice-info">
+                <div><strong>Kaldik baru diperbarui (${esc(window.AppSuite.formatDateTimeID(school.kaldik_updated_at))}).</strong> Periksa kembali sinkronisasi Alokasi Waktu (RME) Anda agar pekan efektif tetap akurat.</div>
+                <a href="waktu.html" class="btn btn-sm btn-primary" style="text-decoration:none;">Sinkron RME</a>
+              </div>`);
+          } else if (syncedTimes.length === 0 && window.AppAuth.profile.role === 'guru') {
+            items.push(`
+              <div class="notice-banner notice-info">
+                <div><strong>Kaldik sekolah aktif diperbarui pada ${esc(window.AppSuite.formatDateTimeID(school.kaldik_updated_at))}.</strong> Mulai penyusunan semester ini dengan memeriksa Kaldik lalu menariknya ke RME.</div>
+                <a href="kaldik.html" class="btn btn-sm btn-secondary" style="text-decoration:none;">Lihat Kaldik</a>
+              </div>`);
+          }
+        }
+
+        el.notices.innerHTML = items.join('');
+      }
+
+      function renderPersonalView() {
+        const d = state.myProgress || {};
+        const modules = [
+          { key: 'rpm', label: 'Modul RPM', final: Number(d.rpm_final || 0), draft: Number(d.rpm_draft || 0) },
+          { key: 'prota', label: 'Prota & Promes', final: Number(d.prota_final || 0), draft: Number(d.prota_draft || 0) },
+          { key: 'rme', label: 'Alokasi Waktu', final: Number(d.rme_final || 0), draft: Number(d.rme_draft || 0) },
+          { key: 'absen', label: 'Daftar Hadir', final: Number(d.absen_final || 0), draft: Number(d.absen_draft || 0) },
+        ];
+        const nilaiCount = Number(d.nilai_kelas_count || 0);
+        const completedMods = modules.filter((m) => m.final > 0).length;
+        const pct = (completedMods / modules.length) * 100;
+        const maxTotal = Math.max(1, ...modules.map((m) => m.final + m.draft));
+
+        el.kpiGrid.innerHTML = [
+          ...modules.map((m) => `
+            <div class="kpi-card">
+              <span class="kpi-label">${esc(m.label)}</span>
+              <span class="kpi-value">${m.final} Fix</span>
+              <span class="kpi-foot">${m.draft} draft privat</span>
+            </div>`),
+          `<div class="kpi-card kpi-private">
+            <span class="kpi-label">Daftar Nilai (Privat)</span>
+            <span class="kpi-value">${nilaiCount}</span>
+            <span class="kpi-foot">kelas/mapel tersimpan</span>
+          </div>`,
+        ].join('');
+
+        el.progressTitle.textContent = 'Grafik Progres Pribadi';
+        el.progressSubtitle.textContent = `Tahun Ajaran ${state.tahunAjaran} · Semester ${state.semester}`;
+
+        el.progressContent.innerHTML = `
+          <div class="charts-grid">
+            <div class="chart-box">
+              <h3 class="chart-title">Ketercapaian 4 Modul Supervisi</h3>
+              ${buildDonutSvg(pct, completedMods === 4 ? '#16a34a' : '#2563eb')}
+              <p class="donut-caption">
+                <strong>${completedMods} dari 4</strong> modul sudah memiliki minimal 1 dokumen berstatus <strong>Fix</strong>.
+              </p>
+              <p class="privacy-note">
+                Daftar Nilai (${nilaiCount} entri) bersifat privat dan tidak dihitung dalam pelaporan supervisi.
+              </p>
+            </div>
+
+            <div class="chart-box">
+              <h3 class="chart-title">Perbandingan Dokumen Fix vs Draft per Modul</h3>
+              <div class="legend-row">
+                <span class="legend-item"><i class="legend-dot seg-final"></i>Fix / Terkirim ke Kepsek</span>
+                <span class="legend-item"><i class="legend-dot seg-draft"></i>Draft (Privat)</span>
+              </div>
+              <div class="vbar-chart">
+                ${modules.map((m) => {
+                  const total = m.final + m.draft;
+                  const finalH = (m.final / maxTotal) * 100;
+                  const draftH = (m.draft / maxTotal) * 100;
+                  return `
+                    <div class="vbar-col" title="${esc(m.label)}: ${m.final} Fix, ${m.draft} Draft">
+                      <span class="vbar-total">${total}</span>
+                      <div class="vbar-track">
+                        <div class="vbar-seg seg-draft" style="height:${draftH.toFixed(1)}%"></div>
+                        <div class="vbar-seg seg-final" style="height:${finalH.toFixed(1)}%"></div>
+                      </div>
+                      <span class="vbar-label">${esc(m.label)}</span>
+                      <span class="vbar-sub">${m.final} Fix · ${m.draft} Draft</span>
+                    </div>`;
+                }).join('')}
+              </div>
+              <p class="privacy-note">
+                Catatan: Prota & Promes dihitung berdasarkan Tahun Ajaran (${esc(state.tahunAjaran)}).
+              </p>
+            </div>
+          </div>`;
+      }
+
+      function renderSchoolTeacherRows() {
+        const tbody = document.getElementById('schoolGuruTbody');
+        if (!tbody) return;
+        const rows = state.schoolProgress?.per_guru || [];
+        const q = state.teacherSearch.trim().toLowerCase();
+        const filtered = q
+          ? rows.filter((r) =>
+              (r.nama_lengkap || '').toLowerCase().includes(q) ||
+              (r.mapel_default || '').toLowerCase().includes(q)
+            )
+          : rows;
+
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="muted" style="text-align:center;padding:18px;">${
+            rows.length ? 'Tidak ada guru yang cocok dengan pencarian.' : 'Belum ada akun guru aktif.'
+          }</td></tr>`;
+          return;
+        }
+
+        const pill = (n) => {
+          const val = Number(n || 0);
+          return `<span class="count-pill ${val > 0 ? 'count-ok' : 'count-zero'}">${val}</span>`;
+        };
+
+        tbody.innerHTML = filtered.map((r) => {
+          const done =
+            (Number(r.rpm_final) > 0 ? 1 : 0) +
+            (Number(r.prota_final) > 0 ? 1 : 0) +
+            (Number(r.rme_final) > 0 ? 1 : 0) +
+            (Number(r.absen_final) > 0 ? 1 : 0);
+          const pct = (done / 4) * 100;
+          return `
+            <tr>
+              <td><strong>${esc(r.nama_lengkap || '-')}</strong></td>
+              <td>${esc(r.mapel_default || '-')}</td>
+              <td>${pill(r.rpm_final)}</td>
+              <td>${pill(r.prota_final)}</td>
+              <td>${pill(r.rme_final)}</td>
+              <td>${pill(r.absen_final)}</td>
+              <td>
+                <div class="mini-bar-wrap">
+                  <div class="mini-bar"><span style="width:${pct}%"></span></div>
+                  <span>${done}/4</span>
+                </div>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      function renderSchoolView() {
+        const d = state.schoolProgress || {};
+        const totalGuru = Number(d.total_guru_aktif || 0);
+        const safePct = (n) => (totalGuru > 0 ? (Number(n || 0) / totalGuru) * 100 : 0);
+
+        const metrics = [
+          { label: 'Modul RPM', count: Number(d.rpm_final_guru || 0) },
+          { label: 'Prota & Promes', count: Number(d.prota_final_guru || 0) },
+          { label: 'Alokasi Waktu', count: Number(d.rme_final_guru || 0) },
+          { label: 'Daftar Hadir', count: Number(d.absen_final_guru || 0) },
+        ];
+
+        const avgPct = totalGuru > 0
+          ? metrics.reduce((acc, m) => acc + safePct(m.count), 0) / metrics.length
+          : 0;
+
+        el.kpiGrid.innerHTML = [
+          `<div class="kpi-card">
+            <span class="kpi-label">Guru Aktif</span>
+            <span class="kpi-value">${totalGuru}</span>
+            <span class="kpi-foot">terverifikasi</span>
+          </div>`,
+          ...metrics.map((m) => `
+            <div class="kpi-card">
+              <span class="kpi-label">Fix ${esc(m.label)}</span>
+              <span class="kpi-value">${m.count}/${totalGuru}</span>
+              <span class="kpi-foot">${Math.round(safePct(m.count))}% guru</span>
+            </div>`),
+        ].join('');
+
+        el.progressTitle.textContent = 'Grafik Progres Sekolah (Dokumen Fix)';
+        el.progressSubtitle.textContent = `Tahun Ajaran ${state.tahunAjaran} · Semester ${state.semester} · Khusus dokumen terkonfirmasi Fix`;
+
+        const actionBtn = window.AppAuth.isKepsek()
+          ? `<a href="supervisi.html" class="btn btn-sm btn-primary" style="text-decoration:none;">Buka Halaman Supervisi</a>`
+          : `<a href="admin.html" class="btn btn-sm btn-secondary" style="text-decoration:none;">Kelola Guru di Admin</a>`;
+
+        el.progressContent.innerHTML = `
+          <div class="charts-grid">
+            <div class="chart-box">
+              <h3 class="chart-title">Rata-Rata Kelengkapan Sekolah</h3>
+              ${buildDonutSvg(avgPct, avgPct >= 80 ? '#16a34a' : '#2563eb')}
+              <p class="donut-caption">
+                Rata-rata guru aktif yang sudah mengonfirmasi Fix lintas 4 modul supervisi.
+              </p>
+              <p class="privacy-note">
+                Hanya menghitung dokumen <strong>Fix</strong>. Dokumen Draft dan seluruh <strong>Daftar Nilai</strong> tetap privat milik guru.
+              </p>
+            </div>
+
+            <div class="chart-box">
+              <h3 class="chart-title">Persentase Guru Sudah Fix per Modul</h3>
+              <div class="legend-row">
+                <span class="legend-item"><i class="legend-dot seg-primary"></i>Persentase Guru Aktif (%)</span>
+              </div>
+              <div class="vbar-chart">
+                ${metrics.map((m) => {
+                  const pct = safePct(m.count);
+                  return `
+                    <div class="vbar-col" title="${esc(m.label)}: ${m.count} dari ${totalGuru} guru (${Math.round(pct)}%)">
+                      <span class="vbar-total">${Math.round(pct)}%</span>
+                      <div class="vbar-track">
+                        <div class="vbar-seg seg-primary" style="height:${pct.toFixed(1)}%"></div>
+                      </div>
+                      <span class="vbar-label">${esc(m.label)}</span>
+                      <span class="vbar-sub">${m.count}/${totalGuru} guru</span>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="table-tools">
+            <input type="search" id="schoolGuruSearch" value="${esc(state.teacherSearch)}" placeholder="Cari nama guru atau mapel...">
+            ${actionBtn}
+          </div>
+          <div class="table-wrap">
+            <table class="prog-table">
+              <thead>
+                <tr>
+                  <th>Nama Guru</th>
+                  <th>Mapel Default</th>
+                  <th>RPM Fix</th>
+                  <th>Prota Fix</th>
+                  <th>RME Fix</th>
+                  <th>Absen Fix</th>
+                  <th>Kelengkapan</th>
+                </tr>
+              </thead>
+              <tbody id="schoolGuruTbody"></tbody>
+            </table>
+          </div>`;
+
+        document.getElementById('schoolGuruSearch')?.addEventListener('input', (ev) => {
+          state.teacherSearch = ev.target.value;
+          renderSchoolTeacherRows();
+        });
+        renderSchoolTeacherRows();
+      }
+
+      async function loadProgressData() {
+        el.progressContent.innerHTML = `<p class="muted">Memuat grafik progres...</p>`;
+        const params = {
+          p_tahun_ajaran: state.tahunAjaran,
+          p_semester: state.semester,
+        };
+
+        try {
+          const tasks = [window.sb.rpc('get_my_progress_summary', params)];
+          if (window.AppAuth.isAdminOrKepsek()) {
+            tasks.push(window.sb.rpc('get_school_progress_summary', params));
+          }
+          const results = await Promise.all(tasks);
+          if (results[0].error) throw results[0].error;
+          state.myProgress = results[0].data;
+
+          if (results[1]) {
+            if (results[1].error) throw results[1].error;
+            state.schoolProgress = results[1].data;
+          }
+
+          if (state.activeTab === 'school' && window.AppAuth.isAdminOrKepsek()) {
+            renderSchoolView();
+          } else {
+            renderPersonalView();
+          }
+          await loadContextualNotices();
+        } catch (err) {
+          el.progressContent.innerHTML = `
+            <div class="notice-banner notice-warning">
+              <span>Gagal memuat grafik progres: ${esc(err.message)}</span>
+            </div>`;
+        }
+      }
+
+      function setupTabs() {
+        if (!window.AppAuth.isAdminOrKepsek()) {
+          state.activeTab = 'personal';
+          el.progressTabBar.classList.add('hidden');
+          return;
+        }
+        state.activeTab = 'school';
+        el.progressTabBar.classList.remove('hidden');
+
+        el.progressTabBar.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeTab = btn.dataset.tab;
+            el.progressTabBar.querySelectorAll('.tab-btn').forEach((b) => {
+              b.classList.toggle('is-active', b === btn);
+            });
+            if (state.activeTab === 'school') {
+              renderSchoolView();
+            } else {
+              renderPersonalView();
+            }
+          });
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', async () => {
+        const auth = await window.AppAuth.requireAuth();
+        if (!auth) return;
+
+        window.AppSuite.renderChrome('home');
+        window.AppSuite.renderActiveIdentityCard('activeIdentityMount');
+        handleDeniedQuery();
+
+        const p = auth.profile;
+        const s = auth.school;
+        el.heroSchool.textContent = `${s?.instansi_induk ? s.instansi_induk + ' · ' : ''}${s?.nama_sekolah || 'Sekolah'}`;
+        el.heroGreeting.textContent = `Selamat datang, ${p.nama_lengkap || p.email}`;
+        el.heroSubtitle.textContent = `Jenjang ${s?.jenjang || '-'} · Peran: ${window.AppSuite.roleLabel(p.role)} · Identitas aktif otomatis tersinkron ke seluruh dokumen.`;
+
+        renderModuleCatalog();
+        setupTabs();
+        await populateTahunAjaranOptions();
+        await loadProgressData();
+
+        el.filterTa.addEventListener('change', async () => {
+          state.tahunAjaran = el.filterTa.value;
+          await loadProgressData();
+        });
+        el.filterSem.addEventListener('change', async () => {
+          state.semester = Number(el.filterSem.value);
+          await loadProgressData();
+        });
+        el.refreshBtn.addEventListener('click', async () => {
+          el.refreshBtn.disabled = true;
+          await window.AppAuth.refreshSchoolAndProfile();
+          window.AppSuite.renderActiveIdentityCard('activeIdentityMount');
+          await loadProgressData();
+          window.AppSuite.toast('Data Beranda diperbarui.', 'success');
+          el.refreshBtn.disabled = false;
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
