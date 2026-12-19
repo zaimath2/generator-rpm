@@ -6,61 +6,210 @@
   <title>Beranda — Administrasi Guru</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    .hero-card {
-      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 60%, #0f172a 100%);
-      color: #fff;
-      border-radius: 14px;
-      padding: 22px 24px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 18px;
-      flex-wrap: wrap;
+    /* Hero Full-Bleed Emerald Grid */
+    .hero-band {
+      width: 100%;
+      border-bottom: 1px solid rgba(110, 231, 183, 0.16);
+      color: #ecfdf5;
+    }
+    .hero-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 48px 18px 54px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(75, 232, 176, 0.10);
+      border: 1px solid rgba(75, 232, 176, 0.28);
+      color: #a7f3d0;
+      font-size: 0.78rem;
+      font-weight: 600;
       margin-bottom: 18px;
     }
-    .hero-eyebrow {
-      font-size: 0.78rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      opacity: 0.85;
-      margin: 0 0 4px;
-    }
-    .hero-title {
+    .hero-headline {
       margin: 0;
-      font-size: 1.45rem;
-      line-height: 1.25;
+      font-size: clamp(2.05rem, 3.8vw, 3.1rem);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+    }
+    .hero-headline .hl {
+      color: var(--mint);
     }
     .hero-sub {
-      margin: 6px 0 0;
+      margin: 18px 0 26px;
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: rgba(226, 245, 240, 0.80);
+      max-width: 560px;
+    }
+    .hero-cta-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Kartu Glassmorphism Kanan (Identitas Aktif + 2x3 Ringkasan) */
+    .hero-glass-card {
+      background: rgba(255, 255, 255, 0.065);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(167, 243, 208, 0.20);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.22);
+    }
+    .glass-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .glass-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: rgba(209, 250, 229, 0.88);
+    }
+    .status-pulse {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 0 4px rgba(75, 232, 176, 0.18);
+    }
+    .glass-edit-btn {
+      background: none;
+      border: 0;
+      color: var(--mint);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 6px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .glass-edit-btn:hover {
+      background: rgba(75, 232, 176, 0.12);
+    }
+    .glass-school {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+    .glass-meta {
+      margin: 5px 0 0;
+      font-size: 0.83rem;
+      color: rgba(226, 245, 240, 0.78);
+      line-height: 1.45;
+    }
+    .glass-stats-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .glass-stat {
+      background: rgba(5, 34, 30, 0.56);
+      border: 1px solid rgba(167, 243, 208, 0.14);
+      border-radius: 12px;
+      padding: 11px 13px;
+      transition: border-color 0.15s;
+    }
+    .glass-stat:hover {
+      border-color: rgba(75, 232, 176, 0.34);
+    }
+    .glass-stat span {
+      display: block;
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(167, 243, 208, 0.72);
+      margin-bottom: 2px;
+    }
+    .glass-stat strong {
+      display: block;
       font-size: 0.9rem;
-      opacity: 0.9;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Bar Filter Periode di atas konten terang */
+    .period-toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .toolbar-info strong {
+      display: block;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+    .toolbar-info span {
+      font-size: 0.8rem;
+      color: var(--muted);
     }
     .period-controls {
       display: flex;
       align-items: flex-end;
       gap: 10px;
       flex-wrap: wrap;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      padding: 10px 12px;
-      border-radius: 10px;
     }
     .period-controls label {
       display: flex;
       flex-direction: column;
       gap: 3px;
-      font-size: 0.73rem;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
     .period-controls select {
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      background: #fff;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
       color: var(--text);
-      padding: 6px 10px;
-      border-radius: 7px;
-      font-size: 0.85rem;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.84rem;
       font-weight: 600;
+    }
+    .period-controls select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
     }
 
     /* Banner Notifikasi Kontekstual */
@@ -75,10 +224,10 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      padding: 12px 16px;
-      border-radius: 10px;
+      padding: 13px 16px;
+      border-radius: 12px;
       border: 1px solid transparent;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
     }
     .notice-warning {
       background: var(--warning-bg);
@@ -86,9 +235,9 @@
       color: #92400e;
     }
     .notice-info {
-      background: #eff6ff;
-      border-color: #bfdbfe;
-      color: #1e40af;
+      background: var(--info-bg);
+      border-color: #a7f3d0;
+      color: #065f46;
     }
     .notice-banner strong { font-weight: 700; }
 
@@ -97,33 +246,40 @@
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
     .kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
+      border-radius: 14px;
+      padding: 15px 16px;
       display: flex;
       flex-direction: column;
       gap: 4px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s, transform 0.15s;
     }
-    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
-    .kpi-value { font-size: 1.55rem; font-weight: 800; line-height: 1.15; color: var(--text); }
+    .kpi-card:hover {
+      border-color: #8fbdb0;
+      transform: translateY(-1px);
+    }
+    .kpi-label { font-size: 0.76rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-value { font-size: 1.52rem; font-weight: 800; line-height: 1.15; color: var(--text); }
     .kpi-foot { font-size: 0.76rem; color: var(--muted); }
     .kpi-private {
-      background: #f8fafc;
+      background: var(--surface-soft);
       border-style: dashed;
-      border-color: #cbd5e1;
+      border-color: #b7cfc8;
     }
 
     /* Section Card & Tabs */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
+      border-radius: 16px;
+      padding: 20px 22px;
       margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
     }
     .panel-head {
       display: flex;
@@ -133,59 +289,61 @@
       flex-wrap: wrap;
       margin-bottom: 16px;
     }
-    .panel-head h2 { margin: 0; font-size: 1.08rem; }
-    .panel-head p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+    .panel-head h2 { margin: 0; font-size: 1.12rem; font-weight: 800; color: var(--text); }
+    .panel-head p { margin: 2px 0 0; font-size: 0.83rem; color: var(--muted); }
 
     .tab-bar {
       display: inline-flex;
       background: var(--bg);
-      padding: 3px;
-      border-radius: 8px;
+      padding: 4px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      gap: 2px;
+      gap: 3px;
     }
     .tab-btn {
       border: 0;
       background: transparent;
       color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 6px;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font: inherit;
       font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s, color 0.15s;
     }
     .tab-btn.is-active {
       background: var(--surface);
       color: var(--primary);
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 2px 6px rgba(6, 43, 38, 0.08);
     }
 
     /* Charts Layout */
     .charts-grid {
       display: grid;
-      grid-template-columns: 280px 1fr;
+      grid-template-columns: 290px 1fr;
       gap: 18px;
       align-items: stretch;
     }
     .chart-box {
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      background: #fcfdff;
+      border-radius: 13px;
+      padding: 18px;
+      background: var(--surface-soft);
       display: flex;
       flex-direction: column;
     }
     .chart-title {
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 700;
       margin: 0 0 12px;
       color: var(--text);
     }
     .donut-wrap {
       position: relative;
-      width: 156px;
-      height: 156px;
-      margin: 4px auto 12px;
+      width: 158px;
+      height: 158px;
+      margin: 6px auto 12px;
     }
     .donut-svg {
       width: 100%;
@@ -199,11 +357,11 @@
       place-content: center;
       text-align: center;
     }
-    .donut-center strong { font-size: 1.6rem; line-height: 1.1; }
+    .donut-center strong { font-size: 1.65rem; font-weight: 800; line-height: 1.1; color: var(--text); }
     .donut-center span { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
     .donut-caption {
       text-align: center;
-      font-size: 0.8rem;
+      font-size: 0.81rem;
       color: var(--muted);
       margin: 0;
     }
@@ -215,6 +373,7 @@
       font-size: 0.78rem;
       color: var(--muted);
       margin-bottom: 12px;
+      font-weight: 500;
     }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; }
     .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
@@ -226,7 +385,7 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 16px;
       align-items: end;
-      min-height: 196px;
+      min-height: 202px;
       padding: 16px 8px 6px;
       border-bottom: 1px solid var(--border);
     }
@@ -238,16 +397,16 @@
       justify-content: flex-end;
       gap: 6px;
     }
-    .vbar-total { font-size: 0.78rem; font-weight: 700; color: var(--text); }
+    .vbar-total { font-size: 0.79rem; font-weight: 800; color: var(--text); }
     .vbar-track {
       width: 100%;
-      max-width: 62px;
+      max-width: 64px;
       height: 145px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      background: #f1f5f9;
-      border-radius: 8px 8px 4px 4px;
+      background: #e3ece9;
+      border-radius: 10px 10px 4px 4px;
       overflow: hidden;
       position: relative;
     }
@@ -255,12 +414,12 @@
       width: 100%;
       transition: height 0.35s ease;
     }
-    .seg-final { background: #16a34a; }
+    .seg-final { background: #059669; }
     .seg-draft { background: #f59e0b; }
-    .seg-primary { background: #2563eb; }
+    .seg-primary { background: linear-gradient(180deg, #10b981 0%, #0f766e 100%); }
     .vbar-label {
-      font-size: 0.78rem;
-      font-weight: 600;
+      font-size: 0.79rem;
+      font-weight: 700;
       color: var(--text);
       text-align: center;
       margin-top: 6px;
@@ -278,15 +437,21 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      margin: 18px 0 10px;
+      margin: 18px 0 12px;
     }
     .table-tools input {
-      padding: 7px 11px;
+      padding: 8px 12px;
       border: 1px solid var(--border);
-      border-radius: 7px;
+      border-radius: 9px;
       font: inherit;
       font-size: 0.85rem;
-      min-width: 240px;
+      min-width: 250px;
+      background: var(--surface-soft);
+    }
+    .table-tools input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
     }
     .table-wrap { overflow-x: auto; }
     .prog-table {
@@ -295,29 +460,29 @@
       font-size: 0.84rem;
     }
     .prog-table th, .prog-table td {
-      padding: 9px 10px;
+      padding: 10px 11px;
       border-bottom: 1px solid var(--border);
       text-align: left;
       white-space: nowrap;
     }
     .prog-table th {
-      font-size: 0.76rem;
+      font-size: 0.73rem;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       color: var(--muted);
-      background: #f8fafc;
+      background: var(--surface-soft);
     }
     .count-pill {
       display: inline-block;
       min-width: 34px;
       text-align: center;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       font-size: 0.76rem;
       font-weight: 700;
     }
     .count-ok { background: var(--success-bg); color: var(--success); }
-    .count-zero { background: #f1f5f9; color: #94a3b8; }
+    .count-zero { background: #e8efed; color: #7e9792; }
     .mini-bar-wrap {
       display: flex;
       align-items: center;
@@ -327,14 +492,14 @@
     .mini-bar {
       flex: 1;
       height: 8px;
-      background: #e2e8f0;
+      background: #dce8e4;
       border-radius: 999px;
       overflow: hidden;
     }
     .mini-bar > span {
       display: block;
       height: 100%;
-      background: #16a34a;
+      background: linear-gradient(90deg, #0f766e, #10b981);
       border-radius: 999px;
     }
 
@@ -347,17 +512,17 @@
     .mod-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+      gap: 9px;
+      transition: border-color 0.16s, box-shadow 0.16s, transform 0.16s;
     }
     .mod-card:hover {
-      border-color: #93c5fd;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
-      transform: translateY(-1px);
+      border-color: #6ee7b7;
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
     }
     .mod-top {
       display: flex;
@@ -368,40 +533,42 @@
     .mod-tag {
       font-size: 0.71rem;
       font-weight: 700;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: #eff6ff;
+      background: var(--primary-soft);
       color: var(--primary);
     }
-    .mod-tag-private { background: #f1f5f9; color: #334155; }
+    .mod-tag-private { background: #e9f0ee; color: #36504c; }
     .mod-tag-admin { background: #ede9fe; color: #5b21b6; }
     .mod-tag-kepsek { background: #e0f2fe; color: #075985; }
-    .mod-card h3 { margin: 2px 0 0; font-size: 1rem; }
+    .mod-card h3 { margin: 2px 0 0; font-size: 1.02rem; font-weight: 700; color: var(--text); }
     .mod-card p { margin: 0; font-size: 0.83rem; color: var(--muted); flex: 1; }
     .mod-links {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-top: 4px;
+      margin-top: 6px;
     }
     .mod-link {
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 700;
       color: var(--primary);
       text-decoration: none;
-      padding: 5px 10px;
-      border-radius: 7px;
-      background: #eff6ff;
-      border: 0;
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      border: 1px solid transparent;
       cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
     }
-    .mod-link:hover { background: #dbeafe; }
+    .mod-link:hover { background: #d0f2e7; border-color: #a7f3d0; }
     .mod-link-alt {
-      background: #f8fafc;
+      background: var(--surface-soft);
       color: var(--text);
-      border: 1px solid var(--border);
+      border-color: var(--border);
     }
-    .mod-link-alt:hover { background: #f1f5f9; }
+    .mod-link-alt:hover { background: #e8f1ee; }
 
     /* Alur 3 Langkah */
     .steps-grid {
@@ -411,23 +578,23 @@
     }
     .step-card {
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      background: #fcfdff;
+      border-radius: 13px;
+      padding: 16px 18px;
+      background: var(--surface-soft);
     }
     .step-num {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--primary);
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0f766e 0%, #10b981 100%);
       color: #fff;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.84rem;
       display: grid;
       place-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
-    .step-card strong { display: block; font-size: 0.92rem; margin-bottom: 4px; }
+    .step-card strong { display: block; font-size: 0.93rem; margin-bottom: 4px; color: var(--text); }
     .step-card p { margin: 0; font-size: 0.82rem; color: var(--muted); }
 
     .privacy-note {
@@ -439,11 +606,14 @@
     }
 
     @media (max-width: 1024px) {
+      .hero-inner { grid-template-columns: 1fr; padding: 36px 18px 42px; gap: 24px; }
       .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .charts-grid { grid-template-columns: 1fr; }
       .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 640px) {
+      .hero-headline { font-size: 1.9rem; }
+      .glass-stats-grid { grid-template-columns: 1fr 1fr; }
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .module-grid, .steps-grid { grid-template-columns: 1fr; }
       .vbar-chart { gap: 8px; }
@@ -454,17 +624,80 @@
 <body>
   <div id="appNavbar"></div>
 
-  <main class="container">
-    <div id="activeIdentityMount"></div>
-
-    <!-- Hero & Filter Periode -->
-    <section class="hero-card">
+  <!-- Hero Full-Bleed Emerald Grid -->
+  <section class="hero-band emerald-grid-bg">
+    <div class="hero-inner">
       <div>
-        <p class="hero-eyebrow" id="heroSchoolLabel">Administrasi Sekolah Terpadu</p>
-        <h1 class="hero-title" id="heroGreeting">Selamat datang</h1>
+        <div class="hero-badge">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+          <span>Portal Terpadu Sekolah • Pembelajaran Mendalam</span>
+        </div>
+
+        <h1 class="hero-headline">
+          Susun Seluruh <span class="hl">Perangkat Ajar</span> &amp; Administrasi <span class="hl">Kelas</span> dalam Satu Aplikasi
+        </h1>
+
         <p class="hero-sub" id="heroSubtitle">
-          Pantau kesiapan perangkat ajar, kaldik sekolah, serta status konfirmasi supervisi.
+          Kelola Modul RPM, Prota &amp; Promes, Alokasi Waktu (RME), Kalender Pendidikan, hingga Daftar Hadir dan Daftar Nilai Siswa dengan satu identitas aktif tersinkron.
         </p>
+
+        <div class="hero-cta-row">
+          <a href="modul.html" class="btn btn-mint" id="heroPrimaryBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1z"/>
+            </svg>
+            <span id="heroPrimaryBtnText">Mulai Buat Modul RPM</span>
+          </a>
+          <a href="#katalogModul" class="btn btn-glass">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            <span>Jelajahi Katalog Modul</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Kartu Identitas Aktif Tersinkron (Glassmorphism) -->
+      <aside class="hero-glass-card" aria-label="Ringkasan Identitas Aktif">
+        <div class="glass-top">
+          <span class="glass-status">
+            <span class="status-pulse" aria-hidden="true"></span>
+            <span>Identitas Aktif Tersinkron</span>
+          </span>
+          <button type="button" class="glass-edit-btn" id="heroEditProfileBtn">Ubah</button>
+        </div>
+
+        <h2 class="glass-school" id="heroSchoolLabel">Memuat sekolah...</h2>
+        <p class="glass-meta" id="heroGreeting">Memuat profil pengguna...</p>
+        <p class="glass-meta" id="heroPeriodLine">Tahun Ajaran • Semester</p>
+
+        <div class="glass-stats-grid" id="heroGlassStats">
+          <div class="glass-stat"><span>Modul RPM</span><strong>—</strong></div>
+          <div class="glass-stat"><span>Prota &amp; Promes</span><strong>—</strong></div>
+          <div class="glass-stat"><span>Alokasi (RME)</span><strong>—</strong></div>
+          <div class="glass-stat"><span>Kalender (Kaldik)</span><strong>—</strong></div>
+          <div class="glass-stat"><span>Daftar Hadir</span><strong>—</strong></div>
+          <div class="glass-stat"><span>Daftar Nilai</span><strong>—</strong></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Mount tersembunyi menjaga sinkronisasi dengan shared.js -->
+    <div id="activeIdentityMount" class="hidden"></div>
+
+    <!-- Filter Periode -->
+    <section class="period-toolbar">
+      <div class="toolbar-info">
+        <strong>Ringkasan &amp; Filter Periode</strong>
+        <span>Pilih Tahun Ajaran dan Semester untuk memperbarui seluruh metrik serta grafik progres.</span>
       </div>
 
       <div class="period-controls">
@@ -510,7 +743,7 @@
     </section>
 
     <!-- Katalog Modul -->
-    <section class="panel">
+    <section class="panel" id="katalogModul">
       <div class="panel-head">
         <div>
           <h2>Katalog Modul Terintegrasi</h2>
@@ -531,13 +764,13 @@
       <div class="steps-grid">
         <div class="step-card">
           <div class="step-num">1</div>
-          <strong>Cek Kaldik & Profil</strong>
+          <strong>Cek Kaldik &amp; Profil</strong>
           <p>Pastikan gelar, NIP/NUPTK, dan tanda tangan digital di profil sudah lengkap, lalu periksa Kaldik aktif dari Admin.</p>
         </div>
         <div class="step-card">
           <div class="step-num">2</div>
-          <strong>Susun Perangkat & Administrasi</strong>
-          <p>Kerjakan Alokasi Waktu (RME), Prota & Promes, Modul RPM, serta Daftar Hadir/Nilai berbasis dropdown kelas resmi.</p>
+          <strong>Susun Perangkat &amp; Administrasi</strong>
+          <p>Kerjakan Alokasi Waktu (RME), Prota &amp; Promes, Modul RPM, serta Daftar Hadir/Nilai berbasis dropdown kelas resmi.</p>
         </div>
         <div class="step-card">
           <div class="step-num">3</div>
@@ -568,7 +801,12 @@
       const el = {
         heroSchool: document.getElementById('heroSchoolLabel'),
         heroGreeting: document.getElementById('heroGreeting'),
+        heroPeriodLine: document.getElementById('heroPeriodLine'),
+        heroGlassStats: document.getElementById('heroGlassStats'),
         heroSubtitle: document.getElementById('heroSubtitle'),
+        heroPrimaryBtn: document.getElementById('heroPrimaryBtn'),
+        heroPrimaryBtnText: document.getElementById('heroPrimaryBtnText'),
+        heroEditProfileBtn: document.getElementById('heroEditProfileBtn'),
         filterTa: document.getElementById('filterTa'),
         filterSem: document.getElementById('filterSemester'),
         refreshBtn: document.getElementById('refreshDashboardBtn'),
@@ -579,11 +817,12 @@
         progressTabBar: document.getElementById('progressTabBar'),
         progressContent: document.getElementById('progressContent'),
         moduleCatalog: document.getElementById('moduleCatalog'),
+        identityMount: document.getElementById('activeIdentityMount'),
       };
 
       const esc = (s) => window.AppSuite.escapeHtml(s);
 
-      function buildDonutSvg(pct, color = '#16a34a') {
+      function buildDonutSvg(pct, color = '#059669') {
         const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
         const r = 58;
         const c = 2 * Math.PI * r;
@@ -591,7 +830,7 @@
         return `
           <div class="donut-wrap">
             <svg class="donut-svg" viewBox="0 0 140 140" role="img" aria-label="Ketercapaian ${clamped}%">
-              <circle cx="70" cy="70" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="14"></circle>
+              <circle cx="70" cy="70" r="${r}" fill="none" stroke="#dce8e4" stroke-width="14"></circle>
               <circle cx="70" cy="70" r="${r}" fill="none" stroke="${color}" stroke-width="14"
                 stroke-linecap="round" stroke-dasharray="${filled.toFixed(2)} ${c.toFixed(2)}"></circle>
             </svg>
@@ -600,6 +839,76 @@
               <span>Tercapai</span>
             </div>
           </div>`;
+      }
+
+      function renderHeroIdentity() {
+        const p = window.AppAuth.profile;
+        const s = window.AppAuth.school;
+        if (!p) return;
+
+        el.heroSchool.textContent = s?.nama_sekolah || 'Sekolah Aktif';
+        const parts = [p.nama_lengkap || p.email];
+        if (p.mapel_default) parts.push(p.mapel_default);
+        parts.push(window.AppSuite.roleLabel(p.role));
+        el.heroGreeting.textContent = parts.join(' • ');
+
+        const taLabel = state.tahunAjaran || s?.tahun_ajaran_aktif || '2026/2027';
+        const semNum = Number(state.semester || s?.semester_aktif || 1) === 2 ? 2 : 1;
+        const semText = semNum === 2 ? 'Semester II (Genap)' : 'Semester I (Ganjil)';
+        el.heroPeriodLine.textContent = `TA ${taLabel} • ${semText}${s?.jenjang ? ' • ' + s.jenjang : ''}`;
+
+        el.heroSubtitle.textContent =
+          `Pantau kesiapan perangkat ajar, kalender pendidikan sekolah, serta status konfirmasi supervisi. Peran aktif: ${window.AppSuite.roleLabel(p.role)}.`;
+
+        if (window.AppAuth.isKepsek()) {
+          el.heroPrimaryBtn.setAttribute('href', 'supervisi.html');
+          el.heroPrimaryBtnText.textContent = 'Buka Supervisi Dokumen';
+        } else {
+          el.heroPrimaryBtn.setAttribute('href', 'modul.html');
+          el.heroPrimaryBtnText.textContent = 'Mulai Buat Modul RPM';
+        }
+      }
+
+      function renderHeroGlassStats() {
+        const taLabel = state.tahunAjaran || window.AppAuth.school?.tahun_ajaran_aktif || '-';
+        const semText = Number(state.semester) === 2 ? 'Sem II' : 'Sem I';
+
+        let tiles;
+        if (state.activeTab === 'school' && window.AppAuth.isAdminOrKepsek() && state.schoolProgress) {
+          const d = state.schoolProgress;
+          const total = Number(d.total_guru_aktif || 0);
+          tiles = [
+            { label: 'Modul RPM', val: `${Number(d.rpm_final_guru || 0)}/${total} Guru Fix` },
+            { label: 'Prota & Promes', val: `${Number(d.prota_final_guru || 0)}/${total} Guru Fix` },
+            { label: 'Alokasi (RME)', val: `${Number(d.rme_final_guru || 0)}/${total} Guru Fix` },
+            { label: 'Kalender (Kaldik)', val: `TA ${taLabel} (${semText})` },
+            { label: 'Daftar Hadir', val: `${Number(d.absen_final_guru || 0)}/${total} Guru Fix` },
+            { label: 'Guru Aktif', val: `${total} Terverifikasi` },
+          ];
+        } else if (state.myProgress) {
+          const d = state.myProgress;
+          tiles = [
+            { label: 'Modul RPM', val: `${Number(d.rpm_final || 0)} Fix • ${Number(d.rpm_draft || 0)} Draft` },
+            { label: 'Prota & Promes', val: `${Number(d.prota_final || 0)} Fix • ${Number(d.prota_draft || 0)} Draft` },
+            { label: 'Alokasi (RME)', val: `${Number(d.rme_final || 0)} Fix • ${Number(d.rme_draft || 0)} Draft` },
+            { label: 'Kalender (Kaldik)', val: `TA ${taLabel} (${semText})` },
+            { label: 'Daftar Hadir', val: `${Number(d.absen_final || 0)} Fix • ${Number(d.absen_draft || 0)} Draft` },
+            { label: 'Daftar Nilai', val: `${Number(d.nilai_kelas_count || 0)} Entri Privat` },
+          ];
+        } else {
+          tiles = [
+            { label: 'Modul RPM', val: '—' },
+            { label: 'Prota & Promes', val: '—' },
+            { label: 'Alokasi (RME)', val: '—' },
+            { label: 'Kalender (Kaldik)', val: `TA ${taLabel}` },
+            { label: 'Daftar Hadir', val: '—' },
+            { label: 'Daftar Nilai', val: '—' },
+          ];
+        }
+
+        el.heroGlassStats.innerHTML = tiles
+          .map((t) => `<div class="glass-stat"><span>${esc(t.label)}</span><strong>${esc(t.val)}</strong></div>`)
+          .join('');
       }
 
       function handleDeniedQuery() {
@@ -636,6 +945,7 @@
         state.semester = activeSem;
         el.filterTa.value = activeTa;
         el.filterSem.value = String(activeSem);
+        renderHeroIdentity();
       }
 
       function renderModuleCatalog() {
@@ -707,7 +1017,7 @@
             tagClass: 'mod-tag-private',
             title: 'Profil & TTD Digital',
             desc: 'Perbarui gelar, NIP/NUPTK, mapel ampuan, dan unggah tanda tangan digital privat untuk seluruh dokumen cetak.',
-            links: `<button type="button" class="mod-link" id="catalogEditProfileBtn">Edit Profil & TTD</button>`,
+            links: `<button type="button" class="mod-link" id="catalogEditProfileBtn">Edit Profil &amp; TTD</button>`,
           });
         }
 
@@ -742,7 +1052,7 @@
             items.push(`
               <div class="notice-banner notice-warning">
                 <div><strong>${count} akun baru menunggu persetujuan.</strong> Tinjau dan aktifkan agar guru dapat mulai mengakses aplikasi.</div>
-                <a href="admin.html#persetujuan" class="btn btn-sm btn-primary" style="text-decoration:none;">Buka Panel Admin</a>
+                <a href="admin.html#persetujuan" class="btn btn-sm btn-primary">Buka Panel Admin</a>
               </div>`);
           }
         }
@@ -765,13 +1075,13 @@
             items.push(`
               <div class="notice-banner notice-info">
                 <div><strong>Kaldik baru diperbarui (${esc(window.AppSuite.formatDateTimeID(school.kaldik_updated_at))}).</strong> Periksa kembali sinkronisasi Alokasi Waktu (RME) Anda agar pekan efektif tetap akurat.</div>
-                <a href="waktu.html" class="btn btn-sm btn-primary" style="text-decoration:none;">Sinkron RME</a>
+                <a href="waktu.html" class="btn btn-sm btn-primary">Sinkron RME</a>
               </div>`);
           } else if (syncedTimes.length === 0 && window.AppAuth.profile.role === 'guru') {
             items.push(`
               <div class="notice-banner notice-info">
                 <div><strong>Kaldik sekolah aktif diperbarui pada ${esc(window.AppSuite.formatDateTimeID(school.kaldik_updated_at))}.</strong> Mulai penyusunan semester ini dengan memeriksa Kaldik lalu menariknya ke RME.</div>
-                <a href="kaldik.html" class="btn btn-sm btn-secondary" style="text-decoration:none;">Lihat Kaldik</a>
+                <a href="kaldik.html" class="btn btn-sm btn-secondary">Lihat Kaldik</a>
               </div>`);
           }
         }
@@ -813,7 +1123,7 @@
           <div class="charts-grid">
             <div class="chart-box">
               <h3 class="chart-title">Ketercapaian 4 Modul Supervisi</h3>
-              ${buildDonutSvg(pct, completedMods === 4 ? '#16a34a' : '#2563eb')}
+              ${buildDonutSvg(pct, completedMods === 4 ? '#059669' : '#0f766e')}
               <p class="donut-caption">
                 <strong>${completedMods} dari 4</strong> modul sudah memiliki minimal 1 dokumen berstatus <strong>Fix</strong>.
               </p>
@@ -846,10 +1156,12 @@
                 }).join('')}
               </div>
               <p class="privacy-note">
-                Catatan: Prota & Promes dihitung berdasarkan Tahun Ajaran (${esc(state.tahunAjaran)}).
+                Catatan: Prota &amp; Promes dihitung berdasarkan Tahun Ajaran (${esc(state.tahunAjaran)}).
               </p>
             </div>
           </div>`;
+
+        renderHeroGlassStats();
       }
 
       function renderSchoolTeacherRows() {
@@ -935,14 +1247,14 @@
         el.progressSubtitle.textContent = `Tahun Ajaran ${state.tahunAjaran} · Semester ${state.semester} · Khusus dokumen terkonfirmasi Fix`;
 
         const actionBtn = window.AppAuth.isKepsek()
-          ? `<a href="supervisi.html" class="btn btn-sm btn-primary" style="text-decoration:none;">Buka Halaman Supervisi</a>`
-          : `<a href="admin.html" class="btn btn-sm btn-secondary" style="text-decoration:none;">Kelola Guru di Admin</a>`;
+          ? `<a href="supervisi.html" class="btn btn-sm btn-primary">Buka Halaman Supervisi</a>`
+          : `<a href="admin.html" class="btn btn-sm btn-secondary">Kelola Guru di Admin</a>`;
 
         el.progressContent.innerHTML = `
           <div class="charts-grid">
             <div class="chart-box">
               <h3 class="chart-title">Rata-Rata Kelengkapan Sekolah</h3>
-              ${buildDonutSvg(avgPct, avgPct >= 80 ? '#16a34a' : '#2563eb')}
+              ${buildDonutSvg(avgPct, avgPct >= 80 ? '#059669' : '#0f766e')}
               <p class="donut-caption">
                 Rata-rata guru aktif yang sudah mengonfirmasi Fix lintas 4 modul supervisi.
               </p>
@@ -999,10 +1311,12 @@
           renderSchoolTeacherRows();
         });
         renderSchoolTeacherRows();
+        renderHeroGlassStats();
       }
 
       async function loadProgressData() {
         el.progressContent.innerHTML = `<p class="muted">Memuat grafik progres...</p>`;
+        renderHeroIdentity();
         const params = {
           p_tahun_ajaran: state.tahunAjaran,
           p_semester: state.semester,
@@ -1068,12 +1382,17 @@
         window.AppSuite.renderActiveIdentityCard('activeIdentityMount');
         handleDeniedQuery();
 
-        const p = auth.profile;
-        const s = auth.school;
-        el.heroSchool.textContent = `${s?.instansi_induk ? s.instansi_induk + ' · ' : ''}${s?.nama_sekolah || 'Sekolah'}`;
-        el.heroGreeting.textContent = `Selamat datang, ${p.nama_lengkap || p.email}`;
-        el.heroSubtitle.textContent = `Jenjang ${s?.jenjang || '-'} · Peran: ${window.AppSuite.roleLabel(p.role)} · Identitas aktif otomatis tersinkron ke seluruh dokumen.`;
+        // Sinkronisasi otomatis kartu Hero jika profil diubah lewat modal shared.js
+        if (el.identityMount && 'MutationObserver' in window) {
+          const observer = new MutationObserver(() => renderHeroIdentity());
+          observer.observe(el.identityMount, { childList: true, subtree: true });
+        }
 
+        el.heroEditProfileBtn?.addEventListener('click', () => {
+          window.AppSuite.openProfileModal();
+        });
+
+        renderHeroIdentity();
         renderModuleCatalog();
         setupTabs();
         await populateTahunAjaranOptions();
@@ -1091,6 +1410,7 @@
           el.refreshBtn.disabled = true;
           await window.AppAuth.refreshSchoolAndProfile();
           window.AppSuite.renderActiveIdentityCard('activeIdentityMount');
+          renderHeroIdentity();
           await loadProgressData();
           window.AppSuite.toast('Data Beranda diperbarui.', 'success');
           el.refreshBtn.disabled = false;
