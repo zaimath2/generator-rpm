@@ -1,0 +1,129 @@
+// Cloudflare Pages Function: POST /api/generate-rpm
+// Environment Variables:
+//   GEMINI_API_KEY     (WAJIB) - API key dari Google AI Studio
+//   GEMINI_MODEL       (opsional) - default: gemini-2.5-flash
+//   SUPABASE_URL       (opsional) - jika diisi bersama SUPABASE_ANON_KEY, verifikasi login aktif
+//   SUPABASE_ANON_KEY  (opsional)
+
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+};
+
+const ALLOWED_MODELS = new Set([
+  'gemini-2.5-flash',
+  'gemini-2.5-pro',
+  'gemini-2.5-flash-lite',
+  'gemini-3-flash-preview',
+]);
+
+function jsonResponse(payload, status = 200) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS },
+  });
+}
+
+function extractJsonSafely(raw) {
+  const s = String(raw || '')
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  const i1 = s.indexOf('{');
+  const i2 = s.lastIndexOf('}');
+  if (i1 === -1 || i2 <= i1) return null;
+  const slice = s.slice(i1, i2 + 1);
+  try {
+    return JSON.parse(slice);
+  } catch {
+    try {
+      return JSON.parse(
+        slice.replace(/[\u201C\u201D]/g, '"').replace(/,\s*([}\]])/g, '$1')
+      );
+    } catch {
+      return null;
+    }
+  }
+}
+
+export async function onRequestOptions() {
+  return new Response(null, { status: 204, headers: CORS_HEADERS });
+}
+
+export async function onRequestPost({ request, env }) {
+  try {
+    if (!env.GEMINI_API_KEY) {
+      return jsonResponse({ error: 'GEMINI_API_KEY belum diatur di Environment Variables Cloudflare Pages.' }, 500);
+    }
+
+    // Verifikasi sesi login Supabase bila SUPABASE_URL & SUPABASE_ANON_KEY diset
+    if (env.SUPABASE_URL && env.SUPABASE_ANON_KEY) {
+      const authHeader = request.headers.get('Authorization') || '';
+      if (!authHeader.startsWith('Bearer ')) {
+        return jsonResponse({ error: 'Sesi login diperlukan untuk menggunakan layanan AI sekolah.' }, 401);
+      }
+      const userResp = await fetch(`${env.SUPABASE_URL.replace(/\/$/, '')}/auth/v1/user`, {
+        headers: {
+          Authorization: authHeader,
+          apikey: env.SUPABASE_ANON_KEY,
+        },
+      });
+      if (!userResp.ok) {
+        return jsonResponse({ error: 'Token sesi Supabase tidak valid atau kedaluwarsa.' }, 401);
+      }
+    }
+
+    const body = await request.json().catch(() => null);
+    if (!body || !body.prompt || typeof body.prompt !== 'string') {
+      return jsonResponse({ error: 'Permintaan tidak memuat field "prompt" yang valid.' }, 400);
+    }
+
+    const requestedModel = String(body.model || '').trim();
+    const defaultModel = String(env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+    const model = ALLOWED_MODELS.has(requestedModel) ? requestedModel : defaultModel;
+
+    const systemPrompt = String(
+      body.systemPrompt ||
+      'Berperanlah sebagai ahli kurikulum Indonesia yang menguasai Pembelajaran Mendalam BSKAP Nomor 46 Tahun 2025. Balas HANYA JSON valid.'
+    );
+
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
+    const gemResp = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: 'user', parts: [{ text: body.prompt }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          temperature: 0.65,
+          maxOutputTokens: 16384,
+        },
+      }),
+    });
+
+    const gemJson = await gemResp.json().catch(() => null);
+    if (!gemResp.ok) {
+      return jsonResponse(
+        { error: gemJson?.error?.message || `Gemini API mengembalikan status ${gemResp.status}.` },
+        gemResp.status >= 400 && gemResp.status < 600 ? gemResp.status : 502
+      );
+    }
+
+    const candidate = gemJson?.candidates?.[0];
+    const rawText = (candidate?.content?.parts || []).map((p) => p.text || '').join('\n');
+    const parsed = extractJsonSafely(rawText);
+    if (!parsed) {
+      return jsonResponse(
+        { error: 'Balasan AI gagal di-parse menjadi JSON valid (kemungkinan terpotong). Coba kurangi kedalaman atau regenerasi per bagian.' },
+        502
+      );
+    }
+
+    return jsonResponse({ ok: true, model, task: body.task || 'full', data: parsed }, 200);
+  } catch (err) {
+    return jsonResponse({ error: err?.message || 'Terjadi kesalahan internal pada server AI.' }, 500);
+  }
+}
