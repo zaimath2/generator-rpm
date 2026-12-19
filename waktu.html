@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alokasi Waktu</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --over: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, var(--bg), #172033);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 0.2rem;
+    }
+
+    .live-clock {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+      color: #cbd5e1;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.45);
+    }
+
+    .budget-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    input, button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      border-radius: 9px;
+    }
+
+    input {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid #334155;
+      padding: 0.6rem 0.75rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 1.1rem;
+    }
+
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 12px;
+      padding: 0.85rem;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-top: 0.25rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-wrap {
+      margin-top: 1rem;
+    }
+
+    .bar-track {
+      height: 12px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.4rem;
+    }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: 1fr 130px auto;
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    @media (max-width: 600px) {
+      .add-form {
+        grid-template-columns: 1fr;
+      }
+      .kpi-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    button {
+      border: none;
+      padding: 0.62rem 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+    }
+
+    .btn-ghost {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text);
+      padding: 0.42rem 0.7rem;
+      font-size: 0.82rem;
+    }
+
+    .btn-active {
+      background: var(--ok);
+      color: #052e16;
+      padding: 0.42rem 0.75rem;
+      font-size: 0.82rem;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      padding: 0.42rem 0.65rem;
+      font-size: 0.82rem;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .list-header h2 {
+      font-size: 1.05rem;
+    }
+
+    .items {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .item {
+      background: var(--surface-2);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .item.running {
+      border-color: var(--ok);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.25);
+    }
+
+    .item-title {
+      font-weight: 600;
+      font-size: 0.98rem;
+    }
+
+    .item-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 1.5rem 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .over-text {
+      color: var(--over);
+    }
+
+    .ok-text {
+      color: var(--ok);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Alokasi Waktu</h1>
+        <p class="subtitle">Atur porsi waktu per aktivitas dan pantau sisa durasi secara langsung.</p>
+      </div>
+      <div class="live-clock" id="live-clock">--:--:--</div>
+    </header>
+
+    <section class="card">
+      <div class="budget-grid">
+        <div>
+          <label for="total-hours">Total Waktu Tersedia (Jam)</label>
+          <input type="number" id="total-hours" min="0" max="168" step="0.5" value="8">
+        </div>
+        <div>
+          <label for="start-time">Jam Mulai (Opsional)</label>
+          <input type="time" id="start-time" value="08:00">
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-label">Total Alokasi</div>
+          <div class="kpi-val" id="kpi-allocated">0m</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Sisa Waktu</div>
+          <div class="kpi-val" id="kpi-remaining">8j 0m</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Terpakai (Timer)</div>
+          <div class="kpi-val" id="kpi-spent">00:00:00</div>
+        </div>
+      </div>
+
+      <div class="bar-wrap">
+        <div class="bar-track">
+          <div class="bar-fill" id="alloc-bar"></div>
+        </div>
+        <div class="bar-meta">
+          <span id="alloc-percent">0% teralokasi</span>
+          <span id="end-estimate">Estimasi selesai: -</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <form class="add-form" id="add-form">
+        <div>
+          <label for="task-name">Nama Aktivitas / Blok</label>
+          <input type="text" id="task-name" placeholder="Contoh: Riset, Coding, Rapat, Istirahat" required>
+        </div>
+        <div>
+          <label for="task-minutes">Durasi (Menit)</label>
+          <input type="number" id="task-minutes" min="5" max="1440" step="5" value="60" required>
+        </div>
+        <button type="submit" class="btn-primary">+ Tambah</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="list-header">
+        <h2>Daftar Alokasi</h2>
+        <button type="button" class="btn-ghost" id="reset-timers-btn">Reset Semua Timer</button>
+      </div>
+      <div class="items" id="items-list"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'alokasi_waktu_v1';
+
+    const defaultState = {
+      totalHours: 8,
+      startTime: '08:00',
+      activeId: null,
+      items: [
+        { id: crypto.randomUUID(), name: 'Pekerjaan Utama', plannedMin: 180, elapsedSec: 0 },
+        { id: crypto.randomUUID(), name: 'Rapat & Koordinasi', plannedMin: 60, elapsedSec: 0 },
+        { id: crypto.randomUUID(), name: 'Istirahat & Makan', plannedMin: 60, elapsedSec: 0 }
+      ]
+    };
+
+    let state = loadState();
+
+    const totalHoursEl = document.getElementById('total-hours');
+    const startTimeEl = document.getElementById('start-time');
+    const addFormEl = document.getElementById('add-form');
+    const taskNameEl = document.getElementById('task-name');
+    const taskMinutesEl = document.getElementById('task-minutes');
+    const itemsListEl = document.getElementById('items-list');
+    const liveClockEl = document.getElementById('live-clock');
+    const resetTimersBtn = document.getElementById('reset-timers-btn');
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          totalHours: Number(parsed.totalHours ?? 8),
+          startTime: parsed.startTime || '08:00',
+          activeId: parsed.activeId || null,
+          items: Array.isArray(parsed.items) ? parsed.items : []
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatMinutes(totalMin) {
+      const sign = totalMin < 0 ? '-' : '';
+      const absMin = Math.abs(Math.round(totalMin));
+      const h = Math.floor(absMin / 60);
+      const m = absMin % 60;
+      return `${sign}${h}j ${m}m`;
+    }
+
+    function formatHMS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const h = String(Math.floor(s / 3600)).padStart(2, '0');
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const r = String(s % 60).padStart(2, '0');
+      return `${h}:${m}:${r}`;
+    }
+
+    function computeEndTime(startTimeStr, totalMinutes) {
+      if (!startTimeStr || !startTimeStr.includes(':')) return '-';
+      const [hh, mm] = startTimeStr.split(':').map(Number);
+      if (Number.isNaN(hh) || Number.isNaN(mm)) return '-';
+      const base = new Date();
+      base.setHours(hh, mm, 0, 0);
+      base.setMinutes(base.getMinutes() + totalMinutes);
+      return base.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(/\./g, ':');
+    }
+
+    function renderSummary() {
+      const budgetMin = Math.max(0, Number(state.totalHours) || 0) * 60;
+      const allocatedMin = state.items.reduce((acc, it) => acc + (Number(it.plannedMin) || 0), 0);
+      const remainingMin = budgetMin - allocatedMin;
+      const spentSec = state.items.reduce((acc, it) => acc + (Number(it.elapsedSec) || 0), 0);
+
+      document.getElementById('kpi-allocated').textContent = formatMinutes(allocatedMin);
+
+      const remEl = document.getElementById('kpi-remaining');
+      remEl.textContent = formatMinutes(remainingMin);
+      remEl.className = 'kpi-val ' + (remainingMin < 0 ? 'over-text' : 'ok-text');
+
+      document.getElementById('kpi-spent').textContent = formatHMS(spentSec);
+
+      const pct = budgetMin > 0 ? Math.round((allocatedMin / budgetMin) * 100) : (allocatedMin > 0 ? 100 : 0);
+      const barEl = document.getElementById('alloc-bar');
+      barEl.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      barEl.style.backgroundColor = pct > 100 ? 'var(--over)' : pct > 85 ? 'var(--warn)' : 'var(--accent)';
+
+      document.getElementById('alloc-percent').textContent = `${pct}% teralokasi`;
+      document.getElementById('end-estimate').textContent = `Estimasi selesai: ${computeEndTime(state.startTime, allocatedMin)}`;
+    }
+
+    function renderList() {
+      if (state.items.length === 0) {
+        itemsListEl.innerHTML = '<div class="empty">Belum ada aktivitas. Tambahkan blok waktu di atas.</div>';
+        return;
+      }
+
+      itemsListEl.innerHTML = '';
+      state.items.forEach((item) => {
+        const isRunning = state.activeId === item.id;
+        const plannedSec = (Number(item.plannedMin) || 0) * 60;
+        const diffSec = plannedSec - (Number(item.elapsedSec) || 0);
+        const statusText = diffSec >= 0
+          ? `Sisa sesi: ${formatHMS(diffSec)}`
+          : `Lewat: ${formatHMS(Math.abs(diffSec))}`;
+
+        const row = document.createElement('div');
+        row.className = 'item' + (isRunning ? ' running' : '');
+
+        const info = document.createElement('div');
+        const title = document.createElement('div');
+        title.className = 'item-title';
+        title.textContent = item.name;
+
+        const sub = document.createElement('div');
+        sub.className = 'item-sub';
+        sub.textContent = `Alokasi: ${item.plannedMin} menit · Terpakai: ${formatHMS(item.elapsedSec)} · ${statusText}`;
+
+        info.append(title, sub);
+
+        const actions = document.createElement('div');
+        actions.className = 'item-actions';
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = isRunning ? 'btn-active' : 'btn-ghost';
+        toggleBtn.textContent = isRunning ? 'Jeda' : 'Mulai';
+        toggleBtn.addEventListener('click', () => {
+          state.activeId = isRunning ? null : item.id;
+          saveState();
+          renderList();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-danger';
+        delBtn.textContent = 'Hapus';
+        delBtn.addEventListener('click', () => {
+          if (state.activeId === item.id) state.activeId = null;
+          state.items = state.items.filter((x) => x.id !== item.id);
+          saveState();
+          renderAll();
+        });
+
+        actions.append(toggleBtn, delBtn);
+        row.append(info, actions);
+        itemsListEl.append(row);
+      });
+    }
+
+    function renderAll() {
+      totalHoursEl.value = state.totalHours;
+      startTimeEl.value = state.startTime;
+      renderSummary();
+      renderList();
+    }
+
+    totalHoursEl.addEventListener('input', () => {
+      state.totalHours = Math.max(0, Number(totalHoursEl.value) || 0);
+      saveState();
+      renderSummary();
+    });
+
+    startTimeEl.addEventListener('change', () => {
+      state.startTime = startTimeEl.value || '08:00';
+      saveState();
+      renderSummary();
+    });
+
+    addFormEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = taskNameEl.value.trim();
+      const plannedMin = Math.max(1, Number(taskMinutesEl.value) || 0);
+      if (!name || plannedMin <= 0) return;
+
+      state.items.push({
+        id: crypto.randomUUID(),
+        name,
+        plannedMin,
+        elapsedSec: 0
+      });
+      taskNameEl.value = '';
+      taskMinutesEl.value = '60';
+      saveState();
+      renderAll();
+    });
+
+    resetTimersBtn.addEventListener('click', () => {
+      state.activeId = null;
+      state.items = state.items.map((it) => ({ ...it, elapsedSec: 0 }));
+      saveState();
+      renderAll();
+    });
+
+    setInterval(() => {
+      const now = new Date();
+      liveClockEl.textContent = now.toLocaleTimeString('id-ID', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      }).replace(/\./g, ':');
+
+      if (state.activeId) {
+        const target = state.items.find((it) => it.id === state.activeId);
+        if (target) {
+          target.elapsedSec = (Number(target.elapsedSec) || 0) + 1;
+          saveState();
+          renderSummary();
+          renderList();
+        } else {
+          state.activeId = null;
+          saveState();
+        }
+      }
+    }, 1000);
+
+    renderAll();
+  </script>
+</body>
+</html>
