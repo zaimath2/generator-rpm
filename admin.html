@@ -1,0 +1,2696 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin — Administrasi Guru</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ============================================================
+       PANEL ADMIN — Tema Emerald Gelap, Aksen Mint & Glassmorphism
+       Seluruh kartu konten memakai var(--surface/--text/--border)
+       agar menyatu mulus dengan style.css aktif Anda.
+       ============================================================ */
+    .admin-hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(to right, rgba(167, 243, 208, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(167, 243, 208, 0.08) 1px, transparent 1px),
+        radial-gradient(circle at 88% 18%, rgba(52, 211, 153, 0.22) 0%, transparent 45%),
+        linear-gradient(135deg, #064e3b 0%, #065f46 48%, #022c22 100%);
+      background-size: 28px 28px, 28px 28px, auto, auto;
+      color: #ecfdf5;
+      border: 1px solid rgba(110, 231, 183, 0.25);
+      border-radius: 16px;
+      padding: 22px 24px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      box-shadow: 0 18px 36px -18px rgba(2, 44, 34, 0.55);
+    }
+    .admin-eyebrow {
+      margin: 0 0 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #6ee7b7;
+    }
+    .admin-hero h1 {
+      margin: 0;
+      font-size: 1.48rem;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+    .admin-hero-sub {
+      margin: 6px 0 0;
+      font-size: 0.88rem;
+      color: rgba(236, 253, 245, 0.85);
+      max-width: 640px;
+    }
+    .admin-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(167, 243, 208, 0.24);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 9px 12px;
+      border-radius: 12px;
+    }
+    .hero-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #d1fae5;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(2, 44, 34, 0.45);
+      border: 1px solid rgba(110, 231, 183, 0.22);
+    }
+    .btn-mint {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border: 1px solid rgba(167, 243, 208, 0.4);
+    }
+    .btn-mint:hover {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    }
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ecfdf5;
+      border: 1px solid rgba(167, 243, 208, 0.3);
+    }
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .btn-danger-soft {
+      background: rgba(220, 38, 38, 0.12);
+      color: #dc2626;
+      border: 1px solid rgba(220, 38, 38, 0.28);
+    }
+    .btn-danger-soft:hover {
+      background: rgba(220, 38, 38, 0.2);
+    }
+
+    /* KPI Strip */
+    .admin-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .admin-kpi {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      backdrop-filter: blur(10px);
+    }
+    .admin-kpi.is-alert {
+      border-color: rgba(245, 158, 11, 0.55);
+      box-shadow: inset 3px 0 0 #f59e0b;
+    }
+    .admin-kpi-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .admin-kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .admin-kpi-foot {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    /* Tab Bar */
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: rgba(6, 78, 59, 0.08);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(10px);
+    }
+    .admin-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.16s, color 0.16s, border-color 0.16s;
+    }
+    .admin-tab:hover {
+      color: var(--text);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .admin-tab.is-active {
+      background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+      color: #ffffff;
+      border-color: rgba(110, 231, 183, 0.4);
+      box-shadow: 0 6px 16px -8px rgba(4, 120, 87, 0.75);
+    }
+    .tab-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      display: inline-grid;
+      place-items: center;
+      background: #f59e0b;
+      color: #1f2937;
+    }
+
+    /* Panel Kartu */
+    .admin-panel {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+    }
+    .admin-panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .admin-panel-head h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+    .admin-panel-head p {
+      margin: 3px 0 0;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    /* Toolbar Filter & Input */
+    .admin-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .admin-input, .admin-select, .admin-textarea {
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.85rem;
+    }
+    .admin-input:focus, .admin-select:focus, .admin-textarea:focus {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+    .chip-bar {
+      display: inline-flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 9px;
+    }
+    .chip-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn.is-active {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    /* Tabel */
+    .admin-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    .admin-table th, .admin-table td {
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .admin-table tr:last-child td {
+      border-bottom: 0;
+    }
+    .admin-table th {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: rgba(6, 78, 59, 0.06);
+      white-space: nowrap;
+    }
+    .cell-nowrap { white-space: nowrap; }
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    /* User Cell */
+    .user-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 210px;
+    }
+    .user-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.16);
+      color: #059669;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.84rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .user-meta { display: flex; flex-direction: column; line-height: 1.25; }
+    .user-meta small { color: var(--muted); font-size: 0.76rem; }
+
+    /* Status Pills */
+    .st-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .st-aktif { background: rgba(16, 185, 129, 0.16); color: #059669; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .st-pending { background: rgba(245, 158, 11, 0.18); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .st-nonaktif, .st-pindah { background: rgba(220, 38, 38, 0.13); color: #b91c1c; border: 1px solid rgba(220, 38, 38, 0.3); }
+    .st-lulus, .st-naik { background: rgba(14, 165, 233, 0.15); color: #0369a1; border: 1px solid rgba(14, 165, 233, 0.32); }
+    .st-tinggal { background: rgba(100, 116, 139, 0.16); color: #475569; border: 1px solid rgba(100, 116, 139, 0.3); }
+
+    /* Notice Strip */
+    .admin-note {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      background: rgba(16, 185, 129, 0.08);
+      color: var(--text);
+    }
+    .admin-note.warn {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    /* Form Grid & Upload Cards */
+    .section-divider {
+      margin: 20px 0 12px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .section-divider h3 {
+      margin: 0;
+      font-size: 0.96rem;
+    }
+    .upload-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .upload-card {
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.04);
+    }
+    .upload-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .upload-head strong { display: block; font-size: 0.88rem; }
+    .upload-head small { color: var(--muted); font-size: 0.75rem; }
+    .upload-preview-box {
+      height: 86px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.72);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 6px;
+    }
+    .upload-preview-box img {
+      max-height: 74px;
+      max-width: 100%;
+      object-fit: contain;
+    }
+    .upload-empty {
+      font-size: 0.76rem;
+      color: #64748b;
+    }
+    .upload-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .upload-controls input[type="file"] {
+      font-size: 0.78rem;
+      max-width: 100%;
+    }
+    .badge-bucket {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .bucket-public { background: rgba(16, 185, 129, 0.16); color: #047857; }
+    .bucket-private { background: rgba(124, 58, 237, 0.14); color: #6d28d9; }
+
+    /* Form Controls Inside Admin Modals & Panels */
+    .admin-form label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .admin-form input,
+    .admin-form select,
+    .admin-form textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-weight: 400;
+    }
+    .admin-form input:focus,
+    .admin-form select:focus,
+    .admin-form textarea:focus {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .check-inline {
+      flex-direction: row !important;
+      align-items: center;
+      gap: 8px !important;
+      font-weight: 500 !important;
+      cursor: pointer;
+    }
+    .check-inline input { width: 16px; height: 16px; }
+    .form-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Bulk Import */
+    .bulk-textarea {
+      width: 100%;
+      min-height: 150px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      resize: vertical;
+    }
+    .bulk-preview-wrap {
+      max-height: 260px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-top: 10px;
+    }
+    .preview-summary {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+    .modal-xl {
+      max-width: 860px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-card {
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .modal-card.modal-lg {
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .empty-cell {
+      text-align: center !important;
+      padding: 24px 12px !important;
+      color: var(--muted);
+    }
+    .hint-text {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    @media (max-width: 960px) {
+      .admin-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .upload-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .admin-kpi-grid { grid-template-columns: 1fr 1fr; }
+      .form-grid-3 { grid-template-columns: 1fr; }
+      .admin-tabs { overflow-x: auto; flex-wrap: nowrap; }
+      .admin-tab { white-space: nowrap; }
+      .admin-panel { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="appNavbar"></div>
+
+  <main class="container admin-page">
+    <div id="activeIdentityMount"></div>
+
+    <!-- Hero Panel Admin -->
+    <section class="admin-hero">
+      <div>
+        <p class="admin-eyebrow">Pusat Kendali Sekolah · Khusus Admin</p>
+        <h1>Panel Admin Sekolah</h1>
+        <p class="admin-hero-sub" id="heroSchoolInfo">
+          Kelola persetujuan akun guru, identitas &amp; aset resmi sekolah, daftar kelas, serta input massal data siswa.
+        </p>
+      </div>
+      <div class="admin-hero-actions">
+        <span class="hero-pill" id="heroPeriodPill">TA — · Sem —</span>
+        <a href="kaldik.html" class="btn btn-sm btn-glass" style="text-decoration:none;">Atur Kaldik</a>
+        <button type="button" class="btn btn-sm btn-mint" id="refreshAllBtn">Segarkan Data</button>
+      </div>
+    </section>
+
+    <!-- KPI Ringkasan -->
+    <section class="admin-kpi-grid">
+      <div class="admin-kpi" id="kpiPendingCard">
+        <span class="admin-kpi-label">Menunggu Persetujuan</span>
+        <span class="admin-kpi-value" id="kpiPendingVal">—</span>
+        <span class="admin-kpi-foot">akun baru berstatus pending</span>
+      </div>
+      <div class="admin-kpi">
+        <span class="admin-kpi-label">Pengguna Aktif</span>
+        <span class="admin-kpi-value" id="kpiActiveUsersVal">—</span>
+        <span class="admin-kpi-foot" id="kpiActiveUsersFoot">guru, kepsek &amp; admin</span>
+      </div>
+      <div class="admin-kpi">
+        <span class="admin-kpi-label">Kelas Aktif</span>
+        <span class="admin-kpi-value" id="kpiClassesVal">—</span>
+        <span class="admin-kpi-foot" id="kpiClassesFoot">pada TA aktif</span>
+      </div>
+      <div class="admin-kpi">
+        <span class="admin-kpi-label">Siswa Aktif</span>
+        <span class="admin-kpi-value" id="kpiStudentsVal">—</span>
+        <span class="admin-kpi-foot" id="kpiStudentsFoot">master data siswa</span>
+      </div>
+    </section>
+
+    <!-- Navigasi Tab -->
+    <div class="admin-tabs" role="tablist" aria-label="Menu Panel Admin">
+      <button type="button" class="admin-tab is-active" data-tab="persetujuan" role="tab">
+        Persetujuan &amp; Pengguna
+        <span class="tab-badge hidden" id="pendingTabBadge">0</span>
+      </button>
+      <button type="button" class="admin-tab" data-tab="sekolah" role="tab">
+        Identitas Sekolah &amp; Logo
+      </button>
+      <button type="button" class="admin-tab" data-tab="kelas" role="tab">
+        Manajemen Kelas
+      </button>
+      <button type="button" class="admin-tab" data-tab="siswa" role="tab">
+        Data &amp; Impor Siswa
+      </button>
+    </div>
+
+    <!-- =======================================================
+         TAB 1: PERSETUJUAN & PENGGUNA (tabel: profiles)
+         ======================================================= -->
+    <section class="admin-panel" id="panel-persetujuan" role="tabpanel">
+      <div class="admin-panel-head">
+        <div>
+          <h2>Persetujuan Akun &amp; Manajemen Pengguna</h2>
+          <p>Setujui akun Google baru, atur peran (Guru / Kepsek / Admin), nonaktifkan akun, atau perbarui profil.</p>
+        </div>
+      </div>
+
+      <div id="pendingBannerMount"></div>
+
+      <div class="admin-toolbar">
+        <div class="chip-bar" id="userStatusFilter">
+          <button type="button" class="chip-btn is-active" data-status="all">Semua</button>
+          <button type="button" class="chip-btn" data-status="pending">Menunggu</button>
+          <button type="button" class="chip-btn" data-status="aktif">Aktif</button>
+          <button type="button" class="chip-btn" data-status="nonaktif">Nonaktif</button>
+        </div>
+        <div class="toolbar-group">
+          <input type="search" id="userSearchInput" class="admin-input" placeholder="Cari nama, email, NIP, mapel..." style="min-width:240px;">
+        </div>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Pengguna</th>
+              <th>NIP / NUPTK</th>
+              <th>Mapel Default</th>
+              <th>Peran</th>
+              <th>Status</th>
+              <th>Terdaftar</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="usersTbody">
+            <tr><td colspan="7" class="empty-cell">Memuat daftar pengguna...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         TAB 2: IDENTITAS SEKOLAH & ASET (tabel: school_settings)
+         ======================================================= -->
+    <section class="admin-panel hidden" id="panel-sekolah" role="tabpanel">
+      <div class="admin-panel-head">
+        <div>
+          <h2>Identitas Sekolah, Logo &amp; Tanda Tangan Kepala Sekolah</h2>
+          <p>Data ini menjadi kop surat, identitas navbar, halaman login, serta blok pengesahan di seluruh modul cetak.</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-secondary" id="autofillKepsekBtn">
+          Isi dari Akun Kepsek Aktif
+        </button>
+      </div>
+
+      <form id="schoolSettingsForm" class="admin-form">
+        <div class="form-grid-3">
+          <label class="full-col" style="grid-column: span 2;">
+            Nama Sekolah *
+            <input name="nama_sekolah" required placeholder="SMP Negeri 1 Contoh">
+          </label>
+          <label>
+            Jenjang *
+            <select name="jenjang" required>
+              <option value="SD">SD</option>
+              <option value="MI">MI</option>
+              <option value="SMP">SMP</option>
+              <option value="MTs">MTs</option>
+              <option value="SMA">SMA</option>
+              <option value="MA">MA</option>
+              <option value="SMK">SMK</option>
+            </select>
+          </label>
+          <label>
+            NPSN
+            <input name="npsn" placeholder="4030xxxx">
+          </label>
+          <label style="grid-column: span 2;">
+            Instansi Induk (Kop Atas)
+            <input name="instansi_induk" placeholder="Pemerintah Kota / Dinas Pendidikan...">
+          </label>
+          <label style="grid-column: span 2;">
+            Alamat Sekolah
+            <input name="alamat" placeholder="Jl. Pendidikan No. 1">
+          </label>
+          <label>
+            Kabupaten / Kota
+            <input name="kabupaten_kota" placeholder="Makassar">
+          </label>
+          <label>
+            Telepon
+            <input name="telepon" placeholder="(0411) xxxxxx">
+          </label>
+          <label style="grid-column: span 2;">
+            Email Sekolah
+            <input name="email_sekolah" type="email" placeholder="info@sekolah.sch.id">
+          </label>
+        </div>
+
+        <div class="section-divider">
+          <h3>Kepala Sekolah &amp; Periode Aktif</h3>
+          <span class="hint-text" id="kaldikUpdatedInfo">Pembaruan Kaldik terakhir: —</span>
+        </div>
+
+        <div class="form-grid-3">
+          <label>
+            Nama Kepala Sekolah (dengan gelar)
+            <input name="nama_kepsek" placeholder="Drs. H. Nama Kepsek, M.Pd.">
+          </label>
+          <label>
+            NIP Kepala Sekolah
+            <input name="nip_kepsek" placeholder="19700101 199501 1 001">
+          </label>
+          <div style="display:grid; grid-template-columns: 1.3fr 1fr; gap:8px;">
+            <label>
+              Tahun Ajaran Aktif *
+              <input name="tahun_ajaran_aktif" list="taDatalist" required placeholder="2026/2027">
+            </label>
+            <label>
+              Semester *
+              <select name="semester_aktif" required>
+                <option value="1">1 (Ganjil)</option>
+                <option value="2">2 (Genap)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-footer-bar">
+          <span class="hint-text" id="schoolLastSavedInfo">Terakhir disimpan: —</span>
+          <button type="submit" class="btn btn-mint" id="saveSchoolBtn">Simpan Identitas Sekolah</button>
+        </div>
+      </form>
+
+      <div class="section-divider">
+        <h3>Aset Logo, Tanda Tangan Kepsek &amp; Stempel</h3>
+        <span class="hint-text">Format PNG, JPG, atau WebP. Unggahan otomatis tersimpan ke database.</span>
+      </div>
+
+      <div class="upload-grid">
+        <!-- Logo Pemda -->
+        <div class="upload-card">
+          <div class="upload-head">
+            <div>
+              <strong>Logo Pemerintah Daerah</strong>
+              <small>Maks 2 MB · tampil di login &amp; kop surat</small>
+            </div>
+            <span class="badge-bucket bucket-public">Publik</span>
+          </div>
+          <div class="upload-preview-box" id="prev-logo_pemda_path">
+            <span class="upload-empty">Belum ada logo</span>
+          </div>
+          <div class="upload-controls">
+            <input type="file" accept="image/png,image/jpeg,image/webp" data-upload-kind="logo_pemda_path">
+            <button type="button" class="btn btn-sm btn-danger-soft" data-clear-asset="logo_pemda_path">Hapus</button>
+          </div>
+        </div>
+
+        <!-- Logo Sekolah -->
+        <div class="upload-card">
+          <div class="upload-head">
+            <div>
+              <strong>Logo Sekolah</strong>
+              <small>Maks 2 MB · tampil di navbar, login &amp; kop</small>
+            </div>
+            <span class="badge-bucket bucket-public">Publik</span>
+          </div>
+          <div class="upload-preview-box" id="prev-logo_sekolah_path">
+            <span class="upload-empty">Belum ada logo</span>
+          </div>
+          <div class="upload-controls">
+            <input type="file" accept="image/png,image/jpeg,image/webp" data-upload-kind="logo_sekolah_path">
+            <button type="button" class="btn btn-sm btn-danger-soft" data-clear-asset="logo_sekolah_path">Hapus</button>
+          </div>
+        </div>
+
+        <!-- TTD Kepsek -->
+        <div class="upload-card">
+          <div class="upload-head">
+            <div>
+              <strong>Tanda Tangan Kepala Sekolah</strong>
+              <small>Maks 1 MB · disarankan PNG transparan</small>
+            </div>
+            <span class="badge-bucket bucket-private">Privat</span>
+          </div>
+          <div class="upload-preview-box" id="prev-ttd_kepsek_path">
+            <span class="upload-empty">Belum ada tanda tangan</span>
+          </div>
+          <div class="upload-controls">
+            <input type="file" accept="image/png,image/jpeg,image/webp" data-upload-kind="ttd_kepsek_path">
+            <button type="button" class="btn btn-sm btn-danger-soft" data-clear-asset="ttd_kepsek_path">Hapus</button>
+          </div>
+        </div>
+
+        <!-- Stempel Sekolah -->
+        <div class="upload-card">
+          <div class="upload-head">
+            <div>
+              <strong>Stempel Sekolah</strong>
+              <small>Maks 1 MB · disarankan PNG transparan</small>
+            </div>
+            <span class="badge-bucket bucket-private">Privat</span>
+          </div>
+          <div class="upload-preview-box" id="prev-stempel_path">
+            <span class="upload-empty">Belum ada stempel</span>
+          </div>
+          <div class="upload-controls">
+            <input type="file" accept="image/png,image/jpeg,image/webp" data-upload-kind="stempel_path">
+            <button type="button" class="btn btn-sm btn-danger-soft" data-clear-asset="stempel_path">Hapus</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         TAB 3: MANAJEMEN KELAS (tabel: classes)
+         ======================================================= -->
+    <section class="admin-panel hidden" id="panel-kelas" role="tabpanel">
+      <div class="admin-panel-head">
+        <div>
+          <h2>Manajemen Kelas &amp; Wali Kelas</h2>
+          <p>Daftar kelas aktif ini otomatis muncul sebagai dropdown di halaman Administrasi Siswa bagi semua guru.</p>
+        </div>
+        <button type="button" class="btn btn-mint" id="addClassBtn">+ Tambah Kelas</button>
+      </div>
+
+      <div class="admin-toolbar">
+        <div class="toolbar-group">
+          <select id="classTaFilter" class="admin-select" aria-label="Filter Tahun Ajaran Kelas"></select>
+          <select id="classStatusFilter" class="admin-select" aria-label="Filter Status Kelas">
+            <option value="all">Semua Status</option>
+            <option value="active">Aktif</option>
+            <option value="inactive">Nonaktif</option>
+          </select>
+        </div>
+        <span class="hint-text" id="classCountInfo">0 kelas ditampilkan</span>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Urut</th>
+              <th>Nama Kelas</th>
+              <th>Tahun Ajaran</th>
+              <th>Tingkat / Fase</th>
+              <th>Wali Kelas</th>
+              <th>Siswa Aktif</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="classesTbody">
+            <tr><td colspan="8" class="empty-cell">Memuat daftar kelas...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         TAB 4: DATA & IMPOR MASSAL SISWA (students + class_enrollments)
+         ======================================================= -->
+    <section class="admin-panel hidden" id="panel-siswa" role="tabpanel">
+      <div class="admin-panel-head">
+        <div>
+          <h2>Data Master Siswa &amp; Input Massal</h2>
+          <p>Kelola biodata siswa, penempatan rombel/kelas, serta impor massal langsung dari Excel, Google Sheets, atau file CSV.</p>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-sm btn-secondary" id="downloadTemplateBtn">Template CSV</button>
+          <button type="button" class="btn btn-sm btn-secondary" id="exportStudentsBtn">Ekspor CSV</button>
+          <button type="button" class="btn btn-sm btn-secondary" id="openBulkImportBtn">Input Massal</button>
+          <button type="button" class="btn btn-sm btn-mint" id="addStudentBtn">+ Tambah Siswa</button>
+        </div>
+      </div>
+
+      <div class="admin-toolbar">
+        <div class="toolbar-group">
+          <select id="studentClassFilter" class="admin-select" style="min-width:220px;" aria-label="Pilih Kelas"></select>
+          <select id="studentStatusFilter" class="admin-select" aria-label="Filter Status Siswa">
+            <option value="all">Semua Status</option>
+            <option value="aktif">Aktif</option>
+            <option value="pindah">Pindah</option>
+            <option value="naik">Naik</option>
+            <option value="tinggal">Tinggal</option>
+            <option value="lulus">Lulus</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <input type="search" id="studentSearchInput" class="admin-input" placeholder="Cari nama, NISN, NIS..." style="min-width:220px;">
+          <button type="button" class="btn btn-sm btn-secondary hidden" id="enrollExistingBtn">+ Masukkan Siswa Lama</button>
+          <button type="button" class="btn btn-sm btn-secondary hidden" id="renumberClassBtn">Urutkan Absen A–Z</button>
+        </div>
+      </div>
+
+      <div class="admin-note hidden" id="studentClassBanner"></div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead id="studentsThead"></thead>
+          <tbody id="studentsTbody">
+            <tr><td colspan="7" class="empty-cell">Pilih kelas atau tunggu data dimuat...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="appFooter"></div>
+
+  <!-- Datalists bersama -->
+  <datalist id="taDatalist"></datalist>
+  <datalist id="tingkatDatalist"></datalist>
+  <datalist id="faseDatalist">
+    <option value="A"></option>
+    <option value="B"></option>
+    <option value="C"></option>
+    <option value="D"></option>
+    <option value="E"></option>
+    <option value="F"></option>
+  </datalist>
+
+  <!-- Modal Dinamis Admin -->
+  <div id="adminModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg" id="adminModalCard">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+        <h3 id="adminModalTitle" style="margin:0;">Modal</h3>
+        <button type="button" class="btn btn-sm btn-ghost" id="adminModalCloseX" aria-label="Tutup">✕</button>
+      </div>
+      <div id="adminModalBody"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script src="auth.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    (function () {
+      const esc = (s) => window.AppSuite.escapeHtml(s);
+
+      const state = {
+        activeTab: 'persetujuan',
+        users: [],
+        userStatusFilter: 'all',
+        userSearch: '',
+        school: null,
+        kaldikYears: [],
+        classes: [],
+        classStudentCounts: new Map(), // class_id -> active count
+        classTaFilter: '',
+        classStatusFilter: 'all',
+        selectedClassId: '__all__',
+        studentStatusFilter: 'all',
+        studentSearch: '',
+        studentsMaster: [],
+        classEnrollments: [], // enrollments for selectedClassId
+      };
+
+      const el = {
+        heroSchoolInfo: document.getElementById('heroSchoolInfo'),
+        heroPeriodPill: document.getElementById('heroPeriodPill'),
+        kpiPendingCard: document.getElementById('kpiPendingCard'),
+        kpiPendingVal: document.getElementById('kpiPendingVal'),
+        kpiActiveUsersVal: document.getElementById('kpiActiveUsersVal'),
+        kpiActiveUsersFoot: document.getElementById('kpiActiveUsersFoot'),
+        kpiClassesVal: document.getElementById('kpiClassesVal'),
+        kpiClassesFoot: document.getElementById('kpiClassesFoot'),
+        kpiStudentsVal: document.getElementById('kpiStudentsVal'),
+        kpiStudentsFoot: document.getElementById('kpiStudentsFoot'),
+        pendingTabBadge: document.getElementById('pendingTabBadge'),
+        pendingBannerMount: document.getElementById('pendingBannerMount'),
+        usersTbody: document.getElementById('usersTbody'),
+        schoolForm: document.getElementById('schoolSettingsForm'),
+        kaldikUpdatedInfo: document.getElementById('kaldikUpdatedInfo'),
+        schoolLastSavedInfo: document.getElementById('schoolLastSavedInfo'),
+        classTaFilter: document.getElementById('classTaFilter'),
+        classStatusFilter: document.getElementById('classStatusFilter'),
+        classCountInfo: document.getElementById('classCountInfo'),
+        classesTbody: document.getElementById('classesTbody'),
+        studentClassFilter: document.getElementById('studentClassFilter'),
+        studentStatusFilter: document.getElementById('studentStatusFilter'),
+        studentSearchInput: document.getElementById('studentSearchInput'),
+        studentClassBanner: document.getElementById('studentClassBanner'),
+        studentsThead: document.getElementById('studentsThead'),
+        studentsTbody: document.getElementById('studentsTbody'),
+        enrollExistingBtn: document.getElementById('enrollExistingBtn'),
+        renumberClassBtn: document.getElementById('renumberClassBtn'),
+        taDatalist: document.getElementById('taDatalist'),
+        tingkatDatalist: document.getElementById('tingkatDatalist'),
+        modal: document.getElementById('adminModal'),
+        modalCard: document.getElementById('adminModalCard'),
+        modalTitle: document.getElementById('adminModalTitle'),
+        modalBody: document.getElementById('adminModalBody'),
+      };
+
+      // -----------------------------------------------------------
+      // HELPER UMUM
+      // -----------------------------------------------------------
+      function todayLocalISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      async function fetchAllRows(buildQuery, pageSize = 1000) {
+        const out = [];
+        let from = 0;
+        while (true) {
+          const { data, error } = await buildQuery().range(from, from + pageSize - 1);
+          if (error) throw error;
+          if (!data || data.length === 0) break;
+          out.push(...data);
+          if (data.length < pageSize) break;
+          from += pageSize;
+        }
+        return out;
+      }
+
+      function statusBadge(status) {
+        const map = {
+          aktif: ['st-aktif', 'Aktif'],
+          pending: ['st-pending', 'Menunggu'],
+          nonaktif: ['st-nonaktif', 'Nonaktif'],
+          pindah: ['st-pindah', 'Pindah'],
+          naik: ['st-naik', 'Naik Kelas'],
+          tinggal: ['st-tinggal', 'Tinggal Kelas'],
+          lulus: ['st-lulus', 'Lulus'],
+        };
+        const [cls, label] = map[status] || ['st-tinggal', status || '-'];
+        return `<span class="st-pill ${cls}">${esc(label)}</span>`;
+      }
+
+      function roleBadge(role) {
+        return `<span class="role-badge role-${esc(role || 'guru')}">${esc(window.AppSuite.roleLabel(role))}</span>`;
+      }
+
+      function openModal(title, html, size = 'lg') {
+        el.modalCard.className = `modal-card ${size === 'xl' ? 'modal-xl' : size === 'lg' ? 'modal-lg' : ''}`;
+        el.modalTitle.textContent = title;
+        el.modalBody.innerHTML = html;
+        el.modal.classList.remove('hidden');
+      }
+
+      function closeModal() {
+        el.modal.classList.add('hidden');
+        el.modalBody.innerHTML = '';
+      }
+
+      function suggestFaseByTingkat(tingkat, jenjang) {
+        const t = String(tingkat || '').trim().toUpperCase();
+        if (['I', 'II', '1', '2'].includes(t)) return 'A';
+        if (['III', 'IV', '3', '4'].includes(t)) return 'B';
+        if (['V', 'VI', '5', '6'].includes(t)) return 'C';
+        if (['VII', 'VIII', 'IX', '7', '8', '9'].includes(t)) return 'D';
+        if (['X', '10'].includes(t)) return 'E';
+        if (['XI', 'XII', '11', '12'].includes(t)) return 'F';
+        if (['SMP', 'MTs'].includes(jenjang)) return 'D';
+        return '';
+      }
+
+      function updateTingkatDatalist(jenjang) {
+        let items = ['VII', 'VIII', 'IX'];
+        if (jenjang === 'SD' || jenjang === 'MI') items = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+        if (jenjang === 'SMA' || jenjang === 'MA' || jenjang === 'SMK') items = ['X', 'XI', 'XII'];
+        el.tingkatDatalist.innerHTML = items.map((i) => `<option value="${esc(i)}"></option>`).join('');
+      }
+
+      function switchTab(tabKey) {
+        const valid = ['persetujuan', 'sekolah', 'kelas', 'siswa'];
+        const target = valid.includes(tabKey) ? tabKey : 'persetujuan';
+        state.activeTab = target;
+
+        document.querySelectorAll('.admin-tab').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.tab === target);
+        });
+        valid.forEach((k) => {
+          document.getElementById(`panel-${k}`)?.classList.toggle('hidden', k !== target);
+        });
+        if (window.location.hash !== `#${target}`) {
+          history.replaceState(null, '', `#${target}`);
+        }
+      }
+
+      function refreshHeroAndKpis() {
+        const s = state.school || window.AppAuth.school;
+        const activeTa = s?.tahun_ajaran_aktif || '-';
+        const activeSem = s?.semester_aktif || '-';
+        el.heroSchoolInfo.textContent = `${s?.nama_sekolah || 'Sekolah'} · Kelola akun guru, identitas resmi, kelas, dan siswa terpadu.`;
+        el.heroPeriodPill.textContent = `TA ${activeTa} · Sem ${activeSem}`;
+
+        const pendingCount = state.users.filter((u) => u.status === 'pending').length;
+        const activeUsers = state.users.filter((u) => u.status === 'aktif');
+        const guruCount = activeUsers.filter((u) => u.role === 'guru').length;
+        const kepsekCount = activeUsers.filter((u) => u.role === 'kepsek').length;
+        const adminCount = activeUsers.filter((u) => u.role === 'admin').length;
+
+        el.kpiPendingVal.textContent = String(pendingCount);
+        el.kpiPendingCard.classList.toggle('is-alert', pendingCount > 0);
+        el.pendingTabBadge.textContent = String(pendingCount);
+        el.pendingTabBadge.classList.toggle('hidden', pendingCount === 0);
+
+        el.kpiActiveUsersVal.textContent = String(activeUsers.length);
+        el.kpiActiveUsersFoot.textContent = `${guruCount} guru · ${kepsekCount} kepsek · ${adminCount} admin`;
+
+        const classesActiveTa = state.classes.filter((c) => c.tahun_ajaran === activeTa && c.is_active);
+        el.kpiClassesVal.textContent = String(classesActiveTa.length);
+        el.kpiClassesFoot.textContent = `${state.classes.length} total kelas (${activeTa})`;
+
+        const activeStudents = state.studentsMaster.filter((st) => st.status_umum === 'aktif').length;
+        el.kpiStudentsVal.textContent = String(activeStudents);
+        el.kpiStudentsFoot.textContent = `${state.studentsMaster.length} total master siswa`;
+      }
+
+      function rebuildTaDatalist() {
+        const set = new Set();
+        if (state.school?.tahun_ajaran_aktif) set.add(state.school.tahun_ajaran_aktif);
+        state.kaldikYears.forEach((y) => set.add(y));
+        state.classes.forEach((c) => { if (c.tahun_ajaran) set.add(c.tahun_ajaran); });
+        const sorted = Array.from(set).sort().reverse();
+        el.taDatalist.innerHTML = sorted.map((ta) => `<option value="${esc(ta)}"></option>`).join('');
+      }
+
+      // -----------------------------------------------------------
+      // LOAD DATA DARI SUPABASE
+      // -----------------------------------------------------------
+      async function loadAllData() {
+        window.AppSuite.setSaveStatus('saving', 'Memuat...');
+        try {
+          const [users, schoolRes, kaldikRes, classes, enrollCounts, students] = await Promise.all([
+            fetchAllRows(() => window.sb.from('profiles').select('*').order('created_at', { ascending: false })),
+            window.sb.from('school_settings').select('*').eq('id', 1).single(),
+            window.sb.from('kaldik_config').select('tahun_ajaran').order('start_year', { ascending: false }),
+            fetchAllRows(() =>
+              window.sb.from('classes').select('*')
+                .order('tahun_ajaran', { ascending: false })
+                .order('urutan', { ascending: true })
+                .order('nama_kelas', { ascending: true })
+            ),
+            fetchAllRows(() => window.sb.from('class_enrollments').select('class_id, status')),
+            fetchAllRows(() => window.sb.from('students').select('*').order('nama_lengkap', { ascending: true })),
+          ]);
+
+          state.users = users;
+          if (!schoolRes.error && schoolRes.data) {
+            state.school = schoolRes.data;
+            window.AppAuth.school = schoolRes.data;
+          }
+          state.kaldikYears = (kaldikRes.data || []).map((r) => r.tahun_ajaran).filter(Boolean);
+          state.classes = classes;
+          state.studentsMaster = students;
+
+          const countMap = new Map();
+          enrollCounts.forEach((row) => {
+            if (row.status === 'aktif') {
+              countMap.set(row.class_id, (countMap.get(row.class_id) || 0) + 1);
+            }
+          });
+          state.classStudentCounts = countMap;
+
+          if (!state.classTaFilter) {
+            state.classTaFilter = state.school?.tahun_ajaran_aktif || '__all__';
+          }
+
+          rebuildTaDatalist();
+          updateTingkatDatalist(state.school?.jenjang || 'SMP');
+          refreshHeroAndKpis();
+          renderUsersTable();
+          populateSchoolForm();
+          populateClassFilters();
+          renderClassesTable();
+          populateStudentClassDropdown();
+          await loadSelectedClassEnrollments();
+          renderStudentsTable();
+
+          window.AppSuite.setSaveStatus('idle', 'Tersinkron');
+        } catch (err) {
+          console.error(err);
+          window.AppSuite.setSaveStatus('error', 'Gagal Muat');
+          window.AppSuite.toast('Gagal memuat data admin: ' + (err.message || err), 'error', 5000);
+        }
+      }
+
+      async function loadSelectedClassEnrollments() {
+        if (!state.selectedClassId || state.selectedClassId === '__all__') {
+          state.classEnrollments = [];
+          return;
+        }
+        const rows = await fetchAllRows(() =>
+          window.sb.from('class_enrollments')
+            .select('*')
+            .eq('class_id', state.selectedClassId)
+            .order('nomor_absen', { ascending: true, nullsFirst: false })
+        );
+        const studentMap = new Map(state.studentsMaster.map((s) => [s.id, s]));
+        state.classEnrollments = rows.map((enr) => ({
+          ...enr,
+          student: studentMap.get(enr.student_id) || null,
+        }));
+      }
+
+      // -----------------------------------------------------------
+      // TAB 1: PERSETUJUAN & PENGGUNA
+      // -----------------------------------------------------------
+      function renderUsersTable() {
+        const pendingCount = state.users.filter((u) => u.status === 'pending').length;
+        el.pendingBannerMount.innerHTML = pendingCount > 0
+          ? `<div class="admin-note warn">
+               <strong>${pendingCount} akun menunggu persetujuan.</strong>
+               Pilih peran yang sesuai (Guru / Kepala Sekolah / Admin) lalu tekan <strong>Setujui</strong> agar pengguna dapat masuk ke aplikasi.
+             </div>`
+          : '';
+
+        const q = state.userSearch.trim().toLowerCase();
+        const filtered = state.users.filter((u) => {
+          if (state.userStatusFilter !== 'all' && u.status !== state.userStatusFilter) return false;
+          if (!q) return true;
+          return [
+            u.nama_lengkap, u.email, u.nip_nuptk, u.mapel_default, u.jabatan,
+          ].some((v) => String(v || '').toLowerCase().includes(q));
+        });
+
+        if (!filtered.length) {
+          el.usersTbody.innerHTML = `<tr><td colspan="7" class="empty-cell">Tidak ada pengguna yang sesuai filter.</td></tr>`;
+          return;
+        }
+
+        const myId = window.AppAuth.profile.id;
+        el.usersTbody.innerHTML = filtered.map((u) => {
+          const isSelf = u.id === myId;
+          const fullName = window.AppAuth.formatGuruName(u);
+          const initial = (u.nama_lengkap || u.email || 'G').slice(0, 1).toUpperCase();
+          return `
+            <tr>
+              <td>
+                <div class="user-cell">
+                  <div class="user-avatar">
+                    ${u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="" referrerpolicy="no-referrer">` : esc(initial)}
+                  </div>
+                  <div class="user-meta">
+                    <strong>${esc(fullName)}${isSelf ? ' <span class="hint-text">(Anda)</span>' : ''}</strong>
+                    <small>${esc(u.email || '-')}</small>
+                  </div>
+                </div>
+              </td>
+              <td class="cell-nowrap">${esc(u.nip_nuptk || '-')}</td>
+              <td>${esc(u.mapel_default || '-')}</td>
+              <td class="cell-nowrap">${roleBadge(u.role)}</td>
+              <td class="cell-nowrap">${statusBadge(u.status)}</td>
+              <td class="cell-nowrap"><small>${esc(window.AppSuite.formatDateTimeID(u.created_at))}</small></td>
+              <td class="cell-nowrap">
+                <div class="row-actions">
+                  ${u.status !== 'aktif'
+                    ? `<button type="button" class="btn btn-sm btn-mint" data-user-approve="${esc(u.id)}">Setujui</button>`
+                    : (!isSelf ? `<button type="button" class="btn btn-sm btn-danger-soft" data-user-deactivate="${esc(u.id)}">Nonaktifkan</button>` : '')
+                  }
+                  <button type="button" class="btn btn-sm btn-secondary" data-user-edit="${esc(u.id)}">Edit</button>
+                  ${u.ttd_path ? `<button type="button" class="btn btn-sm btn-ghost" data-user-ttd="${esc(u.id)}" title="Lihat TTD">TTD</button>` : ''}
+                </div>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      async function approveUser(userId) {
+        const u = state.users.find((x) => x.id === userId);
+        if (!u) return;
+        openModal('Setujui Akun Pengguna', `
+          <form id="approveUserForm" class="admin-form">
+            <p class="muted" style="margin-top:0;">
+              Aktifkan akun <strong>${esc(u.nama_lengkap || u.email)}</strong> (${esc(u.email)}) agar dapat mengakses aplikasi.
+            </p>
+            <label>
+              Tetapkan Peran
+              <select name="role" required>
+                <option value="guru" ${u.role === 'guru' ? 'selected' : ''}>Guru</option>
+                <option value="kepsek" ${u.role === 'kepsek' ? 'selected' : ''}>Kepala Sekolah (Supervisi)</option>
+                <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin Sekolah</option>
+              </select>
+            </label>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" data-close-modal>Batal</button>
+              <button type="submit" class="btn btn-mint" id="confirmApproveBtn">Aktifkan Akun</button>
+            </div>
+          </form>`, 'sm');
+
+        document.getElementById('approveUserForm').addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const role = new FormData(ev.target).get('role');
+          const btn = document.getElementById('confirmApproveBtn');
+          btn.disabled = true;
+          window.AppSuite.setSaveStatus('saving');
+          try {
+            const { error } = await window.sb.from('profiles').update({
+              role: String(role),
+              status: 'aktif',
+              approved_at: new Date().toISOString(),
+              approved_by: window.AppAuth.profile.id,
+              updated_at: new Date().toISOString(),
+            }).eq('id', userId);
+            if (error) throw error;
+            closeModal();
+            window.AppSuite.toast(`Akun ${u.nama_lengkap || u.email} diaktifkan sebagai ${window.AppSuite.roleLabel(role)}.`, 'success');
+            await loadAllData();
+          } catch (err) {
+            window.AppSuite.setSaveStatus('error');
+            window.AppSuite.toast('Gagal menyetujui akun: ' + err.message, 'error');
+            btn.disabled = false;
+          }
+        });
+      }
+
+      async function deactivateUser(userId) {
+        const u = state.users.find((x) => x.id === userId);
+        if (!u || userId === window.AppAuth.profile.id) return;
+        const ok = await window.AppSuite.confirm(
+          `Nonaktifkan akun "${u.nama_lengkap || u.email}"? Pengguna tidak akan bisa masuk sampai diaktifkan kembali.`,
+          'Nonaktifkan Akun'
+        );
+        if (!ok) return;
+        window.AppSuite.setSaveStatus('saving');
+        try {
+          const { error } = await window.sb.from('profiles').update({
+            status: 'nonaktif',
+            updated_at: new Date().toISOString(),
+          }).eq('id', userId);
+          if (error) throw error;
+          window.AppSuite.toast('Akun berhasil dinonaktifkan.', 'success');
+          await loadAllData();
+        } catch (err) {
+          window.AppSuite.setSaveStatus('error');
+          window.AppSuite.toast('Gagal menonaktifkan: ' + err.message, 'error');
+        }
+      }
+
+      function openEditUserModal(userId) {
+        const u = state.users.find((x) => x.id === userId);
+        if (!u) return;
+        const isSelf = u.id === window.AppAuth.profile.id;
+        openModal('Edit Profil & Peran Pengguna', `
+          <form id="editUserForm" class="admin-form form-grid">
+            <label class="full-col">Email (tidak dapat diubah)
+              <input value="${esc(u.email || '')}" disabled>
+            </label>
+            <label>Gelar Depan
+              <input name="gelar_depan" value="${esc(u.gelar_depan || '')}" placeholder="Drs. / H.">
+            </label>
+            <label>Nama Lengkap *
+              <input name="nama_lengkap" required value="${esc(u.nama_lengkap || '')}">
+            </label>
+            <label>Gelar Belakang
+              <input name="gelar_belakang" value="${esc(u.gelar_belakang || '')}" placeholder="S.Pd., M.Pd.">
+            </label>
+            <label>NIP / NUPTK
+              <input name="nip_nuptk" value="${esc(u.nip_nuptk || '')}">
+            </label>
+            <label>Jabatan
+              <input name="jabatan" value="${esc(u.jabatan || '')}">
+            </label>
+            <label>Mapel Default
+              <input name="mapel_default" value="${esc(u.mapel_default || '')}">
+            </label>
+            <label class="full-col">Mapel Diampu (pisahkan dengan koma)
+              <input name="mapel_diampu" value="${esc((u.mapel_diampu || []).join(', '))}">
+            </label>
+            <label>Peran
+              <select name="role" ${isSelf ? 'disabled' : ''}>
+                <option value="guru" ${u.role === 'guru' ? 'selected' : ''}>Guru</option>
+                <option value="kepsek" ${u.role === 'kepsek' ? 'selected' : ''}>Kepala Sekolah</option>
+                <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin Sekolah</option>
+              </select>
+            </label>
+            <label>Status Akun
+              <select name="status" ${isSelf ? 'disabled' : ''}>
+                <option value="pending" ${u.status === 'pending' ? 'selected' : ''}>Menunggu (Pending)</option>
+                <option value="aktif" ${u.status === 'aktif' ? 'selected' : ''}>Aktif</option>
+                <option value="nonaktif" ${u.status === 'nonaktif' ? 'selected' : ''}>Nonaktif</option>
+              </select>
+            </label>
+            ${isSelf ? '<p class="hint-text full-col" style="margin:0;">Demi keamanan, peran &amp; status akun Anda sendiri tidak dapat diturunkan di sini.</p>' : ''}
+            <div class="modal-actions full-col">
+              <button type="button" class="btn btn-secondary" data-close-modal>Batal</button>
+              <button type="submit" class="btn btn-mint" id="saveUserEditBtn">Simpan Perubahan</button>
+            </div>
+          </form>`, 'lg');
+
+        document.getElementById('editUserForm').addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const btn = document.getElementById('saveUserEditBtn');
+          btn.disabled = true;
+          window.AppSuite.setSaveStatus('saving');
+          try {
+            const nextStatus = isSelf ? u.status : String(fd.get('status'));
+            const payload = {
+              gelar_depan: String(fd.get('gelar_depan') || '').trim(),
+              nama_lengkap: String(fd.get('nama_lengkap') || '').trim(),
+              gelar_belakang: String(fd.get('gelar_belakang') || '').trim(),
+              nip_nuptk: String(fd.get('nip_nuptk') || '').trim(),
+              jabatan: String(fd.get('jabatan') || '').trim(),
+              mapel_default: String(fd.get('mapel_default') || '').trim(),
+              mapel_diampu: String(fd.get('mapel_diampu') || '').split(',').map((s) => s.trim()).filter(Boolean),
+              role: isSelf ? u.role : String(fd.get('role')),
+              status: nextStatus,
+              updated_at: new Date().toISOString(),
+            };
+            if (u.status !== 'aktif' && nextStatus === 'aktif') {
+              payload.approved_at = new Date().toISOString();
+              payload.approved_by = window.AppAuth.profile.id;
+            }
+            const { error } = await window.sb.from('profiles').update(payload).eq('id', userId);
+            if (error) throw error;
+            if (isSelf) {
+              await window.AppAuth.refreshSchoolAndProfile();
+              window.AppSuite.renderNavbar('admin');
+              window.AppSuite.renderActiveIdentityCard('activeIdentityMount');
+            }
+            closeModal();
+            window.AppSuite.toast('Profil pengguna diperbarui.', 'success');
+            await loadAllData();
+          } catch (err) {
+            window.AppSuite.setSaveStatus('error');
+            window.AppSuite.toast('Gagal menyimpan pengguna: ' + err.message, 'error');
+            btn.disabled = false;
+          }
+        });
+      }
+
+      async function previewUserSignature(userId) {
+        const u = state.users.find((x) => x.id === userId);
+        if (!u || !u.ttd_path) return;
+        const url = await window.AppAuth.getSignatureSignedUrl(u.ttd_path);
+        if (!url) {
+          window.AppSuite.toast('Tanda tangan privat tidak dapat dibuka (cek izin RLS bucket signatures).', 'error', 4500);
+          return;
+        }
+        openModal(`Tanda Tangan — ${u.nama_lengkap || u.email}`, `
+          <div style="text-align:center; padding:16px; background:#fff; border-radius:10px; border:1px solid #e2e8f0;">
+            <img src="${esc(url)}" alt="TTD Digital" style="max-height:160px; max-width:100%; object-fit:contain;">
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-close-modal>Tutup</button>
+          </div>`, 'sm');
+      }
+
+      // -----------------------------------------------------------
+      // TAB 2: IDENTITAS SEKOLAH & ASET
+      // -----------------------------------------------------------
+      async function populateSchoolForm() {
+        const s = state.school;
+        if (!s) return;
+        const f = el.schoolForm;
+        [
+          'nama_sekolah', 'jenjang', 'npsn', 'instansi_induk', 'alamat',
+          'kabupaten_kota', 'telepon', 'email_sekolah', 'nama_kepsek',
+          'nip_kepsek', 'tahun_ajaran_aktif',
+        ].forEach((k) => {
+          if (f.elements[k]) f.elements[k].value = s[k] ?? '';
+        });
+        f.elements.semester_aktif.value = String(Number(s.semester_aktif) === 2 ? 2 : 1);
+
+        el.kaldikUpdatedInfo.textContent = `Pembaruan Kaldik terakhir: ${window.AppSuite.formatDateTimeID(s.kaldik_updated_at)}`;
+        el.schoolLastSavedInfo.textContent = `Terakhir disimpan: ${window.AppSuite.formatDateTimeID(s.updated_at)}`;
+
+        await Promise.all([
+          renderAssetPreview('logo_pemda_path', s.logo_pemda_path, false),
+          renderAssetPreview('logo_sekolah_path', s.logo_sekolah_path, false),
+          renderAssetPreview('ttd_kepsek_path', s.ttd_kepsek_path, true),
+          renderAssetPreview('stempel_path', s.stempel_path, true),
+        ]);
+      }
+
+      async function renderAssetPreview(field, path, isPrivate) {
+        const box = document.getElementById(`prev-${field}`);
+        if (!box) return;
+        if (!path) {
+          box.innerHTML = `<span class="upload-empty">Belum ada file</span>`;
+          return;
+        }
+        let url = '';
+        if (isPrivate) {
+          url = await window.AppAuth.getSignatureSignedUrl(path);
+        } else {
+          const base = window.AppAuth.getBrandingUrl(path);
+          url = base ? `${base}?v=${Date.now()}` : '';
+        }
+        if (!url) {
+          box.innerHTML = `<span class="upload-empty">File tersimpan (${esc(path)}), pratinjau gagal dimuat</span>`;
+          return;
+        }
+        box.innerHTML = `<img src="${esc(url)}" alt="${esc(field)}">`;
+      }
+
+      async function handleAssetUpload(inputEl) {
+        const field = inputEl.dataset.uploadKind;
+        const file = inputEl.files?.[0];
+        if (!file || !field) return;
+        inputEl.disabled = true;
+        window.AppSuite.setSaveStatus('saving', 'Mengunggah...');
+        try {
+          const ext = file.type === 'image/webp' ? 'webp' : file.type === 'image/jpeg' ? 'jpg' : 'png';
+          let savedPath = '';
+          if (field === 'logo_pemda_path') {
+            savedPath = await window.AppSuite.uploadLogoPath(file, 'pemda');
+          } else if (field === 'logo_sekolah_path') {
+            savedPath = await window.AppSuite.uploadLogoPath(file, 'sekolah');
+          } else if (field === 'ttd_kepsek_path') {
+            savedPath = await window.AppSuite.uploadSignature(file, `kepsek/ttd.${ext}`);
+          } else if (field === 'stempel_path') {
+            savedPath = await window.AppSuite.uploadSignature(file, `kepsek/stempel.${ext}`);
+          }
+
+          const { error } = await window.sb.from('school_settings').update({
+            [field]: savedPath,
+            updated_by: window.AppAuth.profile.id,
+            updated_at: new Date().toISOString(),
+          }).eq('id', 1);
+          if (error) throw error;
+
+          await window.AppAuth.refreshSchoolAndProfile();
+          state.school = window.AppAuth.school;
+          window.AppSuite.renderNavbar('admin');
+          await renderAssetPreview(field, savedPath, field === 'ttd_kepsek_path' || field === 'stempel_path');
+          el.schoolLastSavedInfo.textContent = `Terakhir disimpan: ${window.AppSuite.formatDateTimeID(state.school?.updated_at)}`;
+          window.AppSuite.setSaveStatus('saved');
+          window.AppSuite.toast('Aset berhasil diunggah dan disimpan.', 'success');
+        } catch (err) {
+          window.AppSuite.setSaveStatus('error');
+          window.AppSuite.toast('Gagal mengunggah: ' + (err.message || err), 'error', 5000);
+        } finally {
+          inputEl.value = '';
+          inputEl.disabled = false;
+        }
+      }
+
+      async function handleClearAsset(field) {
+        const current = state.school?.[field];
+        if (!current) return;
+        const ok = await window.AppSuite.confirm('Lepas aset gambar ini dari pengaturan sekolah?', 'Hapus Aset');
+        if (!ok) return;
+        window.AppSuite.setSaveStatus('saving');
+        try {
+          const { error } = await window.sb.from('school_settings').update({
+            [field]: null,
+            updated_by: window.AppAuth.profile.id,
+            updated_at: new Date().toISOString(),
+          }).eq('id', 1);
+          if (error) throw error;
+          await window.AppAuth.refreshSchoolAndProfile();
+          state.school = window.AppAuth.school;
+          window.AppSuite.renderNavbar('admin');
+          await renderAssetPreview(field, null, field === 'ttd_kepsek_path' || field === 'stempel_path');
+          window.AppSuite.setSaveStatus('saved');
+          window.AppSuite.toast('Aset dilepas dari pengaturan sekolah.', 'success');
+        } catch (err) {
+          window.AppSuite.setSaveStatus('error');
+          window.AppSuite.toast('Gagal melepas aset: ' + err.message, 'error');
+        }
+      }
+
+      // -----------------------------------------------------------
+      // TAB 3: MANAJEMEN KELAS
+      // -----------------------------------------------------------
+      function populateClassFilters() {
+        const taSet = new Set();
+        if (state.school?.tahun_ajaran_aktif) taSet.add(state.school.tahun_ajaran_aktif);
+        state.kaldikYears.forEach((y) => taSet.add(y));
+        state.classes.forEach((c) => { if (c.tahun_ajaran) taSet.add(c.tahun_ajaran); });
+        const years = Array.from(taSet).sort().reverse();
+
+        el.classTaFilter.innerHTML = [
+          `<option value="__all__">Semua Tahun Ajaran</option>`,
+          ...years.map((ta) => `<option value="${esc(ta)}">${esc(ta)}${ta === state.school?.tahun_ajaran_aktif ? ' (Aktif)' : ''}</option>`),
+        ].join('');
+        el.classTaFilter.value = (state.classTaFilter === '__all__' || years.includes(state.classTaFilter))
+          ? state.classTaFilter
+          : '__all__';
+      }
+
+      function renderClassesTable() {
+        const userMap = new Map(state.users.map((u) => [u.id, u]));
+        const filtered = state.classes.filter((c) => {
+          if (state.classTaFilter !== '__all__' && c.tahun_ajaran !== state.classTaFilter) return false;
+          if (state.classStatusFilter === 'active' && !c.is_active) return false;
+          if (state.classStatusFilter === 'inactive' && c.is_active) return false;
+          return true;
+        });
+
+        el.classCountInfo.textContent = `${filtered.length} kelas ditampilkan`;
+        if (!filtered.length) {
+          el.classesTbody.innerHTML = `<tr><td colspan="8" class="empty-cell">Belum ada kelas untuk filter ini. Klik <strong>+ Tambah Kelas</strong> untuk membuat rombel baru.</td></tr>`;
+          return;
+        }
+
+        el.classesTbody.innerHTML = filtered.map((c) => {
+          const wali = c.wali_kelas_id ? userMap.get(c.wali_kelas_id) : null;
+          const cnt = state.classStudentCounts.get(c.id) || 0;
+          return `
+            <tr>
+              <td class="cell-nowrap">${esc(c.urutan ?? '-')}</td>
+              <td><strong>${esc(c.nama_kelas)}</strong></td>
+              <td class="cell-nowrap">${esc(c.tahun_ajaran)}</td>
+              <td class="cell-nowrap">${esc(c.tingkat || '-')} ${c.fase ? `· Fase ${esc(c.fase)}` : ''}</td>
+              <td>${wali ? esc(window.AppAuth.formatGuruName(wali)) : '<span class="muted">Belum dipilih</span>'}</td>
+              <td class="cell-nowrap"><strong>${cnt}</strong> siswa</td>
+              <td class="cell-nowrap">${c.is_active ? statusBadge('aktif') : statusBadge('nonaktif')}</td>
+              <td class="cell-nowrap">
+                <div class="row-actions">
+                  <button type="button" class="btn btn-sm btn-mint" data-class-students="${esc(c.id)}">Siswa</button>
+                  <button type="button" class="btn btn-sm btn-secondary" data-class-edit="${esc(c.id)}">Edit</button>
+                  <button type="button" class="btn btn-sm ${c.is_active ? 'btn-danger-soft' : 'btn-secondary'}" data-class-toggle="${esc(c.id)}">
+                    ${c.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                  </button>
+                </div>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      function openClassModal(classId = null) {
+        const existing = classId ? state.classes.find((c) => c.id === classId) : null;
+        const activeTa = state.school?.tahun_ajaran_aktif || '';
+        const defaultTa = existing?.tahun_ajaran || (state.classTaFilter !== '__all__' ? state.classTaFilter : activeTa);
+        const defaultUrut = existing?.urutan ?? (Math.max(0, ...state.classes.filter((c) => c.tahun_ajaran === defaultTa).map((c) => Number(c.urutan) || 0)) + 1);
+        const jenjang = state.school?.jenjang || 'SMP';
+        const defaultFase = existing?.fase || suggestFaseByTingkat('', jenjang);
+
+        const guruOptions = state.users
+          .filter((u) => u.status === 'aktif' || u.id === existing?.wali_kelas_id)
+          .sort((a, b) => (a.nama_lengkap || '').localeCompare(b.nama_lengkap || '', 'id'))
+          .map((u) => `<option value="${esc(u.id)}" ${existing?.wali_kelas_id === u.id ? 'selected' : ''}>${esc(window.AppAuth.formatGuruName(u))}</option>`)
+          .join('');
+
+        openModal(existing ? `Edit Kelas ${existing.nama_kelas}` : 'Tambah Kelas Baru', `
+          <form id="classForm" class="admin-form form-grid">
+            <label>Tahun Ajaran *
+              <input name="tahun_ajaran" list="taDatalist" required value="${esc(defaultTa)}" placeholder="2026/2027">
+            </label>
+            <label>Nama Kelas *
+              <input name="nama_kelas" required value="${esc(existing?.nama_kelas || '')}" placeholder="VII-A">
+            </label>
+            <label>Tingkat
+              <input name="tingkat" id="modalTingkatInput" list="tingkatDatalist" value="${esc(existing?.tingkat || '')}" placeholder="VII">
+            </label>
+            <label>Fase
+              <input name="fase" id="modalFaseInput" list="faseDatalist" value="${esc(defaultFase)}" placeholder="D">
+            </label>
+            <label>Wali Kelas (Opsional)
+              <select name="wali_kelas_id">
+                <option value="">— Belum ditentukan —</option>
+                ${guruOptions}
+              </select>
+            </label>
+            <label>Urutan Tampil Dropdown
+              <input name="urutan" type="number" min="1" step="1" value="${esc(defaultUrut)}">
+            </label>
+            <label class="check-inline full-col">
+              <input type="checkbox" name="is_active" ${(existing ? existing.is_active : true) ? 'checked' : ''}>
+              <span>Kelas aktif (ditampilkan pada dropdown guru)</span>
+            </label>
+            <div class="modal-actions full-col">
+              <button type="button" class="btn btn-secondary" data-close-modal>Batal</button>
+              <button type="submit" class="btn btn-mint" id="saveClassBtn">${existing ? 'Simpan Perubahan' : 'Tambah Kelas'}</button>
+            </div>
+          </form>`, 'lg');
+
+        document.getElementById('modalTingkatInput').addEventListener('change', (ev) => {
+          const faseEl = document.getElementById('modalFaseInput');
+          const sug = suggestFaseByTingkat(ev.target.value, jenjang);
+          if (sug && !faseEl.value.trim()) faseEl.value = sug;
+        });
+
+        document.getElementById('classForm').addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const btn = document.getElementById('saveClassBtn');
+          btn.disabled = true;
+          window.AppSuite.setSaveStatus('saving');
+          try {
+            const payload = {
+              tahun_ajaran: String(fd.get('tahun_ajaran') || '').trim(),
+              nama_kelas: String(fd.get('nama_kelas') || '').trim(),
+              tingkat: String(fd.get('tingkat') || '').trim(),
+              fase: String(fd.get('fase') || '').trim().toUpperCase(),
+              wali_kelas_id: String(fd.get('wali_kelas_id') || '').trim() || null,
+              urutan: Number(fd.get('urutan')) || 1,
+              is_active: ev.target.elements.is_active.checked,
+              updated_at: new Date().toISOString(),
+            };
+            const q = existing
+              ? window.sb.from('classes').update(payload).eq('id', existing.id)
+              : window.sb.from('classes').insert(payload);
+            const { error } = await q;
+            if (error) {
+              if (error.code === '23505') {
+                throw new Error(`Kelas "${payload.nama_kelas}" sudah ada pada Tahun Ajaran ${payload.tahun_ajaran}.`);
+              }
+              throw error;
+            }
+            closeModal();
+            window.AppSuite.toast(existing ? 'Kelas berhasil diperbarui.' : 'Kelas baru ditambahkan.', 'success');
+            await loadAllData();
+          } catch (err) {
+            window.AppSuite.setSaveStatus('error');
+            window.AppSuite.toast('Gagal menyimpan kelas: ' + err.message, 'error', 4500);
+            btn.disabled = false;
+          }
+        });
+      }
+
+      async function toggleClassActive(classId) {
+        const c = state.classes.find((x) => x.id === classId);
+        if (!c) return;
+        const next = !c.is_active;
+        const ok = await window.AppSuite.confirm(
+          next
+            ? `Aktifkan kembali kelas ${c.nama_kelas} (${c.tahun_ajaran})?`
+            : `Nonaktifkan kelas ${c.nama_kelas} (${c.tahun_ajaran})? Kelas tidak akan muncul di dropdown baru, tetapi riwayat tetap aman.`,
+          next ? 'Aktifkan Kelas' : 'Nonaktifkan Kelas'
+        );
+        if (!ok) return;
+        window.AppSuite.setSaveStatus('saving');
+        try {
+          const { error } = await window.sb.from('classes').update({
+            is_active: next,
+            updated_at: new Date().toISOString(),
+          }).eq('id', classId);
+          if (error) throw error;
+          window.AppSuite.toast(`Kelas ${c.nama_kelas} ${next ? 'diaktifkan' : 'dinonaktifkan'}.`, 'success');
+          await loadAllData();
+        } catch (err) {
+          window.AppSuite.setSaveStatus('error');
+          window.AppSuite.toast('Gagal mengubah status kelas: ' + err.message, 'error');
+        }
+      }
+
+      // -----------------------------------------------------------
+      // TAB 4: DATA SISWA & INPUT MASSAL
+      // -----------------------------------------------------------
+      function populateStudentClassDropdown() {
+        const activeTa = state.school?.tahun_ajaran_aktif;
+        const options = [`<option value="__all__">Semua Siswa (Master Database)</option>`];
+        const sorted = [...state.classes].sort((a, b) => {
+          if (a.tahun_ajaran === activeTa && b.tahun_ajaran !== activeTa) return -1;
+          if (b.tahun_ajaran === activeTa && a.tahun_ajaran !== activeTa) return 1;
+          return 0;
+        });
+        sorted.forEach((c) => {
+          const cnt = state.classStudentCounts.get(c.id) || 0;
+          options.push(`<option value="${esc(c.id)}">${esc(c.nama_kelas)} — ${esc(c.tahun_ajaran)} (${cnt} aktif)${c.is_active ? '' : ' [Nonaktif]'}</option>`);
+        });
+        el.studentClassFilter.innerHTML = options.join('');
+        const exists = state.selectedClassId === '__all__' || state.classes.some((c) => c.id === state.selectedClassId);
+        if (!exists) state.selectedClassId = '__all__';
+        el.studentClassFilter.value = state.selectedClassId;
+      }
+
+      function getFilteredStudentRows() {
+        const q = state.studentSearch.trim().toLowerCase();
+        const isClassMode = state.selectedClassId !== '__all__';
+
+        if (!isClassMode) {
+          return state.studentsMaster.filter((s) => {
+            if (state.studentStatusFilter !== 'all' && s.status_umum !== state.studentStatusFilter) return false;
+            if (!q) return true;
+            return [s.nama_lengkap, s.nisn, s.nis].some((v) => String(v || '').toLowerCase().includes(q));
+          }).map((s) => ({ student: s, enrollment: null }));
+        }
+
+        return state.classEnrollments
+          .filter((enr) => {
+            if (!enr.student) return false;
+            if (state.studentStatusFilter !== 'all' && enr.status !== state.studentStatusFilter) return false;
+            if (!q) return true;
+            const s = enr.student;
+            return [s.nama_lengkap, s.nisn, s.nis].some((v) => String(v || '').toLowerCase().includes(q));
+          })
+          .map((enr) => ({ student: enr.student, enrollment: enr }));
+      }
+
+      function renderStudentsTable() {
+        const isClassMode = state.selectedClassId !== '__all__';
+        el.enrollExistingBtn.classList.toggle('hidden', !isClassMode);
+        el.renumberClassBtn.classList.toggle('hidden', !isClassMode);
+
+        if (isClassMode) {
+          const cls = state.classes.find((c) => c.id === state.selectedClassId);
+          const aktifCnt = state.classEnrollments.filter((e) => e.status === 'aktif').length;
+          const laki = state.classEnrollments.filter((e) => e.status === 'aktif' && e.student?.jenis_kelamin === 'L').length;
+          const perempuan = state.classEnrollments.filter((e) => e.status === 'aktif' && e.student?.jenis_kelamin === 'P').length;
+          el.studentClassBanner.classList.remove('hidden');
+          el.studentClassBanner.innerHTML = `
+            <strong>Kelas ${esc(cls?.nama_kelas || '-')} (${esc(cls?.tahun_ajaran || '-')})</strong> —
+            ${aktifCnt} siswa aktif (${laki} L · ${perempuan} P) · ${state.classEnrollments.length} total riwayat penempatan.
+          `;
+          el.studentsThead.innerHTML = `
+            <tr>
+              <th>No. Absen</th>
+              <th>NISN</th>
+              <th>NIS</th>
+              <th>Nama Lengkap</th>
+              <th>L/P</th>
+              <th>Status di Kelas</th>
+              <th>Aksi</th>
+            </tr>`;
+        } else {
+          el.studentClassBanner.classList.add('hidden');
+          el.studentsThead.innerHTML = `
+            <tr>
+              <th>No.</th>
+              <th>NISN</th>
+              <th>NIS</th>
+              <th>Nama Lengkap</th>
+              <th>L/P</th>
+              <th>Status Umum</th>
+              <th>Aksi</th>
+            </tr>`;
+        }
+
+        const rows = getFilteredStudentRows();
+        if (!rows.length) {
+          el.studentsTbody.innerHTML = `<tr><td colspan="7" class="empty-cell">${
+            isClassMode
+              ? 'Belum ada siswa di kelas ini. Gunakan <strong>Input Massal</strong> atau <strong>+ Tambah Siswa</strong>.'
+              : 'Belum ada data siswa yang cocok dengan filter.'
+          }</td></tr>`;
+          return;
+        }
+
+        el.studentsTbody.innerHTML = rows.map(({ student: s, enrollment: e }, idx) => `
+          <tr>
+            <td class="cell-nowrap"><strong>${isClassMode ? esc(e.nomor_absen ?? '-') : idx + 1}</strong></td>
+            <td class="cell-nowrap">${esc(s.nisn || '-')}</td>
+            <td class="cell-nowrap">${esc(s.nis || '-')}</td>
+            <td><strong>${esc(s.nama_lengkap)}</strong></td>
+            <td class="cell-nowrap">${esc(s.jenis_kelamin || '-')}</td>
+            <td class="cell-nowrap">${statusBadge(isClassMode ? e.status : s.status_umum)}</td>
+            <td class="cell-nowrap">
+              <div class="row-actions">
+                <button type="button" class="btn btn-sm btn-secondary" data-student-edit="${esc(s.id)}" data-enrollment-id="${esc(e?.id || '')}">Edit</button>
+                ${isClassMode
+                  ? `<button type="button" class="btn btn-sm btn-danger-soft" data-enrollment-remove="${esc(e.id)}" data-student-name="${esc(s.nama_lengkap)}">Keluarkan</button>`
+                  : ''}
+              </div>
+            </td>
+          </tr>`).join('');
+      }
+
+      function openStudentModal(studentId = null, enrollmentId = null) {
+        const s = studentId ? state.studentsMaster.find((x) => x.id === studentId) : null;
+        const e = enrollmentId ? state.classEnrollments.find((x) => x.id === enrollmentId) : null;
+        const isClassContext = state.selectedClassId !== '__all__';
+        const activeClass = isClassContext ? state.classes.find((c) => c.id === state.selectedClassId) : null;
+        const nextAbsen = isClassContext
+          ? Math.max(0, ...state.classEnrollments.map((r) => Number(r.nomor_absen) || 0)) + 1
+          : 1;
+
+        const classOptions = state.classes
+          .filter((c) => c.is_active)
+          .map((c) => `<option value="${esc(c.id)}" ${state.selectedClassId === c.id ? 'selected' : ''}>${esc(c.nama_kelas)} — ${esc(c.tahun_ajaran)}</option>`)
+          .join('');
+
+        openModal(s ? `Edit Siswa — ${s.nama_lengkap}` : 'Tambah Siswa Baru', `
+          <form id="studentForm" class="admin-form form-grid">
+            <label class="full-col">Nama Lengkap *
+              <input name="nama_lengkap" required value="${esc(s?.nama_lengkap || '')}" placeholder="Nama lengkap sesuai absen">
+            </label>
+            <label>NISN (opsional)
+              <input name="nisn" value="${esc(s?.nisn || '')}" placeholder="0123456789">
+            </label>
+            <label>NIS (opsional)
+              <input name="nis" value="${esc(s?.nis || '')}" placeholder="26001">
+            </label>
+            <label>Jenis Kelamin
+              <select name="jenis_kelamin">
+                <option value="" ${!s?.jenis_kelamin ? 'selected' : ''}>— Belum diisi —</option>
+                <option value="L" ${s?.jenis_kelamin === 'L' ? 'selected' : ''}>L (Laki-laki)</option>
+                <option value="P" ${s?.jenis_kelamin === 'P' ? 'selected' : ''}>P (Perempuan)</option>
+              </select>
+            </label>
+            <label>Status Umum Siswa
+              <select name="status_umum" required>
+                <option value="aktif" ${(s?.status_umum || 'aktif') === 'aktif' ? 'selected' : ''}>Aktif</option>
+                <option value="pindah" ${s?.status_umum === 'pindah' ? 'selected' : ''}>Pindah</option>
+                <option value="lulus" ${s?.status_umum === 'lulus' ? 'selected' : ''}>Lulus</option>
+              </select>
+            </label>
+            ${!s ? `
+              <label class="full-col">Masukkan ke Kelas (opsional)
+                <select name="target_class_id">
+                  <option value="">— Simpan ke master saja —</option>
+                  ${classOptions}
+                </select>
+              </label>
+              <label>Nomor Absen Awal
+                <input name="nomor_absen" type="number" min="1" value="${esc(nextAbsen)}">
+              </label>
+              <label>Tanggal Masuk
+                <input name="tanggal_masuk" type="date" value="${todayLocalISO()}">
+              </label>
+            ` : (e ? `
+              <div class="full-col section-divider" style="margin:6px 0 2px; padding-top:10px;">
+                <h3>Penempatan di Kelas ${esc(activeClass?.nama_kelas || '')}</h3>
+              </div>
+              <label>Nomor Absen
+                <input name="nomor_absen" type="number" min="1" value="${esc(e.nomor_absen ?? '')}">
+              </label>
+              <label>Status di Kelas
+                <select name="enrollment_status">
+                  <option value="aktif" ${e.status === 'aktif' ? 'selected' : ''}>Aktif</option>
+                  <option value="pindah" ${e.status === 'pindah' ? 'selected' : ''}>Pindah</option>
+                  <option value="naik" ${e.status === 'naik' ? 'selected' : ''}>Naik Kelas</option>
+                  <option value="tinggal" ${e.status === 'tinggal' ? 'selected' : ''}>Tinggal Kelas</option>
+                  <option value="lulus" ${e.status === 'lulus' ? 'selected' : ''}>Lulus</option>
+                </select>
+              </label>
+              <label>Tanggal Masuk
+                <input name="tanggal_masuk" type="date" value="${esc(e.tanggal_masuk || '')}">
+              </label>
+              <label>Tanggal Keluar
+                <input name="tanggal_keluar" type="date" value="${esc(e.tanggal_keluar || '')}">
+              </label>
+            ` : '')}
+            <div class="modal-actions full-col">
+              <button type="button" class="btn btn-secondary" data-close-modal>Batal</button>
+              <button type="submit" class="btn btn-mint" id="saveStudentBtn">Simpan Siswa</button>
+            </div>
+          </form>`, 'lg');
+
+        document.getElementById('studentForm').addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const btn = document.getElementById('saveStudentBtn');
+          btn.disabled = true;
+          window.AppSuite.setSaveStatus('saving');
+          try {
+            const jk = String(fd.get('jenis_kelamin') || '').trim();
+            const studentPayload = {
+              nama_lengkap: String(fd.get('nama_lengkap') || '').trim(),
+              nisn: String(fd.get('nisn') || '').trim() || null,
+              nis: String(fd.get('nis') || '').trim() || null,
+              jenis_kelamin: (jk === 'L' || jk === 'P') ? jk : null,
+              status_umum: String(fd.get('status_umum') || 'aktif'),
+              updated_at: new Date().toISOString(),
+            };
+
+            if (s) {
+              const { error } = await window.sb.from('students').update(studentPayload).eq('id', s.id);
+              if (error) throw error;
+              if (e) {
+                const { error: eErr } = await window.sb.from('class_enrollments').update({
+                  nomor_absen: fd.get('nomor_absen') ? Number(fd.get('nomor_absen')) : null,
+                  status: String(fd.get('enrollment_status') || 'aktif'),
+                  tanggal_masuk: String(fd.get('tanggal_masuk') || '').trim() || null,
+                  tanggal_keluar: String(fd.get('tanggal_keluar') || '').trim() || null,
+                  updated_at: new Date().toISOString(),
+                }).eq('id', e.id);
+                if (eErr) throw eErr;
+              }
+            } else {
+              const { data: inserted, error } = await window.sb.from('students').insert(studentPayload).select('id').single();
+              if (error) throw error;
+              const targetClassId = String(fd.get('target_class_id') || '').trim();
+              if (targetClassId) {
+                const { error: eErr } = await window.sb.from('class_enrollments').insert({
+                  class_id: targetClassId,
+                  student_id: inserted.id,
+                  nomor_absen: fd.get('nomor_absen') ? Number(fd.get('nomor_absen')) : 1,
+                  status: 'aktif',
+                  tanggal_masuk: String(fd.get('tanggal_masuk') || '').trim() || todayLocalISO(),
+                  updated_at: new Date().toISOString(),
+                });
+                if (eErr) throw eErr;
+              }
+            }
+
+            closeModal();
+            window.AppSuite.toast(s ? 'Data siswa diperbarui.' : 'Siswa baru berhasil ditambahkan.', 'success');
+            await loadAllData();
+          } catch (err) {
+            window.AppSuite.setSaveStatus('error');
+            window.AppSuite.toast('Gagal menyimpan siswa: ' + err.message, 'error', 4500);
+            btn.disabled = false;
+          }
+        });
+      }
+
+      async function removeEnrollment(enrollmentId, studentName) {
+        const ok = await window.AppSuite.confirm(
+          `Keluarkan "${studentName}" dari daftar kelas ini? Jika siswa pindah di tengah semester, lebih aman ubah statusnya menjadi "Pindah" lewat tombol Edit agar riwayat absen/nilai tidak ikut hilang.`,
+          'Keluarkan dari Kelas'
+        );
+        if (!ok) return;
+        window.AppSuite.setSaveStatus('saving');
+        try {
+          const { error } = await window.sb.from('class_enrollments').delete().eq('id', enrollmentId);
+          if (error) throw error;
+          window.AppSuite.toast('Siswa dikeluarkan dari kelas (master siswa tetap tersimpan).', 'success');
+          await loadAllData();
+        } catch (err) {
+          window.AppSuite.setSaveStatus('error');
+          window.AppSuite.toast('Gagal mengeluarkan siswa: ' + err.message, 'error');
+        }
+      }
+
+      function openEnrollExistingModal() {
+        if (state.selectedClassId === '__all__') return;
+        const enrolledIds = new Set(state.classEnrollments.map((e) => e.student_id));
+        const candidates = state.studentsMaster.filter((s) => !enrolledIds.has(s.id) && s.status_umum === 'aktif');
+        const cls = state.classes.find((c) => c.id === state.selectedClassId);
+        if (!candidates.length) {
+          window.AppSuite.toast('Semua siswa aktif di database sudah terdaftar pada kelas ini.', 'info');
+          return;
+        }
+        openModal(`Masukkan Siswa Lama ke ${cls?.nama_kelas || ''}`, `
+          <form id="enrollExistingForm" class="admin-form">
+            <input type="search" id="candSearch" class="admin-input" placeholder="Filter nama / NISN siswa..." style="width:100%; margin-bottom:10px;">
+            <div style="max-height:280px; overflow:auto; border:1px solid var(--border); border-radius:8px; padding:8px;" id="candList">
+              ${candidates.map((s) => `
+                <label class="check-inline" data-cand-text="${esc((s.nama_lengkap + ' ' + (s.nisn || '') + ' ' + (s.nis || '')).toLowerCase())}" style="padding:5px 4px; border-bottom:1px solid var(--border);">
+                  <input type="checkbox" name="student_ids" value="${esc(s.id)}">
+                  <span><strong>${esc(s.nama_lengkap)}</strong> <small class="muted">(${esc(s.nisn || 'tanpa NISN')} · ${esc(s.jenis_kelamin || '-')})</small></span>
+                </label>`).join('')}
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" data-close-modal>Batal</button>
+              <button type="submit" class="btn btn-mint" id="saveEnrollExistingBtn">Masukkan Terpilih</button>
+            </div>
+          </form>`, 'lg');
+
+        document.getElementById('candSearch').addEventListener('input', (ev) => {
+          const q = ev.target.value.trim().toLowerCase();
+          document.querySelectorAll('#candList [data-cand-text]').forEach((row) => {
+            row.classList.toggle('hidden', !!q && !row.dataset.candText.includes(q));
+          });
+        });
+
+        document.getElementById('enrollExistingForm').addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const ids = Array.from(ev.target.querySelectorAll('input[name="student_ids"]:checked')).map((i) => i.value);
+          if (!ids.length) {
+            window.AppSuite.toast('Pilih minimal satu siswa.', 'error');
+            return;
+          }
+          const btn = document.getElementById('saveEnrollExistingBtn');
+          btn.disabled = true;
+          window.AppSuite.setSaveStatus('saving');
+          try {
+            let nextNo = Math.max(0, ...state.classEnrollments.map((r) => Number(r.nomor_absen) || 0)) + 1;
+            const rows = ids.map((sid) => ({
+              class_id: state.selectedClassId,
+              student_id: sid,
+              nomor_absen: nextNo++,
+              status: 'aktif',
+              tanggal_masuk: todayLocalISO(),
+              updated_at: new Date().toISOString(),
+            }));
+            const { error } = await window.sb.from('class_enrollments').insert(rows);
+            if (error) throw error;
+            closeModal();
+            window.AppSuite.toast(`${rows.length} siswa ditambahkan ke kelas ${cls?.nama_kelas || ''}.`, 'success');
+            await loadAllData();
+          } catch (err) {
+            window.AppSuite.setSaveStatus('error');
+            window.AppSuite.toast('Gagal memasukkan siswa: ' + err.message, 'error');
+            btn.disabled = false;
+          }
+        });
+      }
+
+      async function renumberClassAlphabetically() {
+        if (state.selectedClassId === '__all__') return;
+        const actives = state.classEnrollments
+          .filter((e) => e.status === 'aktif' && e.student)
+          .sort((a, b) => (a.student.nama_lengkap || '').localeCompare(b.student.nama_lengkap || '', 'id'));
+        if (!actives.length) return;
+        const ok = await window.AppSuite.confirm(
+          `Urutkan ulang nomor absen 1 sampai ${actives.length} sesuai abjad (A–Z) untuk siswa aktif di kelas ini?`,
+          'Urutkan Absen A–Z'
+        );
+        if (!ok) return;
+        window.AppSuite.setSaveStatus('saving');
+        try {
+          const now = new Date().toISOString();
+          await Promise.all(actives.map((e, i) =>
+            window.sb.from('class_enrollments').update({ nomor_absen: i + 1, updated_at: now }).eq('id', e.id)
+          ));
+          window.AppSuite.toast('Nomor absen berhasil diurutkan A–Z.', 'success');
+          await loadAllData();
+        } catch (err) {
+          window.AppSuite.setSaveStatus('error');
+          window.AppSuite.toast('Gagal mengurutkan absen: ' + err.message, 'error');
+        }
+      }
+
+      // Parser CSV / TSV (Excel Paste, koma, atau titik koma)
+      function splitDelimitedLine(line, delim) {
+        const out = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === delim && !inQuotes) {
+            out.push(cur.trim());
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur.trim());
+        return out;
+      }
+
+      function detectDelimiter(lines) {
+        const sample = lines.slice(0, 5).join('\n');
+        const tabs = (sample.match(/\t/g) || []).length;
+        const semis = (sample.match(/;/g) || []).length;
+        const commas = (sample.match(/,/g) || []).length;
+        if (tabs >= semis && tabs >= commas && tabs > 0) return '\t';
+        if (semis >= commas && semis > 0) return ';';
+        return ',';
+      }
+
+      function normalizeJK(val) {
+        const s = String(val || '').trim().toUpperCase();
+        if (!s) return { jk: null, warn: false };
+        if (['L', 'LAKI', 'LAKI-LAKI', 'LAKI LAKI', 'PRIA', 'LK', 'M'].includes(s)) return { jk: 'L', warn: false };
+        if (['P', 'PEREMPUAN', 'WANITA', 'PR', 'F'].includes(s)) return { jk: 'P', warn: false };
+        return { jk: null, warn: true };
+      }
+
+      function parseBulkLines(rawText, formatMode, skipHeader, startAbsen) {
+        const lines = String(rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n')
+          .split('\n').map((l) => l.trim()).filter(Boolean);
+        if (!lines.length) return [];
+        const delim = detectDelimiter(lines);
+        const result = [];
+        let cursor = startAbsen;
+
+        lines.forEach((line, idx) => {
+          const cols = splitDelimitedLine(line, delim);
+          if (idx === 0 && skipHeader) return;
+
+          let noAbsen = null;
+          let nisn = null;
+          let nis = null;
+          let nama = '';
+          let jkRaw = '';
+
+          if (formatMode === 'no_nisn_nis_nama_jk') {
+            noAbsen = cols[0] ? parseInt(cols[0], 10) : null;
+            nisn = cols[1] || null;
+            nis = cols[2] || null;
+            nama = cols[3] || '';
+            jkRaw = cols[4] || '';
+          } else if (formatMode === 'nisn_nis_nama_jk') {
+            nisn = cols[0] || null;
+            nis = cols[1] || null;
+            nama = cols[2] || '';
+            jkRaw = cols[3] || '';
+          } else if (formatMode === 'nisn_nama_jk') {
+            nisn = cols[0] || null;
+            nama = cols[1] || '';
+            jkRaw = cols[2] || '';
+          } else if (formatMode === 'nama_jk') {
+            nama = cols[0] || '';
+            jkRaw = cols[1] || '';
+          } else if (formatMode === 'nama_only') {
+            nama = cols.join(' ').trim();
+          }
+
+          const { jk, warn } = normalizeJK(jkRaw);
+          if (!noAbsen || Number.isNaN(noAbsen)) {
+            noAbsen = cursor++;
+          } else {
+            cursor = Math.max(cursor, noAbsen + 1);
+          }
+
+          result.push({
+            rowNum: idx + 1,
+            nomor_absen: noAbsen,
+            nisn: nisn ? nisn.replace(/^'+/, '').trim() || null : null,
+            nis: nis ? nis.replace(/^'+/, '').trim() || null : null,
+            nama_lengkap: nama.trim(),
+            jenis_kelamin: jk,
+            jk_warn: warn,
+            invalid: !nama.trim(),
+          });
+        });
+        return result;
+      }
+
+      function openBulkImportModal() {
+        const activeClasses = state.classes.filter((c) => c.is_active);
+        if (!activeClasses.length) {
+          window.AppSuite.toast('Buat minimal 1 kelas aktif terlebih dahulu di tab Manajemen Kelas.', 'error', 4500);
+          return;
+        }
+        const preClass = activeClasses.some((c) => c.id === state.selectedClassId)
+          ? state.selectedClassId
+          : activeClasses[0].id;
+
+        openModal('Input Massal Siswa (Excel / Google Sheets / CSV)', `
+          <form id="bulkImportForm" class="admin-form">
+            <div class="form-grid-3" style="margin-bottom:10px;">
+              <label>Kelas Tujuan *
+                <select id="bulkClassSelect" required>
+                  ${activeClasses.map((c) => `<option value="${esc(c.id)}" ${c.id === preClass ? 'selected' : ''}>${esc(c.nama_kelas)} — ${esc(c.tahun_ajaran)}</option>`).join('')}
+                </select>
+              </label>
+              <label>Urutan Kolom Data
+                <select id="bulkFormatSelect">
+                  <option value="no_nisn_nis_nama_jk">No Absen | NISN | NIS | Nama | L/P</option>
+                  <option value="nisn_nis_nama_jk">NISN | NIS | Nama | L/P</option>
+                  <option value="nisn_nama_jk">NISN | Nama | L/P</option>
+                  <option value="nama_jk">Nama | L/P</option>
+                  <option value="nama_only">Nama saja (1 kolom)</option>
+                </select>
+              </label>
+              <label>Atau Unggah File .csv
+                <input type="file" id="bulkCsvFile" accept=".csv,.tsv,.txt,text/csv,text/plain">
+              </label>
+            </div>
+
+            <div style="display:flex; gap:18px; flex-wrap:wrap; margin-bottom:10px;">
+              <label class="check-inline">
+                <input type="checkbox" id="bulkSkipHeader" checked>
+                <span>Lewati baris pertama (header judul kolom)</span>
+              </label>
+              <label class="check-inline">
+                <input type="checkbox" id="bulkMatchNisn" checked>
+                <span>Tautkan jika NISN sudah ada di master (cegah duplikat)</span>
+              </label>
+            </div>
+
+            <label>Tempel data dari Excel / Google Sheets (otomatis mendeteksi Tab, koma, atau titik koma)
+              <textarea id="bulkRawText" class="bulk-textarea" placeholder="Contoh:&#10;No Absen	NISN	NIS	Nama Lengkap	JK&#10;1	0123456789	26001	Ahmad Fauzi	L&#10;2	0123456790	26002	Siti Rahma	P"></textarea>
+            </label>
+
+            <div class="preview-summary" id="bulkSummary"></div>
+            <div class="bulk-preview-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>No</th>
+                    <th>NISN</th>
+                    <th>NIS</th>
+                    <th>Nama Lengkap</th>
+                    <th>L/P</th>
+                  </tr>
+                </thead>
+                <tbody id="bulkPreviewTbody">
+                  <tr><td colspan="6" class="empty-cell">Tempel data atau unggah file CSV untuk melihat pratinjau.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" data-close-modal>Batal</button>
+              <button type="submit" class="btn btn-mint" id="bulkCommitBtn" disabled>Simpan Siswa ke Kelas</button>
+            </div>
+          </form>`, 'xl');
+
+        const bulkText = document.getElementById('bulkRawText');
+        const bulkFmt = document.getElementById('bulkFormatSelect');
+        const bulkSkip = document.getElementById('bulkSkipHeader');
+        const bulkClass = document.getElementById('bulkClassSelect');
+        const bulkMatch = document.getElementById('bulkMatchNisn');
+        const bulkCsv = document.getElementById('bulkCsvFile');
+        const bulkTbody = document.getElementById('bulkPreviewTbody');
+        const bulkSummary = document.getElementById('bulkSummary');
+        const commitBtn = document.getElementById('bulkCommitBtn');
+
+        let parsedRows = [];
+
+        function getStartAbsen(classId) {
+          return (state.classStudentCounts.get(classId) || 0) + 1;
+        }
+
+        function refreshPreview() {
+          parsedRows = parseBulkLines(bulkText.value, bulkFmt.value, bulkSkip.checked, getStartAbsen(bulkClass.value));
+          const validRows = parsedRows.filter((r) => !r.invalid);
+          const warnRows = validRows.filter((r) => r.jk_warn);
+          const errRows = parsedRows.filter((r) => r.invalid);
+
+          if (!parsedRows.length) {
+            bulkSummary.innerHTML = '';
+            bulkTbody.innerHTML = `<tr><td colspan="6" class="empty-cell">Tempel data atau unggah file CSV untuk melihat pratinjau.</td></tr>`;
+            commitBtn.disabled = true;
+            commitBtn.textContent = 'Simpan Siswa ke Kelas';
+            return;
+          }
+
+          bulkSummary.innerHTML = `
+            <span class="st-pill st-aktif">${validRows.length} siap disimpan</span>
+            ${warnRows.length ? `<span class="st-pill st-pending">${warnRows.length} L/P kosong/tak dikenal</span>` : ''}
+            ${errRows.length ? `<span class="st-pill st-nonaktif">${errRows.length} baris tanpa nama (dilewati)</span>` : ''}
+          `;
+
+          bulkTbody.innerHTML = parsedRows.slice(0, 120).map((r) => `
+            <tr>
+              <td>${r.invalid
+                ? '<span class="st-pill st-nonaktif">Lewati</span>'
+                : r.jk_warn
+                  ? '<span class="st-pill st-pending">Cek JK</span>'
+                  : '<span class="st-pill st-aktif">OK</span>'}</td>
+              <td>${esc(r.nomor_absen)}</td>
+              <td>${esc(r.nisn || '-')}</td>
+              <td>${esc(r.nis || '-')}</td>
+              <td>${esc(r.nama_lengkap || '(kosong)')}</td>
+              <td>${esc(r.jenis_kelamin || '-')}</td>
+            </tr>`).join('') + (parsedRows.length > 120
+              ? `<tr><td colspan="6" class="empty-cell">...dan ${parsedRows.length - 120} baris lainnya.</td></tr>`
+              : '');
+
+          commitBtn.disabled = validRows.length === 0;
+          commitBtn.textContent = `Simpan ${validRows.length} Siswa ke Kelas`;
+        }
+
+        [bulkText, bulkFmt, bulkSkip, bulkClass].forEach((node) => {
+          node.addEventListener('input', refreshPreview);
+          node.addEventListener('change', refreshPreview);
+        });
+
+        bulkCsv.addEventListener('change', async (ev) => {
+          const file = ev.target.files?.[0];
+          if (!file) return;
+          bulkText.value = await file.text();
+          refreshPreview();
+        });
+
+        document.getElementById('bulkImportForm').addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const targetClassId = bulkClass.value;
+          const validRows = parsedRows.filter((r) => !r.invalid);
+          if (!validRows.length) return;
+
+          commitBtn.disabled = true;
+          commitBtn.textContent = 'Menyimpan...';
+          window.AppSuite.setSaveStatus('saving', 'Mengimpor...');
+
+          try {
+            const matchByNisn = bulkMatch.checked;
+            const existingByNisn = new Map();
+            if (matchByNisn) {
+              state.studentsMaster.forEach((s) => {
+                if (s.nisn) existingByNisn.set(String(s.nisn).trim(), s.id);
+              });
+            }
+
+            const { data: currEnroll, error: ceErr } = await window.sb
+              .from('class_enrollments')
+              .select('student_id')
+              .eq('class_id', targetClassId);
+            if (ceErr) throw ceErr;
+            const alreadyInClass = new Set((currEnroll || []).map((r) => r.student_id));
+
+            const now = new Date().toISOString();
+            const today = todayLocalISO();
+            const toCreate = [];
+            const matchedEnrollments = [];
+
+            validRows.forEach((r) => {
+              const matchedId = (matchByNisn && r.nisn && existingByNisn.has(r.nisn))
+                ? existingByNisn.get(r.nisn)
+                : null;
+              if (matchedId) {
+                matchedEnrollments.push({ row: r, student_id: matchedId });
+              } else {
+                toCreate.push(r);
+              }
+            });
+
+            let createdCount = 0;
+            let linkedCount = 0;
+            let skippedDupCount = 0;
+
+            const newEnrollPayloads = [];
+            // Insert siswa baru per batch 100
+            for (let i = 0; i < toCreate.length; i += 100) {
+              const batch = toCreate.slice(i, i + 100);
+              const { data: inserted, error } = await window.sb
+                .from('students')
+                .insert(batch.map((r) => ({
+                  nisn: r.nisn,
+                  nis: r.nis,
+                  nama_lengkap: r.nama_lengkap,
+                  jenis_kelamin: r.jenis_kelamin,
+                  status_umum: 'aktif',
+                  updated_at: now,
+                })))
+                .select('id');
+              if (error) throw error;
+              createdCount += inserted.length;
+              inserted.forEach((ins, idx) => {
+                newEnrollPayloads.push({
+                  class_id: targetClassId,
+                  student_id: ins.id,
+                  nomor_absen: batch[idx].nomor_absen,
+                  status: 'aktif',
+                  tanggal_masuk: today,
+                  updated_at: now,
+                });
+              });
+            }
+
+            matchedEnrollments.forEach(({ row, student_id }) => {
+              if (alreadyInClass.has(student_id)) {
+                skippedDupCount++;
+              } else {
+                alreadyInClass.add(student_id);
+                linkedCount++;
+                newEnrollPayloads.push({
+                  class_id: targetClassId,
+                  student_id,
+                  nomor_absen: row.nomor_absen,
+                  status: 'aktif',
+                  tanggal_masuk: today,
+                  updated_at: now,
+                });
+              }
+            });
+
+            for (let i = 0; i < newEnrollPayloads.length; i += 100) {
+              const chunk = newEnrollPayloads.slice(i, i + 100);
+              const { error } = await window.sb.from('class_enrollments').insert(chunk);
+              if (error) throw error;
+            }
+
+            state.selectedClassId = targetClassId;
+            closeModal();
+            window.AppSuite.toast(
+              `Impor selesai: ${createdCount} siswa baru, ${linkedCount} ditautkan dari master${skippedDupCount ? `, ${skippedDupCount} sudah ada di kelas` : ''}.`,
+              'success',
+              5500
+            );
+            await loadAllData();
+          } catch (err) {
+            window.AppSuite.setSaveStatus('error');
+            window.AppSuite.toast('Gagal impor massal: ' + err.message, 'error', 5500);
+            commitBtn.disabled = false;
+            commitBtn.textContent = 'Simpan Siswa ke Kelas';
+          }
+        });
+      }
+
+      function csvCell(v) {
+        const s = String(v ?? '');
+        return /[",;\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      }
+
+      function downloadCsv(filename, lines) {
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      function downloadTemplateCsv() {
+        downloadCsv('template-import-siswa.csv', [
+          'No Absen,NISN,NIS,Nama Lengkap,JK',
+          '1,0123456789,26001,Ahmad Fauzi,L',
+          '2,0123456790,26002,Siti Rahmawati,P',
+        ]);
+      }
+
+      function exportStudentsCsv() {
+        const rows = getFilteredStudentRows();
+        if (!rows.length) {
+          window.AppSuite.toast('Tidak ada data siswa untuk diekspor.', 'info');
+          return;
+        }
+        const isClassMode = state.selectedClassId !== '__all__';
+        const cls = state.classes.find((c) => c.id === state.selectedClassId);
+        const header = isClassMode
+          ? 'No Absen,NISN,NIS,Nama Lengkap,JK,Status Kelas'
+          : 'No,NISN,NIS,Nama Lengkap,JK,Status Umum';
+        const body = rows.map(({ student: s, enrollment: e }, i) => [
+          isClassMode ? (e?.nomor_absen ?? '') : i + 1,
+          s.nisn || '',
+          s.nis || '',
+          s.nama_lengkap || '',
+          s.jenis_kelamin || '',
+          isClassMode ? (e?.status || '') : (s.status_umum || ''),
+        ].map(csvCell).join(','));
+        const slug = isClassMode ? (cls?.nama_kelas || 'kelas').replace(/\s+/g, '-') : 'master-siswa';
+        downloadCsv(`siswa-${slug}.csv`, [header, ...body]);
+      }
+
+      // -----------------------------------------------------------
+      // BIND EVENTS & INISIALISASI
+      // -----------------------------------------------------------
+      function bindEvents() {
+        document.querySelectorAll('.admin-tab').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        document.getElementById('refreshAllBtn').addEventListener('click', loadAllData);
+
+        // Modal close
+        document.getElementById('adminModalCloseX').addEventListener('click', closeModal);
+        el.modal.addEventListener('click', (ev) => {
+          if (ev.target === el.modal || ev.target.closest('[data-close-modal]')) closeModal();
+        });
+        document.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Escape' && !el.modal.classList.contains('hidden')) closeModal();
+        });
+
+        // Tab 1: Users
+        el.userSearchInput?.addEventListener('input', () => {
+          state.userSearch = el.userSearchInput.value;
+          renderUsersTable();
+        });
+        document.getElementById('userSearchInput').addEventListener('input', (ev) => {
+          state.userSearch = ev.target.value;
+          renderUsersTable();
+        });
+        document.getElementById('userStatusFilter').addEventListener('click', (ev) => {
+          const btn = ev.target.closest('.chip-btn');
+          if (!btn) return;
+          document.querySelectorAll('#userStatusFilter .chip-btn').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          state.userStatusFilter = btn.dataset.status;
+          renderUsersTable();
+        });
+        el.usersTbody.addEventListener('click', (ev) => {
+          const approveBtn = ev.target.closest('[data-user-approve]');
+          if (approveBtn) return approveUser(approveBtn.dataset.userApprove);
+          const deactBtn = ev.target.closest('[data-user-deactivate]');
+          if (deactBtn) return deactivateUser(deactBtn.dataset.userDeactivate);
+          const editBtn = ev.target.closest('[data-user-edit]');
+          if (editBtn) return openEditUserModal(editBtn.dataset.userEdit);
+          const ttdBtn = ev.target.closest('[data-user-ttd]');
+          if (ttdBtn) return previewUserSignature(ttdBtn.dataset.userTtd);
+        });
+
+        // Tab 2: School Settings
+        el.schoolForm.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const btn = document.getElementById('saveSchoolBtn');
+          btn.disabled = true;
+          window.AppSuite.setSaveStatus('saving');
+          try {
+            const payload = {
+              nama_sekolah: String(fd.get('nama_sekolah') || '').trim(),
+              jenjang: String(fd.get('jenjang') || 'SMP'),
+              npsn: String(fd.get('npsn') || '').trim(),
+              instansi_induk: String(fd.get('instansi_induk') || '').trim(),
+              alamat: String(fd.get('alamat') || '').trim(),
+              kabupaten_kota: String(fd.get('kabupaten_kota') || '').trim(),
+              telepon: String(fd.get('telepon') || '').trim(),
+              email_sekolah: String(fd.get('email_sekolah') || '').trim(),
+              nama_kepsek: String(fd.get('nama_kepsek') || '').trim(),
+              nip_kepsek: String(fd.get('nip_kepsek') || '').trim(),
+              tahun_ajaran_aktif: String(fd.get('tahun_ajaran_aktif') || '').trim(),
+              semester_aktif: Number(fd.get('semester_aktif')) === 2 ? 2 : 1,
+              updated_by: window.AppAuth.profile.id,
+              updated_at: new Date().toISOString(),
+            };
+            const { error } = await window.sb.from('school_settings').update(payload).eq('id', 1);
+            if (error) throw error;
+            await window.AppAuth.refreshSchoolAndProfile();
+            state.school = window.AppAuth.school;
+            window.AppSuite.renderNavbar('admin');
+            window.AppSuite.renderActiveIdentityCard('activeIdentityMount');
+            updateTingkatDatalist(state.school?.jenjang || 'SMP');
+            refreshHeroAndKpis();
+            el.schoolLastSavedInfo.textContent = `Terakhir disimpan: ${window.AppSuite.formatDateTimeID(state.school?.updated_at)}`;
+            window.AppSuite.setSaveStatus('saved');
+            window.AppSuite.toast('Identitas sekolah berhasil disimpan.', 'success');
+          } catch (err) {
+            window.AppSuite.setSaveStatus('error');
+            window.AppSuite.toast('Gagal menyimpan identitas sekolah: ' + err.message, 'error', 4500);
+          } finally {
+            btn.disabled = false;
+          }
+        });
+
+        document.getElementById('autofillKepsekBtn').addEventListener('click', () => {
+          const kepsek = state.users.find((u) => u.status === 'aktif' && u.role === 'kepsek');
+          if (!kepsek) {
+            window.AppSuite.toast('Belum ada akun aktif dengan peran Kepala Sekolah.', 'info');
+            return;
+          }
+          el.schoolForm.elements.nama_kepsek.value = window.AppAuth.formatGuruName(kepsek);
+          el.schoolForm.elements.nip_kepsek.value = kepsek.nip_nuptk || '';
+          window.AppSuite.toast('Data Kepala Sekolah diisikan ke form. Klik Simpan Identitas Sekolah.', 'success');
+        });
+
+        document.querySelectorAll('[data-upload-kind]').forEach((inp) => {
+          inp.addEventListener('change', () => handleAssetUpload(inp));
+        });
+        document.querySelectorAll('[data-clear-asset]').forEach((btn) => {
+          btn.addEventListener('click', () => handleClearAsset(btn.dataset.clearAsset));
+        });
+
+        // Tab 3: Classes
+        document.getElementById('addClassBtn').addEventListener('click', () => openClassModal(null));
+        el.classTaFilter.addEventListener('change', () => {
+          state.classTaFilter = el.classTaFilter.value;
+          renderClassesTable();
+        });
+        el.classStatusFilter.addEventListener('change', () => {
+          state.classStatusFilter = el.classStatusFilter.value;
+          renderClassesTable();
+        });
+        el.classesTbody.addEventListener('click', async (ev) => {
+          const stuBtn = ev.target.closest('[data-class-students]');
+          if (stuBtn) {
+            state.selectedClassId = stuBtn.dataset.classStudents;
+            el.studentClassFilter.value = state.selectedClassId;
+            switchTab('siswa');
+            await loadSelectedClassEnrollments();
+            renderStudentsTable();
+            return;
+          }
+          const editBtn = ev.target.closest('[data-class-edit]');
+          if (editBtn) return openClassModal(editBtn.dataset.classEdit);
+          const togBtn = ev.target.closest('[data-class-toggle]');
+          if (togBtn) return toggleClassActive(togBtn.dataset.classToggle);
+        });
+
+        // Tab 4: Students
+        el.studentClassFilter.addEventListener('change', async () => {
+          state.selectedClassId = el.studentClassFilter.value;
+          await loadSelectedClassEnrollments();
+          renderStudentsTable();
+        });
+        el.studentStatusFilter.addEventListener('change', () => {
+          state.studentStatusFilter = el.studentStatusFilter.value;
+          renderStudentsTable();
+        });
+        el.studentSearchInput.addEventListener('input', () => {
+          state.studentSearch = el.studentSearchInput.value;
+          renderStudentsTable();
+        });
+        document.getElementById('addStudentBtn').addEventListener('click', () => openStudentModal(null, null));
+        document.getElementById('openBulkImportBtn').addEventListener('click', openBulkImportModal);
+        document.getElementById('enrollExistingBtn').addEventListener('click', openEnrollExistingModal);
+        document.getElementById('renumberClassBtn').addEventListener('click', renumberClassAlphabetically);
+        document.getElementById('downloadTemplateBtn').addEventListener('click', downloadTemplateCsv);
+        document.getElementById('exportStudentsBtn').addEventListener('click', exportStudentsCsv);
+        el.studentsTbody.addEventListener('click', (ev) => {
+          const editBtn = ev.target.closest('[data-student-edit]');
+          if (editBtn) return openStudentModal(editBtn.dataset.studentEdit, editBtn.dataset.enrollmentId || null);
+          const remBtn = ev.target.closest('[data-enrollment-remove]');
+          if (remBtn) return removeEnrollment(remBtn.dataset.enrollmentRemove, remBtn.dataset.studentName);
+        });
+      }
+
+      async function init() {
+        const ctx = await window.AppAuth.requireAuth({ requireRole: 'admin' });
+        if (!ctx) return;
+
+        window.AppSuite.renderChrome('admin');
+        window.AppSuite.renderActiveIdentityCard('activeIdentityMount');
+        bindEvents();
+
+        const hash = window.location.hash.replace('#', '').trim();
+        switchTab(hash || 'persetujuan');
+        await loadAllData();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
