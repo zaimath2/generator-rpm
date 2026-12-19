@@ -1,0 +1,2440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalender Pendidikan — Administrasi Guru</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ============================================================
+       KALDIK SEKOLAH — Tema Emerald Gelap, Aksen Mint & Glassmorphism
+       Mode Edit penuh untuk Admin · Mode Read-Only untuk Guru/Kepsek
+       ============================================================ */
+    .kaldik-hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(to right, rgba(167, 243, 208, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(167, 243, 208, 0.08) 1px, transparent 1px),
+        radial-gradient(circle at 88% 18%, rgba(52, 211, 153, 0.24) 0%, transparent 45%),
+        linear-gradient(135deg, #064e3b 0%, #065f46 48%, #022c22 100%);
+      background-size: 28px 28px, 28px 28px, auto, auto;
+      color: #ecfdf5;
+      border: 1px solid rgba(110, 231, 183, 0.25);
+      border-radius: 16px;
+      padding: 22px 24px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      box-shadow: 0 18px 36px -18px rgba(2, 44, 34, 0.55);
+    }
+    .kaldik-eyebrow {
+      margin: 0 0 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #6ee7b7;
+    }
+    .kaldik-hero h1 {
+      margin: 0;
+      font-size: 1.48rem;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+    .kaldik-hero-sub {
+      margin: 6px 0 0;
+      font-size: 0.87rem;
+      color: rgba(236, 253, 245, 0.86);
+      max-width: 640px;
+    }
+    .kaldik-hero-controls {
+      display: flex;
+      align-items: flex-end;
+      gap: 9px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(167, 243, 208, 0.24);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+    .hero-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #d1fae5;
+    }
+    .hero-field select {
+      border: 1px solid rgba(167, 243, 208, 0.35);
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      min-width: 155px;
+    }
+    .btn-mint {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border: 1px solid rgba(167, 243, 208, 0.4);
+    }
+    .btn-mint:hover {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    }
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ecfdf5;
+      border: 1px solid rgba(167, 243, 208, 0.3);
+    }
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .btn-danger-soft {
+      background: rgba(220, 38, 38, 0.1);
+      color: #b91c1c;
+      border: 1px solid rgba(220, 38, 38, 0.28);
+    }
+    .btn-danger-soft:hover {
+      background: rgba(220, 38, 38, 0.18);
+    }
+
+    /* Alert / Error Permanen */
+    .kaldik-banner {
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border: 1px solid transparent;
+    }
+    .kaldik-banner.error {
+      background: var(--danger-bg);
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+    .kaldik-banner.info {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #065f46;
+    }
+    .kaldik-banner.warn {
+      background: var(--warning-bg);
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+    .kaldik-banner pre {
+      margin: 8px 0 0;
+      padding: 8px 10px;
+      background: #0f172a;
+      color: #a7f3d0;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    /* KPI Strip */
+    .kaldik-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kaldik-kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .kaldik-kpi.accent-emerald { border-top: 3px solid #10b981; }
+    .kaldik-kpi.accent-rose { border-top: 3px solid #ef4444; }
+    .kaldik-kpi.accent-indigo { border-top: 3px solid #6366f1; }
+    .kaldik-kpi.accent-amber { border-top: 3px solid #f59e0b; }
+    .kaldik-kpi-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .kaldik-kpi-value {
+      font-size: 1.52rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text);
+    }
+    .kaldik-kpi-foot {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* Panel Utama */
+    .k-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .k-panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .k-panel-head h2 {
+      margin: 0;
+      font-size: 1.06rem;
+    }
+    .k-panel-head p {
+      margin: 3px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Mode Bar & Brush Palette (Admin) */
+    .mode-switch {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 10px;
+      background: rgba(6, 78, 59, 0.08);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-btn.is-active {
+      background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px -6px rgba(4, 120, 87, 0.7);
+    }
+    .brush-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .brush-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1.5px solid transparent;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.14s ease;
+    }
+    .brush-btn:hover { transform: translateY(-1px); }
+    .brush-btn.is-active {
+      outline: 2px solid #0f172a;
+      outline-offset: 1px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+    .brush-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      display: inline-block;
+    }
+    .admin-tools-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Range Picker Inline */
+    .range-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+      gap: 10px;
+      align-items: end;
+      padding: 12px;
+      margin-top: 12px;
+      background: rgba(16, 185, 129, 0.06);
+      border: 1px dashed rgba(16, 185, 129, 0.4);
+      border-radius: 10px;
+    }
+    .range-bar label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .range-bar input, .range-bar select {
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font: inherit;
+      font-size: 0.82rem;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    /* Navigation Tabs (Kalender 12 Bulan / Rekap Pekan / Daftar Agenda) */
+    .view-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: rgba(6, 78, 59, 0.08);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px;
+      margin-bottom: 16px;
+    }
+    .view-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .view-tab.is-active {
+      background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+      color: #ffffff;
+    }
+
+    /* Kalender Grid */
+    .sem-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 6px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid rgba(16, 185, 129, 0.35);
+    }
+    .sem-header h3 {
+      margin: 0;
+      font-size: 0.96rem;
+      color: #065f46;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .sem-chip-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .sem-chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .sem-chip.warn {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .month-card {
+      background: #fcfdff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .month-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .month-card-head strong {
+      font-size: 0.88rem;
+      color: #064e3b;
+    }
+    .month-stats-badge {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #047857;
+    }
+    .cal-weekdays, .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .cal-weekdays div {
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--muted);
+      padding-bottom: 3px;
+    }
+    .cal-weekdays div.is-sun { color: #dc2626; }
+    .cal-day-empty { min-height: 30px; }
+    .cal-day-btn {
+      position: relative;
+      width: 100%;
+      min-height: 30px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #0f172a;
+      transition: transform 0.08s ease, box-shadow 0.12s ease;
+    }
+    .cal-day-btn:hover {
+      box-shadow: 0 0 0 1.8px #065f46;
+      z-index: 2;
+    }
+    .cal-day-btn:active { transform: scale(0.92); }
+    .cal-day-btn.is-outside {
+      opacity: 0.5;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 3px,
+        rgba(100, 116, 139, 0.12) 3px,
+        rgba(100, 116, 139, 0.12) 6px
+      );
+    }
+    .cal-day-btn.is-today {
+      outline: 2px solid #059669;
+      outline-offset: -1px;
+    }
+    .dual-dot {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #dc2626;
+      border: 1px solid #fff;
+    }
+    .note-dot {
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.45);
+    }
+    .month-card-foot {
+      margin-top: 8px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* Legend */
+    .legend-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      display: inline-block;
+    }
+
+    /* Tabel Rekap & Agenda */
+    .k-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .k-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    .k-table th, .k-table td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .k-table tr:last-child td { border-bottom: 0; }
+    .k-table th {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: rgba(6, 78, 59, 0.06);
+      white-space: nowrap;
+    }
+    .k-table tfoot td {
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .num-col { text-align: center !important; white-space: nowrap; }
+    .src-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .src-nasional { background: #fee2e2; color: #991b1b; }
+    .src-lokal { background: #d1fae5; color: #065f46; }
+    .type-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      white-space: nowrap;
+    }
+
+    /* Empty State */
+    .empty-state-card {
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--surface);
+      border: 1px dashed rgba(16, 185, 129, 0.45);
+      border-radius: 14px;
+    }
+    .empty-state-card h2 { margin: 0 0 8px; color: #065f46; }
+    .empty-state-card p { margin: 0 auto 18px; max-width: 520px; color: var(--muted); font-size: 0.9rem; }
+
+    /* Modal Form */
+    .k-form label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .k-form input, .k-form select, .k-form textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-weight: 400;
+    }
+    .k-form input:focus, .k-form select:focus, .k-form textarea:focus {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+    .check-row {
+      flex-direction: row !important;
+      align-items: center;
+      gap: 8px !important;
+      cursor: pointer;
+    }
+    .check-row input { width: 16px; height: 16px; }
+    .event-detail-box {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      margin-bottom: 10px;
+    }
+    .event-detail-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .modal-card.modal-lg { max-height: 92vh; overflow-y: auto; }
+    .toolbar-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .filter-input {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.83rem;
+      background: var(--surface);
+    }
+    .hint-sm { font-size: 0.75rem; color: var(--muted); }
+
+    @media (max-width: 1024px) {
+      .kaldik-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .months-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .range-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .kaldik-kpi-grid { grid-template-columns: 1fr 1fr; }
+      .months-grid { grid-template-columns: 1fr; }
+      .range-bar { grid-template-columns: 1fr; }
+      .k-panel { padding: 14px; }
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #printRoot {
+        display: block !important;
+        width: 100% !important;
+        color: #0f172a !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="appNavbar"></div>
+
+  <main class="container no-print">
+    <div id="activeIdentityMount"></div>
+
+    <!-- Hero -->
+    <section class="kaldik-hero">
+      <div>
+        <p class="kaldik-eyebrow" id="heroEyebrow">Kalender Pendidikan Terpadu</p>
+        <h1 id="heroTitle">Kalender Pendidikan Sekolah</h1>
+        <p class="kaldik-hero-sub" id="heroSub">
+          Acuan resmi hari efektif, hari libur nasional, dan agenda sekolah yang terhubung ke Alokasi Waktu (RME).
+        </p>
+      </div>
+
+      <div class="kaldik-hero-controls">
+        <label class="hero-field">
+          Tahun Ajaran
+          <select id="configSelect" aria-label="Pilih Tahun Ajaran"></select>
+        </label>
+        <button type="button" class="btn btn-sm btn-glass" id="newConfigBtn" hidden>+ TA Baru</button>
+        <button type="button" class="btn btn-sm btn-glass" id="refreshBtn">Segarkan</button>
+        <button type="button" class="btn btn-sm btn-glass" id="printBtn">Cetak PDF</button>
+        <button type="button" class="btn btn-sm btn-glass" id="wordBtn">Word (.doc)</button>
+        <a href="waktu.html" class="btn btn-sm btn-mint" style="text-decoration:none;">Buka RME</a>
+      </div>
+    </section>
+
+    <!-- Banner Status / Error Permanen -->
+    <div id="bannerMount"></div>
+
+    <!-- Empty State (saat belum ada konfigurasi di Supabase) -->
+    <div id="emptyStateMount" class="hidden"></div>
+
+    <!-- Konten Utama (tampil bila ada config) -->
+    <div id="kaldikMainContent" class="hidden">
+      <!-- KPI Strip -->
+      <section class="kaldik-kpi-grid">
+        <div class="kaldik-kpi accent-emerald">
+          <span class="kaldik-kpi-label">Total Hari Efektif</span>
+          <span class="kaldik-kpi-value" id="kpiEffDays">—</span>
+          <span class="kaldik-kpi-foot" id="kpiEffDaysFoot">Sem I · Sem II</span>
+        </div>
+        <div class="kaldik-kpi accent-rose">
+          <span class="kaldik-kpi-label">Hari Non-Efektif / Libur</span>
+          <span class="kaldik-kpi-value" id="kpiNonEffDays">—</span>
+          <span class="kaldik-kpi-foot" id="kpiNonEffDaysFoot">pada hari kerja</span>
+        </div>
+        <div class="kaldik-kpi accent-indigo">
+          <span class="kaldik-kpi-label">Total Pekan Efektif</span>
+          <span class="kaldik-kpi-value" id="kpiEffWeeks">—</span>
+          <span class="kaldik-kpi-foot" id="kpiEffWeeksFoot">estimasi ke RME</span>
+        </div>
+        <div class="kaldik-kpi accent-amber">
+          <span class="kaldik-kpi-label">Agenda Terjadwal</span>
+          <span class="kaldik-kpi-value" id="kpiEventCount">—</span>
+          <span class="kaldik-kpi-foot" id="kpiEventCountFoot">nasional &amp; lokal</span>
+        </div>
+      </section>
+
+      <!-- Toolbar Admin (disembunyikan untuk Guru & Kepsek) -->
+      <section class="k-panel hidden" id="adminControlPanel">
+        <div class="k-panel-head" style="margin-bottom:10px;">
+          <div>
+            <h2>Alat Penyuntingan Kaldik (Khusus Admin)</h2>
+            <p id="modeHintText">Pilih jenis label di bawah, lalu klik tanggal pada kalender untuk langsung menyimpan ke Supabase.</p>
+          </div>
+          <div class="mode-switch" id="editorModeSwitch">
+            <button type="button" class="mode-btn is-active" data-mode="brush">Kuas Cepat</button>
+            <button type="button" class="mode-btn" data-mode="range">Rentang Tanggal</button>
+            <button type="button" class="mode-btn" data-mode="detail">Edit Detail</button>
+          </div>
+        </div>
+
+        <!-- Palet Kuas -->
+        <div id="brushPaletteWrap">
+          <div class="brush-palette" id="brushPalette"></div>
+        </div>
+
+        <!-- Form Rentang Tanggal -->
+        <form id="rangeForm" class="range-bar hidden">
+          <label>Dari Tanggal
+            <input type="date" name="start_date" required>
+          </label>
+          <label>Sampai Tanggal
+            <input type="date" name="end_date" required>
+          </label>
+          <label>Jenis Agenda
+            <select name="kode" id="rangeKodeSelect"></select>
+          </label>
+          <label>Keterangan (opsional)
+            <input type="text" name="keterangan" placeholder="Mis. Sumatif Tengah Semester I">
+          </label>
+          <button type="submit" class="btn btn-mint" id="rangeApplyBtn">Terapkan</button>
+        </form>
+
+        <div class="admin-tools-row">
+          <div class="tool-group">
+            <button type="button" class="btn btn-sm btn-secondary" id="editConfigBtn">Atur Periode &amp; Hari Kerja</button>
+            <button type="button" class="btn btn-sm btn-secondary" id="applyPresetBtn">Isi Preset SKB 3 Menteri</button>
+            <button type="button" class="btn btn-sm btn-secondary" id="exportCsvBtn">Ekspor CSV</button>
+            <button type="button" class="btn btn-sm btn-danger-soft" id="clearLocalEventsBtn">Reset Lokal</button>
+          </div>
+          <div class="tool-group">
+            <button type="button" class="btn btn-sm btn-mint" id="publishBtn">Publikasikan Notifikasi Update</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab Tampilan -->
+      <div class="view-tabs" role="tablist">
+        <button type="button" class="view-tab is-active" data-view="grid" role="tab">Kalender 12 Bulan</button>
+        <button type="button" class="view-tab" data-view="rekap" role="tab">Rekap Hari &amp; Pekan Efektif</button>
+        <button type="button" class="view-tab" data-view="agenda" role="tab">Daftar Libur &amp; Agenda</button>
+      </div>
+
+      <!-- VIEW 1: KALENDER 12 BULAN -->
+      <section class="k-panel" id="view-grid">
+        <div class="k-panel-head">
+          <div>
+            <h2 id="gridHeading">Semester I &amp; II</h2>
+            <p id="gridSubheading">Klik tanggal untuk melihat keterangan detail agenda.</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-secondary hidden" id="guruExportCsvBtn">Ekspor CSV</button>
+        </div>
+
+        <div id="calendarGridMount"></div>
+
+        <div class="legend-strip" id="legendStrip"></div>
+      </section>
+
+      <!-- VIEW 2: REKAP HARI & PEKAN EFEKTIF -->
+      <section class="k-panel hidden" id="view-rekap">
+        <div class="k-panel-head">
+          <div>
+            <h2>Rekap Hari &amp; Pekan Efektif Bulanan</h2>
+            <p>Perhitungan otomatis berdasarkan sistem <strong id="rekapDaysModeText">5</strong> hari kerja/pekan dan tanggal bertanda <em>non-efektif</em>. Menjadi acuan sinkronisasi Alokasi Waktu (RME).</p>
+          </div>
+          <a href="waktu.html" class="btn btn-sm btn-mint" style="text-decoration:none;">Lanjut ke RME</a>
+        </div>
+        <div id="rekapTablesMount"></div>
+        <p class="hint-sm" style="margin:12px 0 0;">
+          Catatan rumus: Hari kerja dihitung pada Senin–Jumat (5 hari) atau Senin–Sabtu (6 hari) di dalam rentang tanggal semester aktif.
+          Pekan non-efektif dibulatkan terdekat dari <code>Hari Non-Efektif ÷ Hari Kerja per Pekan</code>. Tanggal dengan tanda titik merah di pojok berarti memiliki agenda nasional sekaligus agenda lokal.
+        </p>
+      </section>
+
+      <!-- VIEW 3: DAFTAR LIBUR & AGENDA -->
+      <section class="k-panel hidden" id="view-agenda">
+        <div class="k-panel-head">
+          <div>
+            <h2>Daftar Hari Libur Nasional &amp; Agenda Sekolah</h2>
+            <p>Tanggal berurutan dengan jenis, sumber, dan keterangan yang sama otomatis diringkas menjadi rentang.</p>
+          </div>
+        </div>
+        <div class="toolbar-inline">
+          <div class="tool-group">
+            <select id="agendaSourceFilter" class="filter-input">
+              <option value="all">Semua Sumber</option>
+              <option value="nasional">Nasional (SKB 3 Menteri)</option>
+              <option value="lokal">Lokal Sekolah</option>
+            </select>
+            <select id="agendaSemFilter" class="filter-input">
+              <option value="all">Semua Semester</option>
+              <option value="1">Semester I (Jul–Des)</option>
+              <option value="2">Semester II (Jan–Jun)</option>
+            </select>
+          </div>
+          <input type="search" id="agendaSearchInput" class="filter-input" placeholder="Cari keterangan atau kode..." style="min-width:220px;">
+        </div>
+        <div class="k-table-wrap">
+          <table class="k-table">
+            <thead>
+              <tr>
+                <th>Rentang Tanggal</th>
+                <th>Lama</th>
+                <th>Kategori</th>
+                <th>Sumber</th>
+                <th>Status</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="agendaTbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="appFooter"></div>
+
+  <!-- Modal Dinamis -->
+  <div id="kaldikModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+        <h3 id="kaldikModalTitle" style="margin:0;">Detail</h3>
+        <button type="button" class="btn btn-sm btn-ghost" id="kaldikModalCloseX" aria-label="Tutup">✕</button>
+      </div>
+      <div id="kaldikModalBody"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script src="auth.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    (function () {
+      const esc = (s) => window.AppSuite.escapeHtml(s);
+
+      const MONTH_NAMES = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+      ];
+      const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const SEM1_MONTHS = [6, 7, 8, 9, 10, 11]; // Jul - Des (0-indexed)
+      const SEM2_MONTHS = [0, 1, 2, 3, 4, 5];   // Jan - Jun (0-indexed)
+
+      // Selaras dengan kode & warna pada app.js lama + metadata Supabase
+      const KALDIK_TYPES = [
+        { kode: 'efektif',   label: 'Hapus (Efektif)',  bg: '#ffffff', text: '#0f172a', border: '#cbd5e1', isLibur: false, defaultSumber: 'lokal' },
+        { kode: 'libur_nas', label: 'Libur Nasional',   bg: '#fecaca', text: '#991b1b', border: '#ef4444', isLibur: true,  defaultSumber: 'nasional' },
+        { kode: 'libur_sem', label: 'Libur Semester',   bg: '#fca5a5', text: '#7f1d1d', border: '#dc2626', isLibur: true,  defaultSumber: 'lokal' },
+        { kode: 'mpls',      label: 'MPLS',             bg: '#fde68a', text: '#78350f', border: '#f59e0b', isLibur: true,  defaultSumber: 'lokal' },
+        { kode: 'sts',       label: 'STS / PTS',        bg: '#bfdbfe', text: '#1e3a8a', border: '#3b82f6', isLibur: true,  defaultSumber: 'lokal' },
+        { kode: 'sas',       label: 'SAS / SAT',        bg: '#c7d2fe', text: '#312e81', border: '#6366f1', isLibur: true,  defaultSumber: 'lokal' },
+        { kode: 'rapor',     label: 'Bagi Rapor',       bg: '#ddd6fe', text: '#4c1d95', border: '#8b5cf6', isLibur: true,  defaultSumber: 'lokal' },
+        { kode: 'kegiatan',  label: 'Kegiatan Sekolah', bg: '#a7f3d0', text: '#064e3b', border: '#10b981', isLibur: false, defaultSumber: 'lokal' },
+      ];
+      const TYPE_MAP = Object.fromEntries(KALDIK_TYPES.map((t) => [t.kode, t]));
+
+      const state = {
+        isAdmin: false,
+        configs: [],
+        activeConfig: null,
+        events: [],
+        nasionalMap: new Map(), // tanggal -> row
+        lokalMap: new Map(),    // tanggal -> row
+        editorMode: 'brush',    // 'brush' | 'range' | 'detail'
+        activeBrush: 'kegiatan',
+        activeView: 'grid',     // 'grid' | 'rekap' | 'agenda'
+        agendaSource: 'all',
+        agendaSem: 'all',
+        agendaSearch: '',
+        lastErrorMsg: '',
+      };
+
+      const el = {
+        heroEyebrow: document.getElementById('heroEyebrow'),
+        heroTitle: document.getElementById('heroTitle'),
+        heroSub: document.getElementById('heroSub'),
+        configSelect: document.getElementById('configSelect'),
+        newConfigBtn: document.getElementById('newConfigBtn'),
+        refreshBtn: document.getElementById('refreshBtn'),
+        printBtn: document.getElementById('printBtn'),
+        wordBtn: document.getElementById('wordBtn'),
+        bannerMount: document.getElementById('bannerMount'),
+        emptyStateMount: document.getElementById('emptyStateMount'),
+        kaldikMainContent: document.getElementById('kaldikMainContent'),
+        kpiEffDays: document.getElementById('kpiEffDays'),
+        kpiEffDaysFoot: document.getElementById('kpiEffDaysFoot'),
+        kpiNonEffDays: document.getElementById('kpiNonEffDays'),
+        kpiNonEffDaysFoot: document.getElementById('kpiNonEffDaysFoot'),
+        kpiEffWeeks: document.getElementById('kpiEffWeeks'),
+        kpiEffWeeksFoot: document.getElementById('kpiEffWeeksFoot'),
+        kpiEventCount: document.getElementById('kpiEventCount'),
+        kpiEventCountFoot: document.getElementById('kpiEventCountFoot'),
+        adminControlPanel: document.getElementById('adminControlPanel'),
+        modeHintText: document.getElementById('modeHintText'),
+        brushPaletteWrap: document.getElementById('brushPaletteWrap'),
+        brushPalette: document.getElementById('brushPalette'),
+        rangeForm: document.getElementById('rangeForm'),
+        rangeKodeSelect: document.getElementById('rangeKodeSelect'),
+        gridHeading: document.getElementById('gridHeading'),
+        gridSubheading: document.getElementById('gridSubheading'),
+        guruExportCsvBtn: document.getElementById('guruExportCsvBtn'),
+        calendarGridMount: document.getElementById('calendarGridMount'),
+        legendStrip: document.getElementById('legendStrip'),
+        rekapDaysModeText: document.getElementById('rekapDaysModeText'),
+        rekapTablesMount: document.getElementById('rekapTablesMount'),
+        agendaSourceFilter: document.getElementById('agendaSourceFilter'),
+        agendaSemFilter: document.getElementById('agendaSemFilter'),
+        agendaSearchInput: document.getElementById('agendaSearchInput'),
+        agendaTbody: document.getElementById('agendaTbody'),
+        modal: document.getElementById('kaldikModal'),
+        modalTitle: document.getElementById('kaldikModalTitle'),
+        modalBody: document.getElementById('kaldikModalBody'),
+      };
+
+      // -----------------------------------------------------------
+      // HELPER TANGGAL (bebas pergeseran zona waktu UTC)
+      // -----------------------------------------------------------
+      const pad2 = (n) => String(n).padStart(2, '0');
+      const toISO = (y, m1, d) => `${y}-${pad2(m1)}-${pad2(d)}`;
+      function parseISO(str) {
+        const [y, m, d] = String(str || '').split('-').map(Number);
+        return new Date(y, (m || 1) - 1, d || 1);
+      }
+      function todayISO() {
+        const d = new Date();
+        return toISO(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      }
+      function formatDateID(str, withDay = false) {
+        if (!str) return '-';
+        const d = parseISO(str);
+        if (Number.isNaN(d.getTime())) return str;
+        const base = `${d.getDate()} ${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`;
+        return withDay ? `${DAY_NAMES[d.getDay()]}, ${base}` : base;
+      }
+      function formatShortDateID(str) {
+        const d = parseISO(str);
+        return `${d.getDate()} ${MONTH_NAMES[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`;
+      }
+      function addDaysISO(str, days) {
+        const d = parseISO(str);
+        d.setDate(d.getDate() + days);
+        return toISO(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      }
+      function enumerateDateRange(startStr, endStr) {
+        if (!startStr || !endStr || startStr > endStr) return [];
+        const out = [];
+        let cur = startStr;
+        let guard = 0;
+        while (cur <= endStr && guard++ < 400) {
+          out.push(cur);
+          cur = addDaysISO(cur, 1);
+        }
+        return out;
+      }
+
+      // -----------------------------------------------------------
+      // PRESET SKB 3 MENTERI (selaras app.js TA 2026/2027)
+      // -----------------------------------------------------------
+      function buildPresetEvents(startYear) {
+        const y1 = Number(startYear) || 2026;
+        const y2 = y1 + 1;
+        const items = [];
+        const pushRange = (y, m, d1, d2, kode, keterangan, sumber) => {
+          const t = TYPE_MAP[kode] || TYPE_MAP.kegiatan;
+          for (let d = d1; d <= d2; d++) {
+            items.push({
+              tanggal: toISO(y, m, d),
+              kode,
+              keterangan,
+              warna: t.bg,
+              is_libur: t.isLibur,
+              sumber: sumber || t.defaultSumber,
+            });
+          }
+        };
+        const pushOne = (y, m, d, kode, keterangan, sumber) => {
+          pushRange(y, m, d, d, kode, keterangan, sumber);
+        };
+
+        // Agenda rutin sekolah (lokal)
+        pushRange(y1, 7, 13, 15, 'mpls', 'MPLS Tahun Ajaran Baru', 'lokal');
+        pushRange(y1, 9, 21, 25, 'sts', 'Sumatif Tengah Semester I (STS)', 'lokal');
+        pushRange(y1, 12, 7, 11, 'sas', 'Sumatif Akhir Semester I (SAS)', 'lokal');
+        pushOne(y1, 12, 18, 'rapor', 'Pembagian Rapor Semester I', 'lokal');
+        pushRange(y1, 12, 21, 31, 'libur_sem', 'Libur Akhir Semester I', 'lokal');
+        pushRange(y2, 6, 7, 11, 'sas', 'Sumatif Akhir Tahun (SAT)', 'lokal');
+        pushOne(y2, 6, 18, 'rapor', 'Pembagian Rapor Semester II', 'lokal');
+        pushRange(y2, 6, 21, 30, 'libur_sem', 'Libur Akhir Tahun Ajaran', 'lokal');
+
+        // Hari libur nasional & cuti bersama (nasional)
+        if (y1 === 2026) {
+          pushOne(2026, 8, 17, 'libur_nas', 'HUT Kemerdekaan RI', 'nasional');
+          pushOne(2026, 8, 25, 'libur_nas', 'Maulid Nabi Muhammad SAW', 'nasional');
+          pushOne(2026, 12, 24, 'libur_nas', 'Cuti Bersama Hari Raya Natal', 'nasional');
+          pushOne(2026, 12, 25, 'libur_nas', 'Hari Raya Natal', 'nasional');
+          pushOne(2027, 1, 1, 'libur_nas', 'Tahun Baru 2027 Masehi', 'nasional');
+          pushOne(2027, 1, 5, 'libur_nas', 'Isra Mikraj Nabi Muhammad SAW 1448 H', 'nasional');
+          pushOne(2027, 2, 5, 'libur_nas', 'Cuti Bersama Tahun Baru Imlek', 'nasional');
+          pushOne(2027, 2, 6, 'libur_nas', 'Tahun Baru Imlek 2578 Kongzili', 'nasional');
+          pushOne(2027, 3, 8, 'libur_nas', 'Hari Suci Nyepi 1949 Saka', 'nasional');
+          pushRange(2027, 3, 9, 12, 'libur_nas', 'Cuti Bersama & Idulfitri 1448 H', 'nasional');
+          pushOne(2027, 3, 15, 'libur_nas', 'Cuti Bersama Idulfitri 1448 H', 'nasional');
+          pushOne(2027, 3, 25, 'libur_nas', 'Cuti Bersama Wafat Yesus Kristus', 'nasional');
+          pushOne(2027, 3, 26, 'libur_nas', 'Wafat Yesus Kristus', 'nasional');
+          pushOne(2027, 3, 28, 'libur_nas', 'Hari Paskah', 'nasional');
+          pushOne(2027, 5, 1, 'libur_nas', 'Hari Buruh Internasional', 'nasional');
+          pushOne(2027, 5, 6, 'libur_nas', 'Kenaikan Yesus Kristus', 'nasional');
+          pushRange(2027, 5, 17, 20, 'libur_nas', 'Iduladha 1448 H & Waisak', 'nasional');
+          pushOne(2027, 6, 1, 'libur_nas', 'Hari Lahir Pancasila', 'nasional');
+          pushOne(2027, 6, 6, 'libur_nas', '1 Muharam Tahun Baru Islam 1449 H', 'nasional');
+        } else {
+          pushOne(y1, 8, 17, 'libur_nas', 'HUT Kemerdekaan RI', 'nasional');
+          pushOne(y1, 12, 25, 'libur_nas', 'Hari Raya Natal', 'nasional');
+          pushOne(y2, 1, 1, 'libur_nas', `Tahun Baru ${y2} Masehi`, 'nasional');
+          pushOne(y2, 5, 1, 'libur_nas', 'Hari Buruh Internasional', 'nasional');
+          pushOne(y2, 6, 1, 'libur_nas', 'Hari Lahir Pancasila', 'nasional');
+        }
+        return items;
+      }
+
+      // -----------------------------------------------------------
+      // HELPER MODAL & BANNER
+      // -----------------------------------------------------------
+      function openModal(title, html) {
+        el.modalTitle.textContent = title;
+        el.modalBody.innerHTML = html;
+        el.modal.classList.remove('hidden');
+      }
+      function closeModal() {
+        el.modal.classList.add('hidden');
+        el.modalBody.innerHTML = '';
+      }
+
+      function renderBanner() {
+        const parts = [];
+        if (state.lastErrorMsg) {
+          const isPerm = /permission denied|42501/i.test(state.lastErrorMsg);
+          parts.push(`
+            <div class="kaldik-banner error">
+              <div style="flex:1; min-width:260px;">
+                <strong>Gagal memuat data Kaldik:</strong> ${esc(state.lastErrorMsg)}
+                ${isPerm ? `<pre>GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.kaldik_events TO authenticated;\nGRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.kaldik_config TO authenticated;</pre>` : ''}
+              </div>
+              <button type="button" class="btn btn-sm btn-secondary" id="retryLoadBannerBtn">Coba Lagi</button>
+            </div>`);
+        }
+        if (!state.isAdmin && state.activeConfig) {
+          parts.push(`
+            <div class="kaldik-banner info">
+              <div><strong>Mode Lihat (Read-Only):</strong> Kaldik sekolah dikelola oleh Admin. Klik tanggal untuk melihat rincian hari libur atau agenda sekolah.</div>
+              <a href="waktu.html" class="btn btn-sm btn-mint" style="text-decoration:none;">Sinkron ke RME</a>
+            </div>`);
+        }
+        el.bannerMount.innerHTML = parts.join('');
+        document.getElementById('retryLoadBannerBtn')?.addEventListener('click', () => loadAllData(state.activeConfig?.id));
+      }
+
+      function indexEvents() {
+        state.nasionalMap.clear();
+        state.lokalMap.clear();
+        state.events.forEach((ev) => {
+          if (ev.sumber === 'nasional') state.nasionalMap.set(ev.tanggal, ev);
+          else state.lokalMap.set(ev.tanggal, ev);
+        });
+      }
+
+      function resolveDayStyle(dateStr, year, mIdx) {
+        const cfg = state.activeConfig;
+        const d = parseISO(dateStr);
+        const dow = d.getDay();
+        const isWeekend = dow === 0 || (Number(cfg?.hari_kerja) === 5 && dow === 6);
+        const nas = state.nasionalMap.get(dateStr) || null;
+        const lok = state.lokalMap.get(dateStr) || null;
+
+        // Cek rentang semester bila admin mempersempit tanggal mulai/selesai
+        let outsideSem = false;
+        if (cfg) {
+          const isSem1 = mIdx >= 6;
+          const sStart = isSem1 ? cfg.semester1_start : cfg.semester2_start;
+          const sEnd = isSem1 ? cfg.semester1_end : cfg.semester2_end;
+          if (sStart && dateStr < sStart) outsideSem = true;
+          if (sEnd && dateStr > sEnd) outsideSem = true;
+        }
+
+        // Prioritas warna: lokal meng-override nasional kecuali kalau hanya nasional
+        // Namun bila lokal adalah libur_sem dan nasional adalah libur_nas, tampilkan libur_nas agar tanggal merah resmi tetap menonjol
+        let primary = null;
+        if (lok && nas) {
+          primary = (lok.kode === 'libur_sem' && nas.is_libur) ? nas : lok;
+        } else {
+          primary = lok || nas;
+        }
+
+        const isNonEff = Boolean((nas && nas.is_libur) || (lok && lok.is_libur) || outsideSem);
+        const typeDef = primary ? TYPE_MAP[primary.kode] : null;
+        const bg = primary ? (primary.warna || typeDef?.bg || '#fef08a') : (isWeekend ? '#f1f5f9' : '#ffffff');
+        const text = typeDef ? typeDef.text : (primary ? '#0f172a' : (isWeekend ? (dow === 0 ? '#dc2626' : '#64748b') : '#0f172a'));
+        const border = typeDef ? typeDef.border : (primary ? 'rgba(15,23,42,0.22)' : '#e2e8f0');
+
+        return {
+          dateStr,
+          dow,
+          isWeekend,
+          outsideSem,
+          nas,
+          lok,
+          primary,
+          isDual: Boolean(nas && lok),
+          isNonEff,
+          bg,
+          text,
+          border,
+          hasNote: Boolean((nas?.keterangan || '').trim() || (lok?.keterangan || '').trim()),
+        };
+      }
+
+      // -----------------------------------------------------------
+      // HITUNG STATISTIK HARI & PEKAN EFEKTIF
+      // -----------------------------------------------------------
+      function computeStats() {
+        const cfg = state.activeConfig;
+        if (!cfg) return { sem1: [], sem2: [], totals: { effDays: 0, nonEffDays: 0, effWeeks: 0, totalWeeks: 0 } };
+        const y1 = Number(cfg.start_year);
+        const y2 = y1 + 1;
+        const hariKerja = Number(cfg.hari_kerja) === 6 ? 6 : 5;
+
+        const analyzeMonth = (year, mIdx) => {
+          const totalDays = new Date(year, mIdx + 1, 0).getDate();
+          let totalWorkDays = 0;
+          let effDays = 0;
+          let nonEffDays = 0;
+          for (let d = 1; d <= totalDays; d++) {
+            const ds = toISO(year, mIdx + 1, d);
+            const info = resolveDayStyle(ds, year, mIdx);
+            if (info.isWeekend) continue;
+            totalWorkDays++;
+            if (info.isNonEff) nonEffDays++;
+            else effDays++;
+          }
+          const firstDow = new Date(year, mIdx, 1).getDay();
+          const totalWeeks = Math.max(4, Math.ceil((totalDays + firstDow) / 7) - 1);
+          const nonEffWeeks = Math.min(totalWeeks, Math.round(nonEffDays / hariKerja));
+          const effWeeks = Math.max(0, totalWeeks - nonEffWeeks);
+          return {
+            year,
+            mIdx,
+            month: MONTH_NAMES[mIdx],
+            totalWorkDays,
+            effDays,
+            nonEffDays,
+            totalWeeks,
+            nonEffWeeks,
+            effWeeks,
+          };
+        };
+
+        const sem1 = SEM1_MONTHS.map((m) => analyzeMonth(y1, m));
+        const sem2 = SEM2_MONTHS.map((m) => analyzeMonth(y2, m));
+        const all = [...sem1, ...sem2];
+        const totals = all.reduce(
+          (acc, m) => ({
+            effDays: acc.effDays + m.effDays,
+            nonEffDays: acc.nonEffDays + m.nonEffDays,
+            totalWorkDays: acc.totalWorkDays + m.totalWorkDays,
+            totalWeeks: acc.totalWeeks + m.totalWeeks,
+            nonEffWeeks: acc.nonEffWeeks + m.nonEffWeeks,
+            effWeeks: acc.effWeeks + m.effWeeks,
+          }),
+          { effDays: 0, nonEffDays: 0, totalWorkDays: 0, totalWeeks: 0, nonEffWeeks: 0, effWeeks: 0 }
+        );
+        return { sem1, sem2, totals };
+      }
+
+      // -----------------------------------------------------------
+      // LOAD DATA DARI SUPABASE
+      // -----------------------------------------------------------
+      async function fetchAllEvents(configId) {
+        const out = [];
+        const pageSize = 1000;
+        let from = 0;
+        while (true) {
+          const { data, error } = await window.sb
+            .from('kaldik_events')
+            .select('*')
+            .eq('config_id', configId)
+            .order('tanggal', { ascending: true })
+            .range(from, from + pageSize - 1);
+          if (error) throw error;
+          if (!data || data.length === 0) break;
+          out.push(...data);
+          if (data.length < pageSize) break;
+          from += pageSize;
+        }
+        return out;
+      }
+
+      async function loadAllData(preferredConfigId = null) {
+        state.lastErrorMsg = '';
+        window.AppSuite.setSaveStatus('saving', 'Memuat...');
+        try {
+          const { data: configs, error: cfgErr } = await window.sb
+            .from('kaldik_config')
+            .select('*')
+            .order('start_year', { ascending: false });
+          if (cfgErr) throw cfgErr;
+
+          state.configs = configs || [];
+
+          if (!state.configs.length) {
+            state.activeConfig = null;
+            state.events = [];
+            indexEvents();
+            renderAll();
+            window.AppSuite.setSaveStatus('idle', 'Belum Ada TA');
+            return;
+          }
+
+          const activeTaSchool = window.AppAuth.school?.tahun_ajaran_aktif;
+          state.activeConfig =
+            (preferredConfigId && state.configs.find((c) => c.id === preferredConfigId)) ||
+            state.configs.find((c) => c.is_active) ||
+            state.configs.find((c) => c.tahun_ajaran === activeTaSchool) ||
+            state.configs[0];
+
+          state.events = await fetchAllEvents(state.activeConfig.id);
+          indexEvents();
+          renderAll();
+          window.AppSuite.setSaveStatus('idle', 'Tersinkron');
+        } catch (err) {
+          console.error(err);
+          state.lastErrorMsg = err.message || String(err);
+          renderBanner();
+          window.AppSuite.setSaveStatus('error', 'Gagal Muat');
+        }
+      }
+
+      async function touchSchoolKaldikTimestamp() {
+        const cfg = state.activeConfig;
+        if (!cfg || !state.isAdmin) return;
+        const schoolTa = window.AppAuth.school?.tahun_ajaran_aktif;
+        if (cfg.is_active || cfg.tahun_ajaran === schoolTa) {
+          const now = new Date().toISOString();
+          const { error } = await window.sb
+            .from('school_settings')
+            .update({
+              kaldik_updated_at: now,
+              updated_by: window.AppAuth.profile.id,
+              updated_at: now,
+            })
+            .eq('id', 1);
+          if (!error && window.AppAuth.school) {
+            window.AppAuth.school.kaldik_updated_at = now;
+          }
+        }
+      }
+
+      // -----------------------------------------------------------
+      // RENDER UI
+      // -----------------------------------------------------------
+      function renderAll() {
+        const s = window.AppAuth.school;
+        el.heroEyebrow.textContent = state.isAdmin
+          ? 'Kalender Pendidikan Terpadu · Mode Edit Admin'
+          : 'Kalender Pendidikan Sekolah · Read-Only';
+        el.newConfigBtn.hidden = !state.isAdmin;
+        el.adminControlPanel.classList.toggle('hidden', !state.isAdmin || !state.activeConfig);
+        el.guruExportCsvBtn.classList.toggle('hidden', state.isAdmin);
+
+        renderBanner();
+
+        if (!state.activeConfig) {
+          el.configSelect.innerHTML = `<option value="">Belum ada data</option>`;
+          el.heroTitle.textContent = 'Kalender Pendidikan Sekolah';
+          el.heroSub.textContent = `${s?.nama_sekolah || 'Sekolah'} · Belum ada konfigurasi Tahun Ajaran.`;
+          el.kaldikMainContent.classList.add('hidden');
+          el.emptyStateMount.classList.remove('hidden');
+
+          const defaultTa = s?.tahun_ajaran_aktif || '2026/2027';
+          const parsedStart = parseInt(String(defaultTa).split('/')[0], 10) || 2026;
+          el.emptyStateMount.innerHTML = state.isAdmin
+            ? `<div class="empty-state-card">
+                 <h2>Belum Ada Kalender Pendidikan di Database</h2>
+                 <p>Buat konfigurasi pertama untuk Tahun Ajaran <strong>${esc(defaultTa)}</strong> (otomatis mengisi contoh agenda &amp; hari libur nasional TA ${parsedStart}/${parsedStart + 1} agar bisa langsung disesuaikan).</p>
+                 <button type="button" class="btn btn-mint" id="quickInitBtn">+ Buat Kaldik ${esc(defaultTa)} (+ Preset SKB 3 Menteri)</button>
+               </div>`
+            : `<div class="empty-state-card">
+                 <h2>Kaldik Belum Dipublikasikan</h2>
+                 <p>Admin sekolah belum menyiapkan Kalender Pendidikan untuk Tahun Ajaran aktif. Silakan hubungi Admin sekolah Anda.</p>
+               </div>`;
+          document.getElementById('quickInitBtn')?.addEventListener('click', () => quickCreateFirstConfig(parsedStart));
+          return;
+        }
+
+        el.emptyStateMount.classList.add('hidden');
+        el.kaldikMainContent.classList.remove('hidden');
+
+        el.configSelect.innerHTML = state.configs.map((c) => `
+          <option value="${esc(c.id)}" ${c.id === state.activeConfig.id ? 'selected' : ''}>
+            ${esc(c.tahun_ajaran)}${c.is_active ? ' (Aktif)' : ''}
+          </option>`).join('');
+
+        const cfg = state.activeConfig;
+        el.heroTitle.textContent = `Kalender Pendidikan TA ${cfg.tahun_ajaran}`;
+        el.heroSub.textContent = `${s?.nama_sekolah || 'Sekolah'} · Sistem ${cfg.hari_kerja} Hari Kerja · Diperbarui ${window.AppSuite.formatDateTimeID(cfg.updated_at)}`;
+
+        if (state.isAdmin) renderBrushPalette();
+        renderLegend();
+        renderStatsAndGrid();
+        renderAgendaTable();
+        switchView(state.activeView);
+      }
+
+      function renderBrushPalette() {
+        el.brushPalette.innerHTML = KALDIK_TYPES.map((t) => {
+          const active = state.activeBrush === t.kode;
+          return `
+            <button type="button"
+              class="brush-btn ${active ? 'is-active' : ''}"
+              data-brush="${esc(t.kode)}"
+              style="background:${t.bg}; color:${t.text}; border-color:${active ? '#0f172a' : t.border};">
+              <span class="brush-dot" style="background:${t.kode === 'efektif' ? '#fff' : t.border};"></span>
+              ${esc(t.label)}
+            </button>`;
+        }).join('');
+
+        el.rangeKodeSelect.innerHTML = KALDIK_TYPES
+          .filter((t) => t.kode !== 'efektif')
+          .map((t) => `<option value="${esc(t.kode)}">${esc(t.label)} (${t.defaultSumber === 'nasional' ? 'Nasional' : 'Lokal'})</option>`)
+          .join('');
+      }
+
+      function renderLegend() {
+        el.legendStrip.innerHTML = KALDIK_TYPES
+          .filter((t) => t.kode !== 'efektif')
+          .map((t) => `
+            <span class="legend-chip">
+              <span class="legend-swatch" style="background:${t.bg}; border-color:${t.border};"></span>
+              ${esc(t.label)}
+            </span>`)
+          .join('') + `
+          <span class="legend-chip">
+            <span class="legend-swatch" style="background:#f1f5f9; border-color:#cbd5e1;"></span>
+            Akhir Pekan (${Number(state.activeConfig?.hari_kerja) === 5 ? 'Sabtu–Minggu' : 'Minggu'})
+          </span>
+          <span class="legend-chip">
+            <span style="width:8px; height:8px; border-radius:999px; background:#dc2626; display:inline-block;"></span>
+            Tanggal ganda (Nasional + Lokal)
+          </span>`;
+      }
+
+      function renderStatsAndGrid() {
+        const cfg = state.activeConfig;
+        const y1 = Number(cfg.start_year);
+        const y2 = y1 + 1;
+        const stats = computeStats();
+        const s1EffDays = stats.sem1.reduce((a, m) => a + m.effDays, 0);
+        const s2EffDays = stats.sem2.reduce((a, m) => a + m.effDays, 0);
+        const s1NonDays = stats.sem1.reduce((a, m) => a + m.nonEffDays, 0);
+        const s2NonDays = stats.sem2.reduce((a, m) => a + m.nonEffDays, 0);
+        const s1EffWeeks = stats.sem1.reduce((a, m) => a + m.effWeeks, 0);
+        const s2EffWeeks = stats.sem2.reduce((a, m) => a + m.effWeeks, 0);
+
+        el.kpiEffDays.textContent = String(stats.totals.effDays);
+        el.kpiEffDaysFoot.textContent = `Sem I: ${s1EffDays} hr · Sem II: ${s2EffDays} hr`;
+        el.kpiNonEffDays.textContent = String(stats.totals.nonEffDays);
+        el.kpiNonEffDaysFoot.textContent = `Sem I: ${s1NonDays} hr · Sem II: ${s2NonDays} hr`;
+        el.kpiEffWeeks.textContent = `${stats.totals.effWeeks} Pekan`;
+        el.kpiEffWeeksFoot.textContent = `Sem I: ${s1EffWeeks} · Sem II: ${s2EffWeeks} (dari ${stats.totals.totalWeeks})`;
+        el.kpiEventCount.textContent = String(state.events.length);
+        el.kpiEventCountFoot.textContent = `${state.nasionalMap.size} nasional · ${state.lokalMap.size} lokal`;
+
+        el.gridHeading.textContent = `Tahun Ajaran ${cfg.tahun_ajaran}`;
+        el.gridSubheading.textContent = state.isAdmin
+          ? (state.editorMode === 'brush'
+              ? `Mode Kuas aktif (${TYPE_MAP[state.activeBrush]?.label || state.activeBrush}). Klik tanggal untuk menerapkan.`
+              : state.editorMode === 'range'
+                ? 'Gunakan form rentang tanggal di atas untuk menandai beberapa hari sekaligus.'
+                : 'Mode Detail aktif. Klik tanggal untuk mengedit keterangan, sumber, dan status libur.')
+          : 'Klik tanggal mana saja untuk melihat keterangan hari libur dan agenda sekolah.';
+
+        const today = todayISO();
+        const statsByMonthKey = new Map();
+        [...stats.sem1, ...stats.sem2].forEach((m) => statsByMonthKey.set(`${m.year}-${m.mIdx}`, m));
+
+        const buildMonthCard = (year, mIdx) => {
+          const mStat = statsByMonthKey.get(`${year}-${mIdx}`);
+          const firstDow = new Date(year, mIdx, 1).getDay();
+          const startCol = (firstDow + 6) % 7;
+          const totalDays = new Date(year, mIdx + 1, 0).getDate();
+          const cells = [];
+          for (let i = 0; i < startCol; i++) cells.push(`<div class="cal-day-empty"></div>`);
+
+          for (let d = 1; d <= totalDays; d++) {
+            const ds = toISO(year, mIdx + 1, d);
+            const info = resolveDayStyle(ds, year, mIdx);
+            const tipParts = [formatDateID(ds, true)];
+            if (info.nas) tipParts.push(`[Nasional] ${info.nas.keterangan || TYPE_MAP[info.nas.kode]?.label || info.nas.kode}`);
+            if (info.lok) tipParts.push(`[Lokal] ${info.lok.keterangan || TYPE_MAP[info.lok.kode]?.label || info.lok.kode}`);
+            if (info.outsideSem) tipParts.push('Di luar rentang tanggal semester');
+
+            cells.push(`
+              <button type="button"
+                class="cal-day-btn ${info.outsideSem ? 'is-outside' : ''} ${ds === today ? 'is-today' : ''}"
+                data-date="${ds}"
+                title="${esc(tipParts.join(' · '))}"
+                style="background:${esc(info.bg)}; color:${esc(info.text)}; border-color:${esc(info.border)};">
+                ${d}
+                ${info.isDual ? '<span class="dual-dot" aria-hidden="true"></span>' : ''}
+                ${info.hasNote ? '<span class="note-dot" aria-hidden="true"></span>' : ''}
+              </button>`);
+          }
+
+          return `
+            <article class="month-card">
+              <div class="month-card-head">
+                <strong>${MONTH_NAMES[mIdx]} ${year}</strong>
+                <span class="month-stats-badge">${mStat.effDays} hr efektif</span>
+              </div>
+              <div class="cal-weekdays">
+                <div>S</div><div>S</div><div>R</div><div>K</div><div>J</div><div>S</div><div class="is-sun">M</div>
+              </div>
+              <div class="cal-days">${cells.join('')}</div>
+              <div class="month-card-foot">
+                <span>${mStat.nonEffDays} hr non-efektif</span>
+                <span><strong>${mStat.effWeeks}</strong>/${mStat.totalWeeks} pekan efk</span>
+              </div>
+            </article>`;
+        };
+
+        el.calendarGridMount.innerHTML = `
+          <div class="sem-header">
+            <h3>Semester I (Ganjil) — Juli s.d. Desember ${y1}</h3>
+            <div class="sem-chip-row">
+              <span class="sem-chip">${s1EffDays} Hari Efektif</span>
+              <span class="sem-chip warn">${s1NonDays} Hari Non-Efektif</span>
+              <span class="sem-chip">${s1EffWeeks} Pekan Efektif</span>
+            </div>
+          </div>
+          <div class="months-grid">${SEM1_MONTHS.map((m) => buildMonthCard(y1, m)).join('')}</div>
+
+          <div class="sem-header">
+            <h3>Semester II (Genap) — Januari s.d. Juni ${y2}</h3>
+            <div class="sem-chip-row">
+              <span class="sem-chip">${s2EffDays} Hari Efektif</span>
+              <span class="sem-chip warn">${s2NonDays} Hari Non-Efektif</span>
+              <span class="sem-chip">${s2EffWeeks} Pekan Efektif</span>
+            </div>
+          </div>
+          <div class="months-grid" style="margin-bottom:14px;">${SEM2_MONTHS.map((m) => buildMonthCard(y2, m)).join('')}</div>
+        `;
+
+        // Render Tabel Rekap
+        el.rekapDaysModeText.textContent = String(cfg.hari_kerja);
+        const buildRekapTable = (title, rows) => {
+          const sum = rows.reduce((a, m) => ({
+            tw: a.tw + m.totalWorkDays,
+            ne: a.ne + m.nonEffDays,
+            ef: a.ef + m.effDays,
+            wk: a.wk + m.totalWeeks,
+            nwk: a.nwk + m.nonEffWeeks,
+            ewk: a.ewk + m.effWeeks,
+          }), { tw: 0, ne: 0, ef: 0, wk: 0, nwk: 0, ewk: 0 });
+          return `
+            <h3 style="margin:12px 0 8px; font-size:0.92rem; color:#065f46;">${esc(title)}</h3>
+            <div class="k-table-wrap" style="margin-bottom:14px;">
+              <table class="k-table">
+                <thead>
+                  <tr>
+                    <th>Bulan</th>
+                    <th class="num-col">Hari Kerja</th>
+                    <th class="num-col">Hari Non-Efektif</th>
+                    <th class="num-col">Hari Efektif</th>
+                    <th class="num-col">Total Pekan</th>
+                    <th class="num-col">Pekan Non-Efektif</th>
+                    <th class="num-col">Pekan Efektif</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map((m) => `
+                    <tr>
+                      <td><strong>${esc(m.month)} ${m.year}</strong></td>
+                      <td class="num-col">${m.totalWorkDays}</td>
+                      <td class="num-col">${m.nonEffDays}</td>
+                      <td class="num-col"><strong>${m.effDays}</strong></td>
+                      <td class="num-col">${m.totalWeeks}</td>
+                      <td class="num-col">${m.nonEffWeeks}</td>
+                      <td class="num-col"><strong>${m.effWeeks}</strong></td>
+                    </tr>`).join('')}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td>Total</td>
+                    <td class="num-col">${sum.tw}</td>
+                    <td class="num-col">${sum.ne}</td>
+                    <td class="num-col">${sum.ef}</td>
+                    <td class="num-col">${sum.wk}</td>
+                    <td class="num-col">${sum.nwk}</td>
+                    <td class="num-col">${sum.ewk}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>`;
+        };
+        el.rekapTablesMount.innerHTML =
+          buildRekapTable(`Semester I (Ganjil) — ${y1}`, stats.sem1) +
+          buildRekapTable(`Semester II (Genap) — ${y2}`, stats.sem2);
+      }
+
+      // Kelompokkan tanggal berurutan dengan (sumber, kode, keterangan, is_libur) yang identik
+      function buildGroupedAgenda(eventsList) {
+        const sorted = [...eventsList].sort((a, b) => {
+          if (a.tanggal !== b.tanggal) return a.tanggal.localeCompare(b.tanggal);
+          return a.sumber.localeCompare(b.sumber);
+        });
+        const groups = [];
+        sorted.forEach((ev) => {
+          const last = groups.find(
+            (g) =>
+              g.sumber === ev.sumber &&
+              g.kode === ev.kode &&
+              (g.keterangan || '') === (ev.keterangan || '') &&
+              Boolean(g.is_libur) === Boolean(ev.is_libur) &&
+              addDaysISO(g.end, 1) === ev.tanggal
+          );
+          if (last) {
+            last.end = ev.tanggal;
+            last.days++;
+          } else {
+            groups.push({
+              start: ev.tanggal,
+              end: ev.tanggal,
+              days: 1,
+              kode: ev.kode,
+              sumber: ev.sumber,
+              warna: ev.warna,
+              is_libur: ev.is_libur,
+              keterangan: ev.keterangan || '',
+            });
+          }
+        });
+        return groups.sort((a, b) => a.start.localeCompare(b.start));
+      }
+
+      function renderAgendaTable() {
+        const q = state.agendaSearch.trim().toLowerCase();
+        const filteredEvents = state.events.filter((ev) => {
+          if (state.agendaSource !== 'all' && ev.sumber !== state.agendaSource) return false;
+          const m = Number(ev.tanggal.split('-')[1]);
+          const sem = m >= 7 ? '1' : '2';
+          if (state.agendaSem !== 'all' && sem !== state.agendaSem) return false;
+          if (q) {
+            const label = TYPE_MAP[ev.kode]?.label || '';
+            if (!`${ev.keterangan || ''} ${ev.kode} ${label}`.toLowerCase().includes(q)) return false;
+          }
+          return true;
+        });
+
+        const groups = buildGroupedAgenda(filteredEvents);
+        if (!groups.length) {
+          el.agendaTbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:22px; color:var(--muted);">Belum ada agenda yang cocok dengan filter.</td></tr>`;
+          return;
+        }
+
+        el.agendaTbody.innerHTML = groups.map((g) => {
+          const t = TYPE_MAP[g.kode];
+          const rangeLabel = g.start === g.end
+            ? formatShortDateID(g.start)
+            : `${formatShortDateID(g.start)} – ${formatShortDateID(g.end)}`;
+          return `
+            <tr>
+              <td style="white-space:nowrap;"><strong>${esc(rangeLabel)}</strong></td>
+              <td style="white-space:nowrap;">${g.days} hari</td>
+              <td>
+                <span class="type-pill" style="background:${esc(g.warna || t?.bg || '#e2e8f0')}; color:${esc(t?.text || '#0f172a')};">
+                  ${esc(t?.label || g.kode)}
+                </span>
+              </td>
+              <td><span class="src-badge src-${esc(g.sumber)}">${g.sumber === 'nasional' ? 'Nasional' : 'Lokal'}</span></td>
+              <td style="white-space:nowrap;">${g.is_libur ? '<strong style="color:#b91c1c;">Non-Efektif</strong>' : '<span style="color:#047857;">Efektif</span>'}</td>
+              <td>${esc(g.keterangan || t?.label || '-')}</td>
+            </tr>`;
+        }).join('');
+      }
+
+      function switchView(viewKey) {
+        const valid = ['grid', 'rekap', 'agenda'];
+        state.activeView = valid.includes(viewKey) ? viewKey : 'grid';
+        document.querySelectorAll('.view-tab').forEach((b) => b.classList.toggle('is-active', b.dataset.view === state.activeView));
+        valid.forEach((k) => document.getElementById(`view-${k}`)?.classList.toggle('hidden', k !== state.activeView));
+      }
+
+      function setEditorMode(mode) {
+        state.editorMode = mode;
+        document.querySelectorAll('#editorModeSwitch .mode-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.mode === mode));
+        el.brushPaletteWrap.classList.toggle('hidden', mode !== 'brush');
+        el.rangeForm.classList.toggle('hidden', mode !== 'range');
+        el.modeHintText.textContent = mode === 'brush'
+          ? 'Pilih jenis label di bawah, lalu klik tanggal pada kalender untuk langsung menyimpan ke Supabase.'
+          : mode === 'range'
+            ? 'Tandai rentang beberapa tanggal sekaligus (mis. MPLS, STS, SAS, atau Libur Semester).'
+            : 'Klik tanggal mana saja untuk mengedit keterangan lengkap, kode, warna, serta membedakan sumber Nasional dan Lokal.';
+        if (state.activeConfig) renderStatsAndGrid();
+      }
+
+      // -----------------------------------------------------------
+      // OPERASI DATABASE (ADMIN)
+      // -----------------------------------------------------------
+      async function upsertEventRows(rows, successToast) {
+        if (!state.activeConfig || !rows.length) return;
+        window.AppSuite.setSaveStatus('saving');
+        const now = new Date().toISOString();
+        const payloads = rows.map((r) => ({
+          config_id: state.activeConfig.id,
+          tanggal: r.tanggal,
+          kode: r.kode,
+          keterangan: r.keterangan || '',
+          warna: r.warna || TYPE_MAP[r.kode]?.bg || '#a7f3d0',
+          is_libur: Boolean(r.is_libur),
+          sumber: r.sumber === 'nasional' ? 'nasional' : 'lokal',
+          updated_by: window.AppAuth.profile.id,
+          updated_at: now,
+        }));
+        try {
+          for (let i = 0; i < payloads.length; i += 200) {
+            const chunk = payloads.slice(i, i + 200);
+            const { error } = await window.sb
+              .from('kaldik_events')
+              .upsert(chunk, { onConflict: 'config_id,tanggal,sumber' });
+            if (error) throw error;
+          }
+          await window.sb.from('kaldik_config').update({
+            updated_by: window.AppAuth.profile.id,
+            updated_at: now,
+          }).eq('id', state.activeConfig.id);
+          state.activeConfig.updated_at = now;
+
+          state.events = await fetchAllEvents(state.activeConfig.id);
+          indexEvents();
+          renderStatsAndGrid();
+          renderAgendaTable();
+          el.heroSub.textContent = `${window.AppAuth.school?.nama_sekolah || 'Sekolah'} · Sistem ${state.activeConfig.hari_kerja} Hari Kerja · Diperbarui ${window.AppSuite.formatDateTimeID(now)}`;
+          window.AppSuite.setSaveStatus('saved');
+          if (successToast) window.AppSuite.toast(successToast, 'success');
+        } catch (err) {
+          console.error(err);
+          window.AppSuite.setSaveStatus('error');
+          window.AppSuite.toast('Gagal menyimpan tanggal: ' + err.message, 'error', 5000);
+        }
+      }
+
+      async function deleteEventRow(dateStr, sumber) {
+        if (!state.activeConfig) return;
+        window.AppSuite.setSaveStatus('saving');
+        try {
+          const { error } = await window.sb
+            .from('kaldik_events')
+            .delete()
+            .eq('config_id', state.activeConfig.id)
+            .eq('tanggal', dateStr)
+            .eq('sumber', sumber);
+          if (error) throw error;
+          const now = new Date().toISOString();
+          await window.sb.from('kaldik_config').update({ updated_by: window.AppAuth.profile.id, updated_at: now }).eq('id', state.activeConfig.id);
+          state.activeConfig.updated_at = now;
+          state.events = await fetchAllEvents(state.activeConfig.id);
+          indexEvents();
+          renderStatsAndGrid();
+          renderAgendaTable();
+          window.AppSuite.setSaveStatus('saved');
+        } catch (err) {
+          window.AppSuite.setSaveStatus('error');
+          window.AppSuite.toast('Gagal menghapus event: ' + err.message, 'error', 5000);
+        }
+      }
+
+      async function handleDateClick(dateStr) {
+        if (!state.activeConfig) return;
+        if (!state.isAdmin || state.editorMode === 'detail' || state.editorMode === 'range') {
+          openDateDetailModal(dateStr);
+          return;
+        }
+        // Mode Kuas Cepat
+        const brush = TYPE_MAP[state.activeBrush] || TYPE_MAP.kegiatan;
+        if (brush.kode === 'efektif') {
+          const hasLok = state.lokalMap.has(dateStr);
+          const hasNas = state.nasionalMap.has(dateStr);
+          if (hasLok) {
+            await deleteEventRow(dateStr, 'lokal');
+            window.AppSuite.toast(`Agenda lokal pada ${formatShortDateID(dateStr)} dihapus.`, 'info', 2000);
+          } else if (hasNas) {
+            const ok = await window.AppSuite.confirm(
+              `Tanggal ${formatDateID(dateStr)} berisi Libur Nasional. Hapus dari kalender?`,
+              'Hapus Libur Nasional'
+            );
+            if (ok) await deleteEventRow(dateStr, 'nasional');
+          }
+          return;
+        }
+        const existingSame = brush.defaultSumber === 'nasional' ? state.nasionalMap.get(dateStr) : state.lokalMap.get(dateStr);
+        if (existingSame && existingSame.kode === brush.kode) {
+          await deleteEventRow(dateStr, brush.defaultSumber);
+          return;
+        }
+        await upsertEventRows([{
+          tanggal: dateStr,
+          kode: brush.kode,
+          keterangan: brush.label,
+          warna: brush.bg,
+          is_libur: brush.isLibur,
+          sumber: brush.defaultSumber,
+        }]);
+      }
+
+      function openDateDetailModal(dateStr) {
+        const nas = state.nasionalMap.get(dateStr) || null;
+        const lok = state.lokalMap.get(dateStr) || null;
+        const title = formatDateID(dateStr, true);
+
+        if (!state.isAdmin) {
+          const renderBox = (row, lbl, cls) => !row ? '' : `
+            <div class="event-detail-box">
+              <h4>
+                <span>${esc(TYPE_MAP[row.kode]?.label || row.kode)}</span>
+                <span class="src-badge ${cls}">${lbl}</span>
+              </h4>
+              <p style="margin:0 0 4px; font-size:0.86rem;">${esc(row.keterangan || '-')}</p>
+              <small class="muted">Status: ${row.is_libur ? 'Hari Non-Efektif / Libur' : 'Hari Efektif (Kegiatan)'}</small>
+            </div>`;
+          const body = (nas || lok)
+            ? renderBox(nas, 'Nasional', 'src-nasional') + renderBox(lok, 'Lokal Sekolah', 'src-lokal')
+            : `<p class="muted">Tidak ada agenda atau libur khusus pada tanggal ini (hari efektif biasa bila hari kerja).</p>`;
+          openModal(title, `${body}<div class="modal-actions"><button type="button" class="btn btn-secondary" data-close-modal>Tutup</button></div>`);
+          return;
+        }
+
+        const buildFormOptions = (selected) => KALDIK_TYPES
+          .filter((t) => t.kode !== 'efektif')
+          .map((t) => `<option value="${esc(t.kode)}" ${selected === t.kode ? 'selected' : ''}>${esc(t.label)}</option>`)
+          .join('');
+
+        openModal(`Edit Tanggal — ${title}`, `
+          <form id="dateDetailForm" class="k-form form-grid">
+            <div class="full-col event-detail-box" style="margin-bottom:4px;">
+              <h4><span>Agenda Sekolah (Lokal)</span><span class="src-badge src-lokal">lokal</span></h4>
+              <div class="form-grid">
+                <label>Kategori
+                  <select name="lok_kode" id="lokKodeSel">
+                    <option value="">— Kosong / Tidak ada —</option>
+                    ${buildFormOptions(lok?.kode || '')}
+                  </select>
+                </label>
+                <label>Warna Sel
+                  <input type="color" name="lok_warna" id="lokWarnaInp" value="${esc(lok?.warna || '#a7f3d0')}" style="height:36px; padding:2px;">
+                </label>
+                <label class="full-col">Keterangan
+                  <input type="text" name="lok_ket" value="${esc(lok?.keterangan || '')}" placeholder="Mis. MPLS, STS, Rapat Dewan Guru">
+                </label>
+                <label class="check-row full-col">
+                  <input type="checkbox" name="lok_libur" id="lokLiburChk" ${(lok ? lok.is_libur : true) ? 'checked' : ''}>
+                  <span>Hitung sebagai hari non-efektif / libur (dikurangi di RME)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="full-col event-detail-box" style="margin-bottom:0;">
+              <h4><span>Libur Nasional / Cuti Bersama</span><span class="src-badge src-nasional">nasional</span></h4>
+              <div class="form-grid">
+                <label>Kategori
+                  <select name="nas_kode" id="nasKodeSel">
+                    <option value="">— Kosong / Tidak ada —</option>
+                    ${buildFormOptions(nas?.kode || '')}
+                  </select>
+                </label>
+                <label>Warna Sel
+                  <input type="color" name="nas_warna" id="nasWarnaInp" value="${esc(nas?.warna || '#fecaca')}" style="height:36px; padding:2px;">
+                </label>
+                <label class="full-col">Keterangan Resmi
+                  <input type="text" name="nas_ket" value="${esc(nas?.keterangan || '')}" placeholder="Mis. HUT Kemerdekaan RI">
+                </label>
+                <label class="check-row full-col">
+                  <input type="checkbox" name="nas_libur" id="nasLiburChk" ${(nas ? nas.is_libur : true) ? 'checked' : ''}>
+                  <span>Hitung sebagai hari non-efektif / libur</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="modal-actions full-col">
+              <button type="button" class="btn btn-secondary" data-close-modal>Batal</button>
+              <button type="submit" class="btn btn-mint" id="saveDateDetailBtn">Simpan Tanggal</button>
+            </div>
+          </form>`);
+
+        document.getElementById('lokKodeSel').addEventListener('change', (ev) => {
+          const t = TYPE_MAP[ev.target.value];
+          if (t) {
+            document.getElementById('lokWarnaInp').value = t.bg;
+            document.getElementById('lokLiburChk').checked = t.isLibur;
+          }
+        });
+        document.getElementById('nasKodeSel').addEventListener('change', (ev) => {
+          const t = TYPE_MAP[ev.target.value];
+          if (t) {
+            document.getElementById('nasWarnaInp').value = t.bg;
+            document.getElementById('nasLiburChk').checked = t.isLibur;
+          }
+        });
+
+        document.getElementById('dateDetailForm').addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const toUpsert = [];
+          const toDelete = [];
+
+          const lokKode = String(fd.get('lok_kode') || '');
+          if (lokKode) {
+            toUpsert.push({
+              tanggal: dateStr,
+              kode: lokKode,
+              keterangan: String(fd.get('lok_ket') || '').trim() || TYPE_MAP[lokKode]?.label || '',
+              warna: String(fd.get('lok_warna') || '#a7f3d0'),
+              is_libur: ev.target.elements.lok_libur.checked,
+              sumber: 'lokal',
+            });
+          } else if (lok) {
+            toDelete.push('lokal');
+          }
+
+          const nasKode = String(fd.get('nas_kode') || '');
+          if (nasKode) {
+            toUpsert.push({
+              tanggal: dateStr,
+              kode: nasKode,
+              keterangan: String(fd.get('nas_ket') || '').trim() || TYPE_MAP[nasKode]?.label || '',
+              warna: String(fd.get('nas_warna') || '#fecaca'),
+              is_libur: ev.target.elements.nas_libur.checked,
+              sumber: 'nasional',
+            });
+          } else if (nas) {
+            toDelete.push('nasional');
+          }
+
+          document.getElementById('saveDateDetailBtn').disabled = true;
+          for (const s of toDelete) await deleteEventRow(dateStr, s);
+          if (toUpsert.length) await upsertEventRows(toUpsert, 'Detail tanggal disimpan.');
+          else if (toDelete.length) window.AppSuite.toast('Event pada tanggal ini dihapus.', 'info');
+          closeModal();
+        });
+      }
+
+      async function quickCreateFirstConfig(startYear) {
+        window.AppSuite.setSaveStatus('saving', 'Membuat Kaldik...');
+        try {
+          const y1 = Math.max(2020, Math.min(2100, Number(startYear) || 2026));
+          const y2 = y1 + 1;
+          const now = new Date().toISOString();
+          const { data: cfg, error } = await window.sb.from('kaldik_config').insert({
+            tahun_ajaran: `${y1}/${y2}`,
+            start_year: y1,
+            hari_kerja: 5,
+            semester1_start: toISO(y1, 7, 1),
+            semester1_end: toISO(y1, 12, 31),
+            semester2_start: toISO(y2, 1, 1),
+            semester2_end: toISO(y2, 6, 30),
+            is_active: true,
+            updated_by: window.AppAuth.profile.id,
+            updated_at: now,
+          }).select('*').single();
+          if (error) throw error;
+
+          state.activeConfig = cfg;
+          const preset = buildPresetEvents(y1);
+          await upsertEventRows(preset, `Kaldik TA ${y1}/${y2} siap beserta preset SKB 3 Menteri.`);
+          await touchSchoolKaldikTimestamp();
+          await loadAllData(cfg.id);
+        } catch (err) {
+          window.AppSuite.setSaveStatus('error');
+          window.AppSuite.toast('Gagal membuat Kaldik: ' + err.message, 'error', 5000);
+        }
+      }
+
+      function openConfigModal(existing = null) {
+        const defaultStart = existing ? Number(existing.start_year) : (
+          (state.activeConfig ? Number(state.activeConfig.start_year) + 1 : 2026)
+        );
+        const y2 = defaultStart + 1;
+        openModal(existing ? `Pengaturan Kaldik TA ${existing.tahun_ajaran}` : 'Tambah Tahun Ajaran Kaldik', `
+          <form id="configForm" class="k-form form-grid">
+            <label>Tahun Mulai (Juli) *
+              <input type="number" name="start_year" id="cfgStartYear" min="2020" max="2100" required value="${esc(defaultStart)}" ${existing ? 'readonly' : ''}>
+            </label>
+            <label>Label Tahun Ajaran *
+              <input type="text" name="tahun_ajaran" id="cfgTaLabel" required value="${esc(existing?.tahun_ajaran || `${defaultStart}/${y2}`)}">
+            </label>
+            <label>Sistem Hari Kerja *
+              <select name="hari_kerja" required>
+                <option value="5" ${Number(existing?.hari_kerja || 5) === 5 ? 'selected' : ''}>5 Hari Kerja (Senin–Jumat)</option>
+                <option value="6" ${Number(existing?.hari_kerja) === 6 ? 'selected' : ''}>6 Hari Kerja (Senin–Sabtu)</option>
+              </select>
+            </label>
+            <div style="display:flex; align-items:flex-end; padding-bottom:6px;">
+              <label class="check-row">
+                <input type="checkbox" name="is_active" ${(existing ? existing.is_active : true) ? 'checked' : ''}>
+                <span>Jadikan Kaldik Aktif Sekolah</span>
+              </label>
+            </div>
+            <label>Mulai Semester I
+              <input type="date" name="semester1_start" id="cfgS1Start" value="${esc(existing?.semester1_start || toISO(defaultStart, 7, 1))}">
+            </label>
+            <label>Akhir Semester I
+              <input type="date" name="semester1_end" id="cfgS1End" value="${esc(existing?.semester1_end || toISO(defaultStart, 12, 31))}">
+            </label>
+            <label>Mulai Semester II
+              <input type="date" name="semester2_start" id="cfgS2Start" value="${esc(existing?.semester2_start || toISO(y2, 1, 1))}">
+            </label>
+            <label>Akhir Semester II
+              <input type="date" name="semester2_end" id="cfgS2End" value="${esc(existing?.semester2_end || toISO(y2, 6, 30))}">
+            </label>
+            ${!existing ? `
+              <label class="check-row full-col">
+                <input type="checkbox" name="fill_preset" checked>
+                <span>Isi otomatis preset hari libur nasional &amp; agenda rutin (bisa disesuaikan setelahnya)</span>
+              </label>` : ''}
+            <div class="modal-actions full-col">
+              <button type="button" class="btn btn-secondary" data-close-modal>Batal</button>
+              <button type="submit" class="btn btn-mint" id="saveConfigBtn">${existing ? 'Simpan Pengaturan' : 'Buat Kaldik'}</button>
+            </div>
+          </form>`);
+
+        if (!existing) {
+          document.getElementById('cfgStartYear').addEventListener('change', (ev) => {
+            const y = Math.max(2020, Math.min(2100, Number(ev.target.value) || 2026));
+            document.getElementById('cfgTaLabel').value = `${y}/${y + 1}`;
+            document.getElementById('cfgS1Start').value = toISO(y, 7, 1);
+            document.getElementById('cfgS1End').value = toISO(y, 12, 31);
+            document.getElementById('cfgS2Start').value = toISO(y + 1, 1, 1);
+            document.getElementById('cfgS2End').value = toISO(y + 1, 6, 30);
+          });
+        }
+
+        document.getElementById('configForm').addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const btn = document.getElementById('saveConfigBtn');
+          btn.disabled = true;
+          window.AppSuite.setSaveStatus('saving');
+          try {
+            const startYear = Number(fd.get('start_year'));
+            const isActive = ev.target.elements.is_active.checked;
+            const now = new Date().toISOString();
+            const payload = {
+              tahun_ajaran: String(fd.get('tahun_ajaran') || `${startYear}/${startYear + 1}`).trim(),
+              start_year: startYear,
+              hari_kerja: Number(fd.get('hari_kerja')) === 6 ? 6 : 5,
+              semester1_start: String(fd.get('semester1_start') || '') || null,
+              semester1_end: String(fd.get('semester1_end') || '') || null,
+              semester2_start: String(fd.get('semester2_start') || '') || null,
+              semester2_end: String(fd.get('semester2_end') || '') || null,
+              is_active: isActive,
+              updated_by: window.AppAuth.profile.id,
+              updated_at: now,
+            };
+
+            let targetId = existing?.id || null;
+            if (existing) {
+              const { error } = await window.sb.from('kaldik_config').update(payload).eq('id', existing.id);
+              if (error) throw error;
+            } else {
+              const { data: inserted, error } = await window.sb.from('kaldik_config').insert(payload).select('*').single();
+              if (error) {
+                if (error.code === '23505') throw new Error(`Kaldik untuk Tahun Ajaran ${payload.tahun_ajaran} sudah ada.`);
+                throw error;
+              }
+              targetId = inserted.id;
+              state.activeConfig = inserted;
+            }
+
+            if (isActive && targetId) {
+              await window.sb.from('kaldik_config').update({ is_active: false }).neq('id', targetId);
+            }
+
+            if (!existing && ev.target.elements.fill_preset?.checked) {
+              await upsertEventRows(buildPresetEvents(startYear));
+            }
+
+            await touchSchoolKaldikTimestamp();
+            closeModal();
+            window.AppSuite.toast(existing ? 'Pengaturan Kaldik diperbarui.' : `Kaldik TA ${payload.tahun_ajaran} berhasil dibuat.`, 'success');
+            await loadAllData(targetId);
+          } catch (err) {
+            window.AppSuite.setSaveStatus('error');
+            window.AppSuite.toast('Gagal menyimpan pengaturan: ' + err.message, 'error', 5000);
+            btn.disabled = false;
+          }
+        });
+      }
+
+      async function applyPresetToCurrent() {
+        if (!state.activeConfig) return;
+        const y1 = Number(state.activeConfig.start_year);
+        const ok = await window.AppSuite.confirm(
+          `Muat preset hari libur nasional & agenda rutin untuk TA ${y1}/${y1 + 1}? Tanggal yang sama akan diperbarui tanpa menghapus tanggal kustom lain. Disarankan tetap mencocokkan tanggal libur keagamaan dengan SKB 3 Menteri terbaru.`,
+          'Isi Preset SKB 3 Menteri'
+        );
+        if (!ok) return;
+        await upsertEventRows(buildPresetEvents(y1), `Preset TA ${y1}/${y1 + 1} berhasil diterapkan.`);
+        await touchSchoolKaldikTimestamp();
+      }
+
+      async function clearLocalEvents() {
+        if (!state.activeConfig) return;
+        const ok = await window.AppSuite.confirm(
+          `Hapus semua agenda lokal sekolah (MPLS, STS, SAS, Rapor, Libur Semester, Kegiatan) pada TA ${state.activeConfig.tahun_ajaran}? Hari libur nasional tidak akan dihapus.`,
+          'Reset Agenda Lokal'
+        );
+        if (!ok) return;
+        window.AppSuite.setSaveStatus('saving');
+        try {
+          const { error } = await window.sb
+            .from('kaldik_events')
+            .delete()
+            .eq('config_id', state.activeConfig.id)
+            .eq('sumber', 'lokal');
+          if (error) throw error;
+          state.events = await fetchAllEvents(state.activeConfig.id);
+          indexEvents();
+          renderStatsAndGrid();
+          renderAgendaTable();
+          window.AppSuite.setSaveStatus('saved');
+          window.AppSuite.toast('Semua agenda lokal telah dibersihkan.', 'success');
+        } catch (err) {
+          window.AppSuite.setSaveStatus('error');
+          window.AppSuite.toast('Gagal menghapus agenda lokal: ' + err.message, 'error');
+        }
+      }
+
+      async function publishKaldikNotification() {
+        if (!state.activeConfig) return;
+        const ok = await window.AppSuite.confirm(
+          `Perbarui waktu publikasi Kaldik di identitas sekolah? Guru akan melihat pemberitahuan di Beranda untuk memeriksa sinkronisasi RME mereka.`,
+          'Publikasikan Pembaruan Kaldik'
+        );
+        if (!ok) return;
+        window.AppSuite.setSaveStatus('saving');
+        try {
+          const now = new Date().toISOString();
+          const { error } = await window.sb.from('school_settings').update({
+            kaldik_updated_at: now,
+            updated_by: window.AppAuth.profile.id,
+            updated_at: now,
+          }).eq('id', 1);
+          if (error) throw error;
+          if (window.AppAuth.school) window.AppAuth.school.kaldik_updated_at = now;
+          window.AppSuite.setSaveStatus('saved');
+          window.AppSuite.toast('Notifikasi pembaruan Kaldik dipublikasikan ke Beranda guru.', 'success');
+        } catch (err) {
+          window.AppSuite.setSaveStatus('error');
+          window.AppSuite.toast('Gagal mempublikasikan: ' + err.message, 'error');
+        }
+      }
+
+      // -----------------------------------------------------------
+      // IMPOR DRAFT LAMA (localStorage generator_rpm_suite_state_v2)
+      // -----------------------------------------------------------
+      window.onOpenLegacyImport = async function () {
+        if (!state.isAdmin) {
+          window.AppSuite.showLegacySummaryModal();
+          return;
+        }
+        const info = window.AppSuite.inspectLegacyDraft();
+        if (!info.exists || !info.data?.kaldikState) {
+          window.AppSuite.showLegacySummaryModal();
+          return;
+        }
+        const legacy = info.data.kaldikState;
+        const evCount = Object.keys(legacy.events || {}).length;
+        const ok = await window.AppSuite.confirm(
+          `Ditemukan Kaldik lama TA ${legacy.startYear}/${Number(legacy.startYear) + 1} (${legacy.daysMode || 5} hari kerja, ${evCount} tanggal bertanda). Impor ke Kaldik yang sedang dibuka (${state.activeConfig?.tahun_ajaran || '-'})?`,
+          'Impor Kaldik Lama ke Supabase'
+        );
+        if (!ok || !state.activeConfig) return;
+
+        const rows = Object.entries(legacy.events || {}).map(([tanggal, kode]) => {
+          const t = TYPE_MAP[kode] || TYPE_MAP.kegiatan;
+          return {
+            tanggal,
+            kode: t.kode,
+            keterangan: t.label,
+            warna: t.bg,
+            is_libur: t.isLibur,
+            sumber: t.defaultSumber,
+          };
+        });
+        await upsertEventRows(rows, `Berhasil mengimpor ${rows.length} tanggal dari draft lama.`);
+        await touchSchoolKaldikTimestamp();
+      };
+
+      // -----------------------------------------------------------
+      // EKSPOR CSV, CETAK PDF (LANDSCAPE) & WORD (.DOC)
+      // -----------------------------------------------------------
+      function exportCsv() {
+        if (!state.activeConfig) return;
+        const cell = (v) => {
+          const s = String(v ?? '');
+          return /[",;\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        };
+        const lines = ['Tanggal,Hari,Kode,Sumber,Status Non-Efektif,Keterangan'];
+        const sorted = [...state.events].sort((a, b) => a.tanggal.localeCompare(b.tanggal) || a.sumber.localeCompare(b.sumber));
+        sorted.forEach((ev) => {
+          const d = parseISO(ev.tanggal);
+          lines.push([
+            ev.tanggal,
+            DAY_NAMES[d.getDay()],
+            ev.kode,
+            ev.sumber,
+            ev.is_libur ? 'Ya' : 'Tidak',
+            ev.keterangan || '',
+          ].map(cell).join(','));
+        });
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `KALDIK_${state.activeConfig.tahun_ajaran.replace(/\//g, '_')}.csv`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      async function buildExportHtml() {
+        const s = window.AppAuth.school || {};
+        const cfg = state.activeConfig;
+        const y1 = Number(cfg.start_year);
+        const y2 = y1 + 1;
+        const stats = computeStats();
+        const logoSekolah = s.logo_sekolah_path ? window.AppAuth.getBrandingUrl(s.logo_sekolah_path) : '';
+        const logoPemda = s.logo_pemda_path ? window.AppAuth.getBrandingUrl(s.logo_pemda_path) : '';
+        const ttdKepsekUrl = s.ttd_kepsek_path ? await window.AppAuth.getSignatureSignedUrl(s.ttd_kepsek_path) : '';
+
+        const buildMonthTable = (year, mIdx) => {
+          const firstDow = new Date(year, mIdx, 1).getDay();
+          const startCol = (firstDow + 6) % 7;
+          const totalDays = new Date(year, mIdx + 1, 0).getDate();
+          let rowsHtml = '';
+          let trCells = '';
+          let curCol = 0;
+          for (let b = 0; b < startCol; b++) {
+            trCells += `<td style="border:1px solid #e2e8f0; height:14px;"></td>`;
+            curCol++;
+          }
+          for (let d = 1; d <= totalDays; d++) {
+            const ds = toISO(year, mIdx + 1, d);
+            const info = resolveDayStyle(ds, year, mIdx);
+            trCells += `<td bgcolor="${info.bg}" style="border:1px solid #cbd5e1; background:${info.bg}; color:${info.text}; text-align:center; font-size:7pt; font-weight:bold; padding:2px 1px;">${d}</td>`;
+            curCol++;
+            if (curCol === 7) {
+              rowsHtml += `<tr>${trCells}</tr>`;
+              trCells = '';
+              curCol = 0;
+            }
+          }
+          if (curCol > 0) {
+            while (curCol < 7) {
+              trCells += `<td style="border:1px solid #e2e8f0;"></td>`;
+              curCol++;
+            }
+            rowsHtml += `<tr>${trCells}</tr>`;
+          }
+          return `
+            <table width="100%" style="border-collapse:collapse; font-size:7pt;">
+              <tr><th colspan="7" bgcolor="#065f46" style="background:#065f46; color:#ecfdf5; padding:2.5px; font-size:7.5pt;">${MONTH_NAMES[mIdx]} ${year}</th></tr>
+              <tr bgcolor="#ecfdf5" style="background:#ecfdf5; font-weight:bold;">
+                <th style="border:1px solid #cbd5e1; padding:1px;">S</th>
+                <th style="border:1px solid #cbd5e1; padding:1px;">S</th>
+                <th style="border:1px solid #cbd5e1; padding:1px;">R</th>
+                <th style="border:1px solid #cbd5e1; padding:1px;">K</th>
+                <th style="border:1px solid #cbd5e1; padding:1px;">J</th>
+                <th style="border:1px solid #cbd5e1; padding:1px;">S</th>
+                <th style="border:1px solid #cbd5e1; padding:1px; color:#b91c1c;">M</th>
+              </tr>
+              ${rowsHtml}
+            </table>`;
+        };
+
+        const buildSemGrid = (label, year, months) => `
+          <div style="font-weight:bold; font-size:8.5pt; color:#065f46; margin:5px 0 2px;">${label}</div>
+          <table width="100%" cellpadding="2" cellspacing="0" border="0" style="width:100%; border-collapse:collapse;">
+            <tr>
+              <td style="width:33.33%; vertical-align:top; padding:2px;">${buildMonthTable(year, months[0])}</td>
+              <td style="width:33.33%; vertical-align:top; padding:2px;">${buildMonthTable(year, months[1])}</td>
+              <td style="width:33.33%; vertical-align:top; padding:2px;">${buildMonthTable(year, months[2])}</td>
+            </tr>
+            <tr>
+              <td style="width:33.33%; vertical-align:top; padding:2px;">${buildMonthTable(year, months[3])}</td>
+              <td style="width:33.33%; vertical-align:top; padding:2px;">${buildMonthTable(year, months[4])}</td>
+              <td style="width:33.33%; vertical-align:top; padding:2px;">${buildMonthTable(year, months[5])}</td>
+            </tr>
+          </table>`;
+
+        const legendHtml = KALDIK_TYPES.filter((t) => t.kode !== 'efektif').map((t) =>
+          `<span style="display:inline-block; margin-right:9px; font-size:7pt;"><span style="display:inline-block; width:9px; height:9px; background:${t.bg}; border:1px solid ${t.border}; vertical-align:middle;">&nbsp;&nbsp;</span> ${esc(t.label)}</span>`
+        ).join(' ');
+
+        const grouped = buildGroupedAgenda(state.events);
+        const agendaRows = grouped.slice(0, 35).map((g) => `
+          <tr>
+            <td style="border:1px solid #cbd5e1; padding:2px 4px; white-space:nowrap;">${esc(g.start === g.end ? formatShortDateID(g.start) : `${formatShortDateID(g.start)} – ${formatShortDateID(g.end)}`)}</td>
+            <td style="border:1px solid #cbd5e1; padding:2px 4px;">${esc(g.sumber === 'nasional' ? 'Nasional' : 'Lokal')}</td>
+            <td style="border:1px solid #cbd5e1; padding:2px 4px;">${esc(g.keterangan || TYPE_MAP[g.kode]?.label || g.kode)}</td>
+          </tr>`).join('');
+
+        return `
+          <div style="font-family:Calibri, Arial, sans-serif; color:#0f172a; font-size:8pt;">
+            <table width="100%" style="border-collapse:collapse; border-bottom:2.5px solid #064e3b; margin-bottom:6px;">
+              <tr>
+                <td style="width:60px; text-align:left; vertical-align:middle; padding-bottom:4px;">
+                  ${logoPemda ? `<img src="${esc(logoPemda)}" style="height:44px; max-width:56px; object-fit:contain;">` : ''}
+                </td>
+                <td style="text-align:center; vertical-align:middle; padding-bottom:4px;">
+                  ${s.instansi_induk ? `<div style="font-size:8pt; font-weight:bold; text-transform:uppercase;">${esc(s.instansi_induk)}</div>` : ''}
+                  <div style="font-size:12pt; font-weight:bold; color:#064e3b;">KALENDER PENDIDIKAN TA ${esc(cfg.tahun_ajaran)}</div>
+                  <div style="font-size:8.5pt;"><b>${esc(s.nama_sekolah || 'Sekolah')}</b> · Sistem ${cfg.hari_kerja} Hari Kerja${s.kabupaten_kota ? ` · ${esc(s.kabupaten_kota)}` : ''}</div>
+                </td>
+                <td style="width:60px; text-align:right; vertical-align:middle; padding-bottom:4px;">
+                  ${logoSekolah ? `<img src="${esc(logoSekolah)}" style="height:44px; max-width:56px; object-fit:contain;">` : ''}
+                </td>
+              </tr>
+            </table>
+
+            ${buildSemGrid(`Semester I (Ganjil) — Juli s.d. Desember ${y1}`, y1, SEM1_MONTHS)}
+            ${buildSemGrid(`Semester II (Genap) — Januari s.d. Juni ${y2}`, y2, SEM2_MONTHS)}
+
+            <div style="margin-top:5px; padding:4px 6px; border:1px solid #cbd5e1; background:#f8fafc; font-size:7pt;">
+              <b>Keterangan:</b> ${legendHtml}
+              &nbsp;|&nbsp; <b>Ringkasan:</b> ${stats.totals.effDays} Hari Efektif, ${stats.totals.nonEffDays} Hari Non-Efektif, ${stats.totals.effWeeks} Pekan Efektif
+            </div>
+
+            <table width="100%" style="border-collapse:collapse; margin-top:8px;">
+              <tr>
+                <td style="width:66%; vertical-align:top; padding-right:10px;">
+                  ${grouped.length ? `
+                    <div style="font-weight:bold; font-size:7.5pt; color:#065f46; margin-bottom:2px;">Ringkasan Libur &amp; Agenda Penting</div>
+                    <table width="100%" style="border-collapse:collapse; font-size:6.8pt;">
+                      <tr bgcolor="#ecfdf5" style="background:#ecfdf5;">
+                        <th style="border:1px solid #cbd5e1; padding:2px 4px; text-align:left;">Tanggal</th>
+                        <th style="border:1px solid #cbd5e1; padding:2px 4px; text-align:left;">Sumber</th>
+                        <th style="border:1px solid #cbd5e1; padding:2px 4px; text-align:left;">Keterangan</th>
+                      </tr>
+                      ${agendaRows}
+                    </table>` : ''}
+                </td>
+                <td style="width:34%; vertical-align:top; text-align:center; font-size:8pt; padding-top:10px;">
+                  <div>${esc(s.kabupaten_kota || '.................')}, ${esc(formatDateID(todayISO()))}</div>
+                  <div>Mengetahui,<br><b>Kepala Sekolah</b></div>
+                  <div style="height:48px; display:flex; align-items:center; justify-content:center;">
+                    ${ttdKepsekUrl ? `<img src="${esc(ttdKepsekUrl)}" style="max-height:44px; object-fit:contain;">` : ''}
+                  </div>
+                  <div><b><u>${esc(s.nama_kepsek || '................................')}</u></b></div>
+                  <div>NIP. ${esc(s.nip_kepsek || '-')}</div>
+                </td>
+              </tr>
+            </table>
+          </div>`;
+      }
+
+      async function printKaldik() {
+        if (!state.activeConfig) return;
+        const root = document.getElementById('printRoot');
+        root.innerHTML = await buildExportHtml();
+        setTimeout(() => window.print(), 200);
+      }
+
+      async function downloadWord() {
+        if (!state.activeConfig) return;
+        const body = await buildExportHtml();
+        const doc = `
+          <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+          <head><meta charset="utf-8"><style>@page Section1 { size: 29.7cm 21cm; margin: 1cm; } div.Section1 { page: Section1; }</style></head>
+          <body><div class="Section1">${body}</div></body></html>`;
+        const blob = new Blob(['\uFEFF', doc], { type: 'application/msword;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `KALDIK_${state.activeConfig.tahun_ajaran.replace(/\//g, '_')}.doc`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      // -----------------------------------------------------------
+      // BIND EVENTS & INIT
+      // -----------------------------------------------------------
+      function bindEvents() {
+        el.configSelect.addEventListener('change', () => {
+          if (el.configSelect.value) loadAllData(el.configSelect.value);
+        });
+        el.refreshBtn.addEventListener('click', () => loadAllData(state.activeConfig?.id));
+        el.newConfigBtn.addEventListener('click', () => openConfigModal(null));
+        el.printBtn.addEventListener('click', printKaldik);
+        el.wordBtn.addEventListener('click', downloadWord);
+        el.guruExportCsvBtn.addEventListener('click', exportCsv);
+
+        // Modal close
+        document.getElementById('kaldikModalCloseX').addEventListener('click', closeModal);
+        el.modal.addEventListener('click', (ev) => {
+          if (ev.target === el.modal || ev.target.closest('[data-close-modal]')) closeModal();
+        });
+        document.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Escape' && !el.modal.classList.contains('hidden')) closeModal();
+        });
+
+        // View tabs
+        document.querySelectorAll('.view-tab').forEach((btn) => {
+          btn.addEventListener('click', () => switchView(btn.dataset.view));
+        });
+
+        // Calendar day click
+        el.calendarGridMount.addEventListener('click', (ev) => {
+          const btn = ev.target.closest('[data-date]');
+          if (btn) handleDateClick(btn.dataset.date);
+        });
+
+        // Admin panel actions
+        document.getElementById('editorModeSwitch').addEventListener('click', (ev) => {
+          const btn = ev.target.closest('[data-mode]');
+          if (btn) setEditorMode(btn.dataset.mode);
+        });
+        el.brushPalette.addEventListener('click', (ev) => {
+          const btn = ev.target.closest('[data-brush]');
+          if (!btn) return;
+          state.activeBrush = btn.dataset.brush;
+          renderBrushPalette();
+          renderStatsAndGrid();
+        });
+        el.rangeForm.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const sDate = String(fd.get('start_date') || '');
+          const eDate = String(fd.get('end_date') || '');
+          const kode = String(fd.get('kode') || 'kegiatan');
+          const ket = String(fd.get('keterangan') || '').trim();
+          if (!sDate || !eDate || sDate > eDate) {
+            window.AppSuite.toast('Rentang tanggal tidak valid (tanggal akhir harus ≥ tanggal mulai).', 'error');
+            return;
+          }
+          const dates = enumerateDateRange(sDate, eDate);
+          const t = TYPE_MAP[kode] || TYPE_MAP.kegiatan;
+          const btn = document.getElementById('rangeApplyBtn');
+          btn.disabled = true;
+          await upsertEventRows(
+            dates.map((tanggal) => ({
+              tanggal,
+              kode: t.kode,
+              keterangan: ket || t.label,
+              warna: t.bg,
+              is_libur: t.isLibur,
+              sumber: t.defaultSumber,
+            })),
+            `${dates.length} tanggal (${formatShortDateID(sDate)} – ${formatShortDateID(eDate)}) berhasil disimpan.`
+          );
+          btn.disabled = false;
+        });
+
+        document.getElementById('editConfigBtn').addEventListener('click', () => openConfigModal(state.activeConfig));
+        document.getElementById('applyPresetBtn').addEventListener('click', applyPresetToCurrent);
+        document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+        document.getElementById('clearLocalEventsBtn').addEventListener('click', clearLocalEvents);
+        document.getElementById('publishBtn').addEventListener('click', publishKaldikNotification);
+
+        // Agenda filters
+        el.agendaSourceFilter.addEventListener('change', () => {
+          state.agendaSource = el.agendaSourceFilter.value;
+          renderAgendaTable();
+        });
+        el.agendaSemFilter.addEventListener('change', () => {
+          state.agendaSem = el.agendaSemFilter.value;
+          renderAgendaTable();
+        });
+        el.agendaSearchInput.addEventListener('input', () => {
+          state.agendaSearch = el.agendaSearchInput.value;
+          renderAgendaTable();
+        });
+      }
+
+      async function init() {
+        const ctx = await window.AppAuth.requireAuth();
+        if (!ctx) return;
+
+        state.isAdmin = window.AppAuth.isAdmin();
+        window.AppSuite.renderChrome('kaldik');
+        window.AppSuite.renderActiveIdentityCard('activeIdentityMount');
+        bindEvents();
+        await loadAllData();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
