@@ -1,0 +1,2660 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prota &amp; Promes — Administrasi Guru</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ============================================================
+       PROTA & PROMES — Tema Emerald Gelap, Mint & Glassmorphism
+       Tersinkron ke prota_promes, rme_allocations, kaldik, & rpm_documents
+       ============================================================ */
+    .pp-hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(to right, rgba(167, 243, 208, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(167, 243, 208, 0.08) 1px, transparent 1px),
+        radial-gradient(circle at 88% 18%, rgba(52, 211, 153, 0.24) 0%, transparent 45%),
+        linear-gradient(135deg, #064e3b 0%, #065f46 48%, #022c22 100%);
+      background-size: 28px 28px, 28px 28px, auto, auto;
+      color: #ecfdf5;
+      border: 1px solid rgba(110, 231, 183, 0.25);
+      border-radius: 16px;
+      padding: 22px 24px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      box-shadow: 0 18px 36px -18px rgba(2, 44, 34, 0.55);
+    }
+    .pp-eyebrow {
+      margin: 0 0 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #6ee7b7;
+    }
+    .pp-hero h1 {
+      margin: 0;
+      font-size: 1.48rem;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+    .pp-hero-sub {
+      margin: 6px 0 0;
+      font-size: 0.87rem;
+      color: rgba(236, 253, 245, 0.86);
+      max-width: 630px;
+    }
+    .pp-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(167, 243, 208, 0.24);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+    .btn-mint {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border: 1px solid rgba(167, 243, 208, 0.4);
+    }
+    .btn-mint:hover {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    }
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ecfdf5;
+      border: 1px solid rgba(167, 243, 208, 0.3);
+    }
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .btn-danger-soft {
+      background: rgba(220, 38, 38, 0.1);
+      color: #b91c1c;
+      border: 1px solid rgba(220, 38, 38, 0.28);
+    }
+    .btn-danger-soft:hover {
+      background: rgba(220, 38, 38, 0.18);
+    }
+
+    /* Banner */
+    .pp-banner {
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border: 1px solid transparent;
+    }
+    .pp-banner.error { background: var(--danger-bg); border-color: #fca5a5; color: #991b1b; }
+    .pp-banner.warn { background: var(--warning-bg); border-color: #fcd34d; color: #92400e; }
+    .pp-banner.locked { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    .pp-banner pre {
+      margin: 8px 0 0;
+      padding: 8px 10px;
+      background: #0f172a;
+      color: #a7f3d0;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    /* Layout Utama */
+    .pp-layout {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .p-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .p-panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .p-panel-head h2 { margin: 0; font-size: 1.02rem; }
+    .p-panel-head p { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+
+    /* Sidebar Dokumen */
+    .doc-list-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .doc-list-head h2 { margin: 0; font-size: 0.94rem; color: #064e3b; }
+    .mini-chip {
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(6, 95, 70, 0.12);
+      color: #065f46;
+      white-space: nowrap;
+    }
+    .doc-filter {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      background: var(--surface);
+    }
+    .doc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .doc-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      background: #fcfdff;
+      cursor: pointer;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+    .doc-item:hover { border-color: #6ee7b7; background: #f0fdf4; }
+    .doc-item.is-active {
+      border-color: #059669;
+      background: #ecfdf5;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
+    }
+    .doc-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+    .doc-item-title { font-size: 0.85rem; font-weight: 700; color: #0f172a; line-height: 1.25; }
+    .doc-item-meta { font-size: 0.73rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 5px; }
+    .doc-item-foot {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .doc-empty {
+      text-align: center;
+      padding: 18px 10px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .sidebar-tip {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.73rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Form Konteks */
+    .ctx-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .p-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .p-field input, .p-field select, .p-field textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+    .p-field input:focus, .p-field select:focus, .p-field textarea:focus {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+    .p-field input:disabled, .p-field select:disabled, .p-field textarea:disabled {
+      background: #f8fafc;
+      color: #475569;
+      cursor: not-allowed;
+    }
+
+    /* Action Bar */
+    .editor-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .action-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+    /* Strip Validasi RME */
+    .rme-sync-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 15px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+      border: 1px solid #a7f3d0;
+      margin-bottom: 16px;
+    }
+    .val-badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .val-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .val-ok { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .val-warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .val-over { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .val-neutral { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+
+    /* View Tabs */
+    .view-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: rgba(6, 78, 59, 0.08);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px;
+      margin-bottom: 14px;
+    }
+    .view-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .view-tab.is-active {
+      background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+      color: #ffffff;
+    }
+
+    /* Tabel Prota */
+    .t-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .prota-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      min-width: 720px;
+    }
+    .prota-table th, .prota-table td {
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid #eef2f7;
+      padding: 7px 8px;
+      vertical-align: middle;
+    }
+    .prota-table th:last-child, .prota-table td:last-child { border-right: 0; }
+    .prota-table tr:last-child td { border-bottom: 0; }
+    .prota-table thead th {
+      background: #064e3b;
+      color: #ecfdf5;
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 9px 8px;
+      text-align: left;
+    }
+    .sem-row td {
+      background: #ecfdf5;
+      color: #065f46;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 8px 10px;
+    }
+    .cell-inp {
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 5px 6px;
+      font: inherit;
+      font-size: 0.82rem;
+      background: transparent;
+      color: var(--text);
+    }
+    .cell-inp.is-bold { font-weight: 700; }
+    .cell-inp:hover:not(:disabled) { border-color: var(--border); background: #fff; }
+    .cell-inp:focus {
+      outline: none;
+      border-color: #10b981;
+      background: #fff;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.16);
+    }
+    .cell-inp:disabled { color: #334155; cursor: not-allowed; }
+    .cell-jp {
+      width: 64px;
+      text-align: center;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 4px;
+      background: #fff;
+      font: inherit;
+      font-size: 0.82rem;
+    }
+    .cell-jp:disabled { background: transparent; border-color: transparent; color: #064e3b; }
+    .row-actions {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #334155;
+      border-radius: 5px;
+      padding: 2px 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .icon-btn:hover:not(:disabled) { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    .icon-btn.del:hover:not(:disabled) { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+    .icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Tabel Promes Matrix */
+    .promes-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .promes-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.75rem;
+    }
+    .promes-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+      min-width: 960px;
+    }
+    .promes-table th, .promes-table td {
+      border: 1px solid #cbd5e1;
+      padding: 3px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .promes-table thead tr.pm-month-row th {
+      background: #064e3b;
+      color: #ecfdf5;
+      font-size: 0.74rem;
+      padding: 5px 4px;
+      white-space: nowrap;
+    }
+    .month-wk-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #d1fae5;
+      border: 1px solid rgba(167, 243, 208, 0.35);
+      border-radius: 4px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 0 4px;
+      margin-left: 4px;
+      cursor: pointer;
+      vertical-align: middle;
+    }
+    .month-wk-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.28); }
+    .month-wk-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .wk-flag-btn {
+      width: 100%;
+      min-width: 28px;
+      border: 0;
+      border-radius: 4px;
+      padding: 3px 1px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .wk-flag-btn:hover:not(:disabled) { filter: brightness(0.95); }
+    .wk-flag-btn:disabled { cursor: not-allowed; }
+    .wk-flag-MPLS { background: #fde68a; color: #78350f; }
+    .wk-flag-STS { background: #bfdbfe; color: #1e3a8a; }
+    .wk-flag-SAS { background: #c7d2fe; color: #312e81; }
+    .wk-flag-RAPOR { background: #ddd6fe; color: #4c1d95; }
+    .wk-flag-LIBUR { background: #fecaca; color: #991b1b; }
+    .wk-partial-dot {
+      display: block;
+      width: 4px;
+      height: 4px;
+      margin: 1px auto 0;
+      border-radius: 999px;
+      background: #f59e0b;
+    }
+    .pm-cell-btn {
+      width: 100%;
+      min-width: 26px;
+      height: 28px;
+      border: 0;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: #f8fafc;
+      color: #94a3b8;
+      transition: transform 0.06s ease;
+    }
+    .pm-cell-btn:hover:not(:disabled) { background: #d1fae5; color: #065f46; }
+    .pm-cell-btn.has-jp {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #ffffff;
+    }
+    .pm-cell-btn:disabled { cursor: not-allowed; opacity: 0.85; }
+    .pm-blocked {
+      background: #fef2f2;
+      color: #dc2626;
+      font-weight: 700;
+      font-size: 0.66rem;
+    }
+    .pm-sticky-no { position: sticky; left: 0; z-index: 2; background: #fff; min-width: 30px; }
+    .pm-sticky-topic { position: sticky; left: 30px; z-index: 2; background: #fff; text-align: left !important; min-width: 175px; max-width: 230px; }
+    .promes-table thead .pm-sticky-no, .promes-table thead .pm-sticky-topic { background: #064e3b; z-index: 3; }
+    .promes-table tfoot td {
+      font-weight: 800;
+      font-size: 0.72rem;
+      background: #ecfdf5;
+      color: #064e3b;
+      padding: 5px 2px;
+    }
+    .promes-table tfoot td.col-over { background: #fee2e2; color: #991b1b; }
+    .promes-table tfoot td.col-full { background: #dcfce7; color: #166534; }
+    .jp-status-ok { color: #047857; font-weight: 800; }
+    .jp-status-under { color: #b45309; font-weight: 800; }
+    .jp-status-over { color: #b91c1c; font-weight: 800; }
+
+    /* Modal List RPM */
+    .rpm-pick-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      margin: 10px 0;
+    }
+    .rpm-pick-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      cursor: pointer;
+      background: #fcfdff;
+    }
+    .rpm-pick-item:hover { border-color: #6ee7b7; background: #f0fdf4; }
+    .rpm-pick-item input { margin-top: 3px; width: 16px; height: 16px; }
+    .hint-sm { font-size: 0.74rem; color: var(--muted); margin: 10px 0 0; line-height: 1.5; }
+    .modal-card.modal-lg { max-height: 92vh; overflow-y: auto; }
+
+    @media (max-width: 1120px) {
+      .pp-layout { grid-template-columns: 1fr; }
+      .ctx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .ctx-grid { grid-template-columns: 1fr 1fr; }
+      .p-panel { padding: 13px; }
+    }
+
+    /* Cetak PDF Campuran Portrait (Prota) & Landscape (Promes) */
+    @page { size: A4 landscape; margin: 10mm; }
+    @page prota_page { size: A4 portrait; margin: 12mm; }
+    @page promes_page { size: A4 landscape; margin: 9mm; }
+    @media print {
+      .no-print { display: none !important; }
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #printRoot {
+        display: block !important;
+        width: 100% !important;
+        color: #0f172a !important;
+      }
+      .print-portrait { page: prota_page; }
+      .print-landscape { page: promes_page; }
+      .page-break { page-break-before: always; break-before: page; }
+    }
+  </style>
+</head>
+<body>
+  <div id="appNavbar"></div>
+
+  <main class="container no-print">
+    <div id="activeIdentityMount"></div>
+
+    <!-- Hero -->
+    <section class="pp-hero">
+      <div>
+        <p class="pp-eyebrow">Program Tahunan &amp; Semester · Kurikulum Terpadu</p>
+        <h1>Prota &amp; Promes</h1>
+        <p class="pp-hero-sub">
+          Susun lingkup materi tahunan (Prota) dan distribusikan jam pelajaran ke matriks mingguan Semester I &amp; II (Promes) selaras dengan RME dan Kaldik sekolah.
+        </p>
+      </div>
+      <div class="pp-hero-actions">
+        <button type="button" class="btn btn-sm btn-glass" id="newDocBtn">+ Baru</button>
+        <button type="button" class="btn btn-sm btn-glass" id="refreshBtn">Segarkan</button>
+        <button type="button" class="btn btn-sm btn-glass" id="exportCsvBtn">CSV</button>
+        <button type="button" class="btn btn-sm btn-glass" id="printTabBtn">Cetak Tab</button>
+        <button type="button" class="btn btn-sm btn-glass" id="printAllBtn">Cetak Paket</button>
+        <button type="button" class="btn btn-sm btn-mint" id="wordBtn">Word (.doc)</button>
+      </div>
+    </section>
+
+    <div id="bannerMount"></div>
+
+    <div class="pp-layout">
+      <!-- SIDEBAR DAFTAR DOKUMEN -->
+      <aside class="p-panel" style="margin-bottom:0;">
+        <div class="doc-list-head">
+          <h2>Dokumen Saya</h2>
+          <span class="mini-chip" id="docCountBadge">0</span>
+        </div>
+        <input type="search" id="docSearchInput" class="doc-filter" placeholder="Cari mapel, kelas, fase, TA...">
+        <div class="doc-list" id="docListMount"></div>
+        <div class="sidebar-tip">
+          Tersimpan per <strong>Tahun Ajaran · Mapel · Kelas</strong> (mencakup Prota, Promes I, &amp; Promes II sekaligus).<br>
+          Dokumen <strong>Draft</strong> bersifat privat. Klik <strong>Konfirmasi Fix</strong> agar siap disupervisi Kepala Sekolah.
+        </div>
+      </aside>
+
+      <!-- EDITOR UTAMA -->
+      <div>
+        <!-- Panel Konteks Dokumen -->
+        <section class="p-panel">
+          <div class="p-panel-head">
+            <div>
+              <h2 id="editorHeading">Prota &amp; Promes Baru</h2>
+              <p id="editorSubheading">Lengkapi Tahun Ajaran, Mapel, Fase, dan Kelas lalu simpan sebagai Draft.</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;" id="statusBadgesMount"></div>
+          </div>
+
+          <div class="ctx-grid">
+            <label class="p-field">
+              Tahun Ajaran *
+              <select id="ctxTahunAjaran"></select>
+            </label>
+            <label class="p-field">
+              Mata Pelajaran *
+              <input type="text" id="ctxMapel" placeholder="Mis. Matematika" maxlength="100">
+            </label>
+            <label class="p-field">
+              Fase
+              <select id="ctxFase">
+                <option value="Fase A">Fase A (Kelas 1–2)</option>
+                <option value="Fase B">Fase B (Kelas 3–4)</option>
+                <option value="Fase C">Fase C (Kelas 5–6)</option>
+                <option value="Fase D" selected>Fase D (Kelas 7–9)</option>
+                <option value="Fase E">Fase E (Kelas 10)</option>
+                <option value="Fase F">Fase F (Kelas 11–12)</option>
+              </select>
+            </label>
+            <label class="p-field">
+              Kelas / Rombel *
+              <input type="text" id="ctxKelas" list="classOptionsList" placeholder="Mis. Kelas 8" maxlength="60">
+              <datalist id="classOptionsList"></datalist>
+            </label>
+            <label class="p-field">
+              JP / Minggu
+              <input type="number" id="ctxJpPerMinggu" min="1" max="30" step="1" value="4">
+            </label>
+          </div>
+
+          <div class="editor-action-bar">
+            <div class="action-group">
+              <button type="button" class="btn btn-sm btn-mint" id="saveBtn">Simpan Draft</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="syncRmeBtn">⟳ Tarik RME</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="syncKaldikBtn">⟳ Tandai Kaldik</button>
+              <button type="button" class="btn btn-sm btn-secondary hidden" id="duplicateBtn">Duplikat</button>
+              <button type="button" class="btn btn-sm btn-danger-soft hidden" id="deleteBtn">Hapus</button>
+            </div>
+            <div class="action-group">
+              <button type="button" class="btn btn-sm btn-secondary hidden" id="toggleFinalBtn">Konfirmasi Fix</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Strip Validasi JP vs RME -->
+        <section class="rme-sync-strip">
+          <div class="val-badges" id="validationBadgesMount"></div>
+          <div class="hint-sm" id="rmeLinkStatus" style="margin:0;">Memeriksa RME...</div>
+        </section>
+
+        <!-- Tab Navigasi -->
+        <div class="view-tabs" role="tablist">
+          <button type="button" class="view-tab is-active" data-tab="prota" role="tab">Program Tahunan (Prota)</button>
+          <button type="button" class="view-tab" data-tab="promes1" role="tab">Promes Sem I (Ganjil)</button>
+          <button type="button" class="view-tab" data-tab="promes2" role="tab">Promes Sem II (Genap)</button>
+        </div>
+
+        <!-- PANEL KONTEN TAB -->
+        <section class="p-panel" id="tabBodyPanel">
+          <!-- VIEW PROTA -->
+          <div id="view-prota">
+            <div class="p-panel-head">
+              <div>
+                <h2>Lingkup Materi / Unit Pembelajaran</h2>
+                <p>Urutkan materi sesuai alur ajar sebelum menjalankan <strong>Distribusi Otomatis</strong> di Promes.</p>
+              </div>
+              <div class="action-group">
+                <button type="button" class="btn btn-sm btn-secondary" id="importRpmBtn">+ Impor dari Modul RPM</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="loadSampleBtn">Contoh Unit</button>
+                <button type="button" class="btn btn-sm btn-mint" id="addSem1Btn">+ Unit Sem I</button>
+                <button type="button" class="btn btn-sm btn-mint" id="addSem2Btn">+ Unit Sem II</button>
+              </div>
+            </div>
+
+            <div class="t-wrap">
+              <table class="prota-table">
+                <thead>
+                  <tr>
+                    <th style="width:42px; text-align:center;">No</th>
+                    <th style="width:24%;">Lingkup Materi / Unit</th>
+                    <th>Tujuan Pembelajaran (TP) Utama</th>
+                    <th style="width:84px; text-align:center;">Alokasi JP</th>
+                    <th style="width:15%;">Keterangan</th>
+                    <th style="width:118px; text-align:center;">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="protaTbody"></tbody>
+              </table>
+            </div>
+
+            <div style="margin-top:12px;">
+              <label class="p-field">
+                Catatan Tambahan Prota (ditampilkan pada dokumen cetak)
+                <textarea id="ctxNotes" rows="2" placeholder="Mis. Capaian pembelajaran mengacu pada BSKAP terbaru dan disesuaikan konteks sekolah."></textarea>
+              </label>
+            </div>
+          </div>
+
+          <!-- VIEW PROMES (I atau II) -->
+          <div id="view-promes" class="hidden">
+            <div class="p-panel-head">
+              <div>
+                <h2 id="promesHeading">Program Semester I (Ganjil)</h2>
+                <p id="promesSubheading">Klik header minggu (M1–M5) untuk menandai MPLS/STS/SAS/RAPOR/LIBUR. Klik sel untuk mengisi JP.</p>
+              </div>
+              <div class="action-group">
+                <button type="button" class="btn btn-sm btn-mint" id="autoDistActiveBtn">⚡ Distribusi Otomatis (Sem Ini)</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="autoDistAllBtn">Distribusi Sem I + II</button>
+                <button type="button" class="btn btn-sm btn-danger-soft" id="clearGridSemBtn">Kosongkan JP</button>
+              </div>
+            </div>
+
+            <div class="promes-toolbar">
+              <div class="promes-stats" id="promesStatsBar"></div>
+              <div style="font-size:0.73rem; color:var(--muted);">
+                <strong>Klik:</strong> tambah JP · <strong>Klik kanan:</strong> −1 JP · <strong>Shift+Klik:</strong> ketik JP
+              </div>
+            </div>
+
+            <div class="t-wrap">
+              <table class="promes-table" id="promesTable">
+                <thead id="promesThead"></thead>
+                <tbody id="promesTbody"></tbody>
+                <tfoot id="promesTfoot"></tfoot>
+              </table>
+            </div>
+
+            <p class="hint-sm">
+              Keterangan label pekan:
+              <span class="mini-chip" style="background:#fde68a; color:#78350f;">MPLS</span>
+              <span class="mini-chip" style="background:#bfdbfe; color:#1e3a8a;">STS</span>
+              <span class="mini-chip" style="background:#c7d2fe; color:#312e81;">SAS</span>
+              <span class="mini-chip" style="background:#ddd6fe; color:#4c1d95;">RAPOR</span>
+              <span class="mini-chip" style="background:#fecaca; color:#991b1b;">LIBUR</span>
+              · Klik tombol <code>4w</code>/<code>5w</code> di header bulan untuk mengganti jumlah minggu (4 atau 5).
+              Pintasan simpan: <strong>Ctrl+S</strong> (atau <strong>⌘+S</strong>).
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="appFooter"></div>
+
+  <!-- Modal Dinamis (Duplikat / Impor RPM / Pilih Export Word) -->
+  <div id="ppModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+        <h3 id="ppModalTitle" style="margin:0;">Modal</h3>
+        <button type="button" class="btn btn-sm btn-ghost" id="ppModalCloseX" aria-label="Tutup">✕</button>
+      </div>
+      <div id="ppModalBody"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script src="auth.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    (function () {
+      const esc = (s) => window.AppSuite.escapeHtml(s);
+
+      const MONTH_NAMES = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+      ];
+      const SEM1_MONTHS = [6, 7, 8, 9, 10, 11]; // Jul - Des
+      const SEM2_MONTHS = [0, 1, 2, 3, 4, 5];   // Jan - Jun
+      const FLAG_SEQ = ['', 'MPLS', 'STS', 'SAS', 'RAPOR', 'LIBUR'];
+      const FLAG_SHORT = { MPLS: 'MPL', STS: 'STS', SAS: 'SAS', RAPOR: 'RPR', LIBUR: 'LBR' };
+      const FLAG_BG = { MPLS: '#fde68a', STS: '#bfdbfe', SAS: '#c7d2fe', RAPOR: '#ddd6fe', LIBUR: '#fecaca' };
+      const FLAG_TEXT = { MPLS: '#78350f', STS: '#1e3a8a', SAS: '#312e81', RAPOR: '#4c1d95', LIBUR: '#991b1b' };
+
+      const SAMPLE_UNITS_MATEMATIKA = [
+        { sem: 1, topik: 'Bilangan Berpangkat & Bentuk Akar', tp: 'Memahami sifat pangkat dan akar bilangan.', jp: 16, catatan: '' },
+        { sem: 1, topik: 'Teorema Pythagoras', tp: 'Membuktikan dan menerapkan Pythagoras pada masalah nyata.', jp: 16, catatan: '' },
+        { sem: 1, topik: 'Persamaan Linear & Pertidaksamaan Satu Variabel', tp: 'Menyelesaikan PLSV/PtLSV secara kontekstual.', jp: 16, catatan: '' },
+        { sem: 1, topik: 'Sistem Persamaan Linear Dua Variabel (SPLDV)', tp: 'Memodelkan dan menyelesaikan masalah SPLDV.', jp: 16, catatan: '' },
+        { sem: 2, topik: 'Relasi dan Fungsi Linear', tp: 'Menyajikan relasi, fungsi, dan grafik garis lurus.', jp: 18, catatan: '' },
+        { sem: 2, topik: 'Bangun Datar Segitiga & Segiempat', tp: 'Menganalisis sifat, keliling, dan luas bangun datar.', jp: 20, catatan: '' },
+        { sem: 2, topik: 'Statistika & Penyajian Data', tp: 'Mengolah mean, median, modus, dan interpretasi data.', jp: 16, catatan: '' },
+        { sem: 2, topik: 'Peluang Empirik & Teoretis', tp: 'Menghitung peluang kejadian sederhana kontekstual.', jp: 14, catatan: '' },
+      ];
+
+      const pad2 = (n) => String(n).padStart(2, '0');
+      const toISO = (y, m1, d) => `${y}-${pad2(m1)}-${pad2(d)}`;
+      function parseStartYear(ta) {
+        const y = parseInt(String(ta || '').split('/')[0], 10);
+        return Number.isFinite(y) && y >= 2020 && y <= 2100 ? y : 2026;
+      }
+      function todayLabelID() {
+        const d = new Date();
+        return `${d.getDate()} ${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`;
+      }
+      function inferDefaultFase(jenjang) {
+        const j = String(jenjang || '').toUpperCase();
+        if (j.includes('SMA') || j.includes('SMK') || j.includes('MA')) return 'Fase E';
+        if (j.includes('SD') || j.includes('MI')) return 'Fase C';
+        return 'Fase D';
+      }
+      function genId(prefix = 'u') {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      }
+      function createDefaultWeekCounts(sem) {
+        const months = sem === 1 ? SEM1_MONTHS : SEM2_MONTHS;
+        const out = {};
+        months.forEach((m) => { out[String(m)] = 4; });
+        return out;
+      }
+      function createEmptyPromes(sem) {
+        return {
+          weekCounts: createDefaultWeekCounts(sem),
+          flags: {},
+          grid: {},
+        };
+      }
+      function sanitizePromesData(raw, sem) {
+        const months = sem === 1 ? SEM1_MONTHS : SEM2_MONTHS;
+        const src = raw && typeof raw === 'object' ? raw : {};
+        const weekCounts = createDefaultWeekCounts(sem);
+        if (src.weekCounts && typeof src.weekCounts === 'object') {
+          months.forEach((m) => {
+            const v = parseInt(src.weekCounts[String(m)] ?? src.weekCounts[m], 10);
+            if (Number.isFinite(v)) weekCounts[String(m)] = Math.max(4, Math.min(5, v));
+          });
+        }
+        // Pastikan minggu ke-5 tampil bila sudah ada flag atau nilai pada minggu 5
+        const flags = src.flags && typeof src.flags === 'object' ? { ...src.flags } : {};
+        const grid = {};
+        if (src.grid && typeof src.grid === 'object') {
+          Object.entries(src.grid).forEach(([uId, cellMap]) => {
+            if (cellMap && typeof cellMap === 'object') {
+              grid[uId] = { ...cellMap };
+              Object.keys(cellMap).forEach((k) => {
+                const [mStr, wStr] = k.split('_');
+                if (Number(wStr) === 5 && months.includes(Number(mStr))) weekCounts[mStr] = 5;
+              });
+            }
+          });
+        }
+        Object.keys(flags).forEach((k) => {
+          const [mStr, wStr] = k.split('_');
+          if (Number(wStr) === 5 && months.includes(Number(mStr)) && flags[k]) weekCounts[mStr] = 5;
+        });
+        return { weekCounts, flags, grid };
+      }
+
+      const state = {
+        userId: null,
+        docs: [],               // rows prota_promes
+        rmeDocs: [],            // rows rme_allocations (for target JP validation & weekCounts)
+        kaldikConfigs: [],      // rows kaldik_config
+        kaldikEventsCache: new Map(),
+        partialNonEffHints: {}, // key `${sem}_${mIdx}_${w}` -> count non-eff days
+        classes: [],
+        activeDocId: null,
+        activeTab: 'prota',     // 'prota' | 'promes1' | 'promes2'
+        docSearch: '',
+        isDirty: false,
+        importedFlag: false,
+        lastErrorMsg: '',
+
+        draft: {
+          tahun_ajaran: '2026/2027',
+          mapel: '',
+          fase: 'Fase D',
+          kelas_label: '',
+          jpPerMinggu: 4,
+          notes: '',
+          units: [],
+          promes1: createEmptyPromes(1),
+          promes2: createEmptyPromes(2),
+        },
+      };
+
+      const el = {
+        bannerMount: document.getElementById('bannerMount'),
+        docCountBadge: document.getElementById('docCountBadge'),
+        docSearchInput: document.getElementById('docSearchInput'),
+        docListMount: document.getElementById('docListMount'),
+        editorHeading: document.getElementById('editorHeading'),
+        editorSubheading: document.getElementById('editorSubheading'),
+        statusBadgesMount: document.getElementById('statusBadgesMount'),
+        ctxTahunAjaran: document.getElementById('ctxTahunAjaran'),
+        ctxMapel: document.getElementById('ctxMapel'),
+        ctxFase: document.getElementById('ctxFase'),
+        ctxKelas: document.getElementById('ctxKelas'),
+        classOptionsList: document.getElementById('classOptionsList'),
+        ctxJpPerMinggu: document.getElementById('ctxJpPerMinggu'),
+        ctxNotes: document.getElementById('ctxNotes'),
+        saveBtn: document.getElementById('saveBtn'),
+        syncRmeBtn: document.getElementById('syncRmeBtn'),
+        syncKaldikBtn: document.getElementById('syncKaldikBtn'),
+        duplicateBtn: document.getElementById('duplicateBtn'),
+        deleteBtn: document.getElementById('deleteBtn'),
+        toggleFinalBtn: document.getElementById('toggleFinalBtn'),
+        validationBadgesMount: document.getElementById('validationBadgesMount'),
+        rmeLinkStatus: document.getElementById('rmeLinkStatus'),
+        viewProta: document.getElementById('view-prota'),
+        viewPromes: document.getElementById('view-promes'),
+        protaTbody: document.getElementById('protaTbody'),
+        promesHeading: document.getElementById('promesHeading'),
+        promesSubheading: document.getElementById('promesSubheading'),
+        promesStatsBar: document.getElementById('promesStatsBar'),
+        promesThead: document.getElementById('promesThead'),
+        promesTbody: document.getElementById('promesTbody'),
+        promesTfoot: document.getElementById('promesTfoot'),
+        importRpmBtn: document.getElementById('importRpmBtn'),
+        loadSampleBtn: document.getElementById('loadSampleBtn'),
+        addSem1Btn: document.getElementById('addSem1Btn'),
+        addSem2Btn: document.getElementById('addSem2Btn'),
+        autoDistActiveBtn: document.getElementById('autoDistActiveBtn'),
+        autoDistAllBtn: document.getElementById('autoDistAllBtn'),
+        clearGridSemBtn: document.getElementById('clearGridSemBtn'),
+        modal: document.getElementById('ppModal'),
+        modalTitle: document.getElementById('ppModalTitle'),
+        modalBody: document.getElementById('ppModalBody'),
+      };
+
+      function getCurrentRecord() {
+        return state.activeDocId ? state.docs.find((d) => d.id === state.activeDocId) || null : null;
+      }
+      function isLocked() {
+        return getCurrentRecord()?.doc_status === 'final';
+      }
+      function getPromes(sem) {
+        return sem === 1 ? state.draft.promes1 : state.draft.promes2;
+      }
+      function getActiveSem() {
+        return state.activeTab === 'promes2' ? 2 : 1;
+      }
+      function sumUnitJp(sem) {
+        return state.draft.units
+          .filter((u) => Number(u.sem) === sem)
+          .reduce((acc, u) => acc + Math.max(0, Number(u.jp) || 0), 0);
+      }
+
+      // -----------------------------------------------------------
+      // RME TARGET & LOOKUP
+      // -----------------------------------------------------------
+      function calcRmeIntra(rmeDoc) {
+        if (!rmeDoc || !rmeDoc.payload) return null;
+        const p = rmeDoc.payload;
+        const rows = Array.isArray(p.rows) ? p.rows : [];
+        const effMg = rows.reduce((s, r) => s + Math.max(0, (Number(r.total) || 0) - (Number(r.nonEff) || 0)), 0);
+        const jp = Math.max(1, Number(p.jpPerMinggu) || 4);
+        const pct = Math.max(0, Math.min(50, Number(p.projekPersen) || 0)) / 100;
+        const cad = Math.max(0, Number(p.cadanganJp) || 0);
+        const totalJp = effMg * jp;
+        const projekJp = Math.round(totalJp * pct);
+        const intraJp = Math.max(0, totalJp - projekJp - cad);
+        return { effMg, jp, totalJp, projekJp, cad, intraJp, rows };
+      }
+
+      function findLinkedRme(sem) {
+        const ta = state.draft.tahun_ajaran.trim();
+        const mapel = state.draft.mapel.trim().toLowerCase();
+        const kelas = state.draft.kelas_label.trim().toLowerCase();
+        if (!ta || !mapel) return null;
+        const exact = state.rmeDocs.find(
+          (r) => r.tahun_ajaran === ta && Number(r.semester) === sem &&
+            r.mapel.trim().toLowerCase() === mapel &&
+            r.kelas_label.trim().toLowerCase() === kelas
+        );
+        if (exact) return { doc: exact, exact: true };
+        const byMapel = state.rmeDocs.find(
+          (r) => r.tahun_ajaran === ta && Number(r.semester) === sem &&
+            r.mapel.trim().toLowerCase() === mapel
+        );
+        return byMapel ? { doc: byMapel, exact: false } : null;
+      }
+
+      // -----------------------------------------------------------
+      // LOAD DATA DARI SUPABASE
+      // -----------------------------------------------------------
+      async function loadAllData(keepDocId = null) {
+        state.lastErrorMsg = '';
+        state.kaldikEventsCache.clear();
+        window.AppSuite.setSaveStatus('saving', 'Memuat...');
+        try {
+          const [docsRes, rmeRes, kaldikRes, classesRes] = await Promise.all([
+            window.sb
+              .from('prota_promes')
+              .select('*')
+              .eq('user_id', state.userId)
+              .order('tahun_ajaran', { ascending: false })
+              .order('updated_at', { ascending: false }),
+            window.sb
+              .from('rme_allocations')
+              .select('id, tahun_ajaran, semester, mapel, kelas_label, payload, doc_status')
+              .eq('user_id', state.userId),
+            window.sb
+              .from('kaldik_config')
+              .select('*')
+              .order('start_year', { ascending: false }),
+            window.sb
+              .from('classes')
+              .select('id, tahun_ajaran, nama_kelas, tingkat, fase, is_active')
+              .eq('is_active', true)
+              .order('urutan', { ascending: true }),
+          ]);
+
+          if (docsRes.error) throw docsRes.error;
+          state.docs = docsRes.data || [];
+
+          if (!rmeRes.error) state.rmeDocs = rmeRes.data || [];
+          else console.warn('Gagal memuat rme_allocations:', rmeRes.error.message);
+
+          if (!kaldikRes.error) state.kaldikConfigs = kaldikRes.data || [];
+          else console.warn('Gagal memuat kaldik_config:', kaldikRes.error.message);
+
+          if (!classesRes.error) state.classes = classesRes.data || [];
+          else console.warn('Gagal memuat classes:', classesRes.error.message);
+
+          populateContextSelectors();
+
+          const targetId = keepDocId || state.activeDocId;
+          const targetDoc = targetId ? state.docs.find((d) => d.id === targetId) : null;
+          if (targetDoc) loadRecordIntoEditor(targetDoc);
+          else if (state.docs.length && !keepDocId) loadRecordIntoEditor(state.docs[0]);
+          else initNewDraft();
+
+          window.AppSuite.setSaveStatus('idle', 'Tersinkron');
+        } catch (err) {
+          console.error(err);
+          state.lastErrorMsg = err.message || String(err);
+          renderBanners();
+          window.AppSuite.setSaveStatus('error', 'Gagal Muat');
+        }
+      }
+
+      function populateContextSelectors() {
+        const taSet = new Set();
+        const schoolTa = window.AppAuth.school?.tahun_ajaran_aktif;
+        if (schoolTa) taSet.add(schoolTa);
+        state.kaldikConfigs.forEach((c) => taSet.add(c.tahun_ajaran));
+        state.rmeDocs.forEach((r) => taSet.add(r.tahun_ajaran));
+        state.docs.forEach((d) => taSet.add(d.tahun_ajaran));
+        if (!taSet.size) taSet.add('2026/2027');
+
+        el.ctxTahunAjaran.innerHTML = [...taSet]
+          .sort((a, b) => b.localeCompare(a))
+          .map((ta) => `<option value="${esc(ta)}">${esc(ta)}</option>`)
+          .join('');
+
+        const clsSet = new Set(state.classes.map((c) => c.nama_kelas).filter(Boolean));
+        el.classOptionsList.innerHTML = [...clsSet].map((n) => `<option value="${esc(n)}"></option>`).join('');
+      }
+
+      function loadRecordIntoEditor(doc) {
+        state.activeDocId = doc.id;
+        state.isDirty = false;
+        state.importedFlag = Boolean(doc.imported_from_legacy);
+        const pd = doc.prota_data && typeof doc.prota_data === 'object' ? doc.prota_data : {};
+        const units = Array.isArray(pd.units)
+          ? pd.units.map((u) => ({
+              id: u.id || genId(),
+              sem: Number(u.sem) === 2 ? 2 : 1,
+              topik: String(u.topik || ''),
+              tp: String(u.tp || ''),
+              jp: Math.max(0, parseInt(u.jp, 10) || 0),
+              catatan: String(u.catatan || ''),
+            }))
+          : [];
+
+        state.draft = {
+          tahun_ajaran: doc.tahun_ajaran,
+          mapel: doc.mapel || '',
+          fase: doc.fase || inferDefaultFase(window.AppAuth.school?.jenjang),
+          kelas_label: doc.kelas_label || '',
+          jpPerMinggu: Math.max(1, parseInt(pd.jpPerMinggu, 10) || 4),
+          notes: String(pd.notes || ''),
+          units,
+          promes1: sanitizePromesData(doc.promes1_data, 1),
+          promes2: sanitizePromesData(doc.promes2_data, 2),
+        };
+
+        if (![...el.ctxTahunAjaran.options].some((o) => o.value === doc.tahun_ajaran)) {
+          const opt = document.createElement('option');
+          opt.value = doc.tahun_ajaran;
+          opt.textContent = doc.tahun_ajaran;
+          el.ctxTahunAjaran.prepend(opt);
+        }
+        renderAll();
+      }
+
+      function initNewDraft() {
+        const s = window.AppAuth.school;
+        const p = window.AppAuth.profile;
+        const defaultTa = s?.tahun_ajaran_aktif || state.kaldikConfigs.find((c) => c.is_active)?.tahun_ajaran || '2026/2027';
+        const defaultKelas = state.classes[0]?.nama_kelas || '';
+        const defaultFase = state.classes[0]?.fase || inferDefaultFase(s?.jenjang);
+
+        state.activeDocId = null;
+        state.isDirty = false;
+        state.importedFlag = false;
+        state.draft = {
+          tahun_ajaran: defaultTa,
+          mapel: p?.mapel_default || '',
+          fase: defaultFase.startsWith('Fase') ? defaultFase : `Fase ${defaultFase}`,
+          kelas_label: defaultKelas,
+          jpPerMinggu: 4,
+          notes: '',
+          units: [],
+          promes1: createEmptyPromes(1),
+          promes2: createEmptyPromes(2),
+        };
+        renderAll();
+      }
+
+      // -----------------------------------------------------------
+      // RENDER
+      // -----------------------------------------------------------
+      function renderBanners() {
+        const parts = [];
+        if (state.lastErrorMsg) {
+          const isPerm = /permission denied|42501/i.test(state.lastErrorMsg);
+          parts.push(`
+            <div class="pp-banner error">
+              <div style="flex:1; min-width:260px;">
+                <strong>Gagal mengakses data Prota &amp; Promes:</strong> ${esc(state.lastErrorMsg)}
+                ${isPerm ? `<pre>GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.prota_promes TO authenticated;</pre>` : ''}
+              </div>
+              <button type="button" class="btn btn-sm btn-secondary" id="bannerRetryBtn">Coba Lagi</button>
+            </div>`);
+        }
+        if (isLocked()) {
+          parts.push(`
+            <div class="pp-banner locked">
+              <div><strong>Dokumen Terkunci (Fix):</strong> Prota &amp; Promes ini sudah dikonfirmasi Fix dan dapat dibaca Kepala Sekolah. Klik <strong>Buka Revisi</strong> untuk mengedit kembali.</div>
+              <button type="button" class="btn btn-sm btn-secondary" id="bannerUnlockBtn">Buka Revisi</button>
+            </div>`);
+        }
+        el.bannerMount.innerHTML = parts.join('');
+        document.getElementById('bannerRetryBtn')?.addEventListener('click', () => loadAllData(state.activeDocId));
+        document.getElementById('bannerUnlockBtn')?.addEventListener('click', toggleDocStatus);
+      }
+
+      function renderDocList() {
+        el.docCountBadge.textContent = String(state.docs.length);
+        const q = state.docSearch.trim().toLowerCase();
+        const filtered = state.docs.filter((d) => {
+          if (!q) return true;
+          return `${d.mapel} ${d.kelas_label} ${d.fase} ${d.tahun_ajaran}`.toLowerCase().includes(q);
+        });
+
+        if (!filtered.length) {
+          el.docListMount.innerHTML = `<div class="doc-empty">${
+            state.docs.length ? 'Tidak ada dokumen yang cocok.' : 'Belum ada Prota &amp; Promes tersimpan. Tambahkan unit materi lalu klik <strong>Simpan Draft</strong>.'
+          }</div>`;
+          return;
+        }
+
+        el.docListMount.innerHTML = filtered.map((d) => {
+          const units = Array.isArray(d.prota_data?.units) ? d.prota_data.units : [];
+          const jpTotal = units.reduce((s, u) => s + (Number(u.jp) || 0), 0);
+          const active = d.id === state.activeDocId;
+          return `
+            <div class="doc-item ${active ? 'is-active' : ''}" data-doc-id="${esc(d.id)}" role="button" tabindex="0">
+              <div class="doc-item-top">
+                <div class="doc-item-title">${esc(d.mapel)} · ${esc(d.kelas_label)}</div>
+                <span class="mini-chip">${esc(d.fase || 'Fase')}</span>
+              </div>
+              <div class="doc-item-meta">
+                <span>TA ${esc(d.tahun_ajaran)}</span>
+                <span>·</span>
+                <span>${units.length} unit</span>
+                <span>·</span>
+                <span>${jpTotal} JP</span>
+              </div>
+              <div class="doc-item-foot">
+                ${window.AppSuite.docStatusBadge(d.doc_status)}
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      function renderEditorHeader() {
+        const rec = getCurrentRecord();
+        const locked = isLocked();
+        el.editorHeading.textContent = rec ? `${rec.mapel} — ${rec.kelas_label}` : 'Prota & Promes Baru';
+        el.editorSubheading.textContent = rec
+          ? `TA ${rec.tahun_ajaran} · ${rec.fase || '-'} · Diperbarui ${window.AppSuite.formatDateTimeID(rec.updated_at)}`
+          : 'Belum tersimpan di Supabase · Lengkapi Tahun Ajaran, Mapel, dan Kelas lalu klik Simpan Draft.';
+
+        const badges = [];
+        badges.push(rec ? window.AppSuite.docStatusBadge(rec.doc_status) : '<span class="badge badge-draft">Baru</span>');
+        if (state.isDirty) badges.push('<span class="save-pill save-saving">Belum disimpan</span>');
+        if (rec?.imported_from_legacy) badges.push('<span class="mini-chip">Impor Lama</span>');
+        el.statusBadgesMount.innerHTML = badges.join(' ');
+
+        el.ctxTahunAjaran.value = state.draft.tahun_ajaran;
+        el.ctxMapel.value = state.draft.mapel;
+        el.ctxFase.value = state.draft.fase;
+        el.ctxKelas.value = state.draft.kelas_label;
+        el.ctxJpPerMinggu.value = state.draft.jpPerMinggu;
+        el.ctxNotes.value = state.draft.notes;
+
+        [el.ctxTahunAjaran, el.ctxMapel, el.ctxFase, el.ctxKelas, el.ctxJpPerMinggu, el.ctxNotes].forEach((inp) => {
+          inp.disabled = locked;
+        });
+        [el.syncRmeBtn, el.syncKaldikBtn, el.importRpmBtn, el.loadSampleBtn, el.addSem1Btn, el.addSem2Btn, el.autoDistActiveBtn, el.autoDistAllBtn, el.clearGridSemBtn].forEach((btn) => {
+          if (btn) btn.disabled = locked;
+        });
+
+        el.saveBtn.disabled = locked;
+        el.saveBtn.textContent = rec ? (locked ? 'Terkunci (Fix)' : 'Simpan Perubahan') : 'Simpan Draft';
+        el.duplicateBtn.classList.toggle('hidden', !rec);
+        el.deleteBtn.classList.toggle('hidden', !rec || locked);
+        el.toggleFinalBtn.classList.toggle('hidden', !rec);
+        if (rec) {
+          el.toggleFinalBtn.textContent = locked ? 'Buka Revisi (Draft)' : 'Konfirmasi Fix → Kepsek';
+          el.toggleFinalBtn.className = locked ? 'btn btn-sm btn-secondary' : 'btn btn-sm btn-mint';
+        }
+      }
+
+      function renderValidationStrip() {
+        const s1Sum = sumUnitJp(1);
+        const s2Sum = sumUnitJp(2);
+        const r1 = findLinkedRme(1);
+        const r2 = findLinkedRme(2);
+        const t1 = r1 ? calcRmeIntra(r1.doc) : null;
+        const t2 = r2 ? calcRmeIntra(r2.doc) : null;
+
+        const makeBadge = (lbl, cur, target) => {
+          if (target === null) {
+            return `<span class="val-pill val-neutral">${lbl}: ${cur} JP (belum ada RME)</span>`;
+          }
+          const diff = cur - target;
+          const cls = diff === 0 ? 'val-ok' : diff > 0 ? 'val-over' : 'val-warn';
+          const note = diff === 0 ? 'Sesuai RME' : diff > 0 ? `Lebih ${diff} JP` : `Kurang ${Math.abs(diff)} JP`;
+          return `<span class="val-pill ${cls}">${lbl}: ${cur}/${target} JP (${note})</span>`;
+        };
+
+        el.validationBadgesMount.innerHTML =
+          makeBadge('Sem I', s1Sum, t1 ? t1.intraJp : null) +
+          makeBadge('Sem II', s2Sum, t2 ? t2.intraJp : null) +
+          `<span class="val-pill val-neutral">Total Setahun: ${s1Sum + s2Sum} JP</span>`;
+
+        if (r1 || r2) {
+          const tags = [];
+          if (r1) tags.push(`Sem I (${r1.doc.kelas_label}: ${t1.intraJp} JP intra)`);
+          if (r2) tags.push(`Sem II (${r2.doc.kelas_label}: ${t2.intraJp} JP intra)`);
+          const mismatch = (r1 && !r1.exact) || (r2 && !r2.exact);
+          el.rmeLinkStatus.innerHTML = `Acuan RME: <strong>${esc(tags.join(' · '))}</strong>${mismatch ? ' <em>(beda label kelas)</em>' : ''}`;
+        } else {
+          el.rmeLinkStatus.innerHTML = `Belum ada RME cocok untuk mapel ini. <a href="waktu.html" style="color:#047857; font-weight:700;">Buka Alokasi Waktu →</a>`;
+        }
+      }
+
+      function renderProtaTable() {
+        const locked = isLocked();
+        const r1 = findLinkedRme(1);
+        const r2 = findLinkedRme(2);
+        const t1 = r1 ? calcRmeIntra(r1.doc)?.intraJp : null;
+        const t2 = r2 ? calcRmeIntra(r2.doc)?.intraJp : null;
+
+        const buildSemRows = (sem, title, target) => {
+          const list = state.draft.units.filter((u) => Number(u.sem) === sem);
+          const sub = list.reduce((s, u) => s + (Number(u.jp) || 0), 0);
+          const targetTxt = target !== null ? ` · Target RME: ${target} JP` : '';
+          const headerRow = `
+            <tr class="sem-row">
+              <td colspan="5" data-sem-subtotal="${sem}">${esc(title)} — Subtotal: ${sub} JP${esc(targetTxt)}</td>
+              <td style="text-align:center;">
+                <button type="button" class="btn btn-sm btn-secondary" data-add-sem="${sem}" ${locked ? 'disabled' : ''}>+ Unit</button>
+              </td>
+            </tr>`;
+
+          if (!list.length) {
+            return headerRow + `<tr><td colspan="6" style="text-align:center; padding:14px; color:var(--muted);">Belum ada unit materi pada Semester ${sem === 1 ? 'I' : 'II'}. Klik <strong>+ Unit</strong> atau <strong>+ Impor dari Modul RPM</strong>.</td></tr>`;
+          }
+
+          return headerRow + list.map((u, idx) => `
+            <tr data-unit-id="${esc(u.id)}">
+              <td style="text-align:center; font-weight:700;">${idx + 1}</td>
+              <td><input type="text" class="cell-inp is-bold" data-field="topik" value="${esc(u.topik)}" placeholder="Judul unit / bab" ${locked ? 'disabled' : ''}></td>
+              <td><input type="text" class="cell-inp" data-field="tp" value="${esc(u.tp)}" placeholder="Tujuan pembelajaran utama..." ${locked ? 'disabled' : ''}></td>
+              <td style="text-align:center;"><input type="number" class="cell-jp" data-field="jp" min="0" max="200" value="${u.jp}" ${locked ? 'disabled' : ''}></td>
+              <td><input type="text" class="cell-inp" data-field="catatan" value="${esc(u.catatan)}" placeholder="Opsional" ${locked ? 'disabled' : ''}></td>
+              <td style="text-align:center; white-space:nowrap;">
+                <span class="row-actions">
+                  <button type="button" class="icon-btn" data-act="up" title="Geser naik" ${locked || idx === 0 ? 'disabled' : ''}>▲</button>
+                  <button type="button" class="icon-btn" data-act="down" title="Geser turun" ${locked || idx === list.length - 1 ? 'disabled' : ''}>▼</button>
+                  <button type="button" class="icon-btn" data-act="swap" title="Pindah ke Sem ${sem === 1 ? 'II' : 'I'}" ${locked ? 'disabled' : ''}>S${sem === 1 ? '2' : '1'}</button>
+                  <button type="button" class="icon-btn del" data-act="del" title="Hapus unit" ${locked ? 'disabled' : ''}>✕</button>
+                </span>
+              </td>
+            </tr>`).join('');
+        };
+
+        el.protaTbody.innerHTML =
+          buildSemRows(1, 'Semester I (Ganjil) — Juli s.d. Desember', t1) +
+          buildSemRows(2, 'Semester II (Genap) — Januari s.d. Juni', t2);
+      }
+
+      function renderPromesTable(sem) {
+        const months = sem === 1 ? SEM1_MONTHS : SEM2_MONTHS;
+        const pm = getPromes(sem);
+        const units = state.draft.units.filter((u) => Number(u.sem) === sem);
+        const locked = isLocked();
+        const jpCap = Math.max(1, Number(state.draft.jpPerMinggu) || 4);
+        const year = sem === 1 ? parseStartYear(state.draft.tahun_ajaran) : parseStartYear(state.draft.tahun_ajaran) + 1;
+
+        el.promesHeading.textContent = `Program Semester ${sem === 1 ? 'I (Ganjil)' : 'II (Genap)'} — ${sem === 1 ? 'Juli s.d. Desember' : 'Januari s.d. Juni'} ${year}`;
+
+        // Kumpulkan semua kolom minggu
+        const allWeeks = [];
+        months.forEach((mIdx) => {
+          const wc = Math.max(4, Math.min(5, Number(pm.weekCounts[String(mIdx)]) || 4));
+          for (let w = 1; w <= wc; w++) {
+            const key = `${mIdx}_${w}`;
+            allWeeks.push({ mIdx, w, key, flag: pm.flags[key] || '' });
+          }
+        });
+
+        const openWeeksCount = allWeeks.filter((x) => !x.flag).length;
+        const flaggedCount = allWeeks.length - openWeeksCount;
+        const capacityJp = openWeeksCount * jpCap;
+        const unitTargetSum = units.reduce((s, u) => s + (Number(u.jp) || 0), 0);
+        const gridSum = units.reduce((s, u) => {
+          return s + allWeeks.reduce((ws, wk) => ws + (wk.flag ? 0 : (Number(pm.grid[u.id]?.[wk.key]) || 0)), 0);
+        }, 0);
+
+        el.promesStatsBar.innerHTML = `
+          <span class="val-pill val-neutral">Total Pekan: ${allWeeks.length}</span>
+          <span class="val-pill val-ok">Terbuka: ${openWeeksCount} (${capacityJp} JP)</span>
+          <span class="val-pill val-warn">Ditandai: ${flaggedCount}</span>
+          <span class="val-pill ${gridSum === unitTargetSum && unitTargetSum > 0 ? 'val-ok' : gridSum > unitTargetSum ? 'val-over' : 'val-warn'}">
+            Teralokasi: ${gridSum}/${unitTargetSum} JP
+          </span>`;
+
+        // Thead
+        const monthHeaders = months.map((mIdx) => {
+          const wc = Math.max(4, Math.min(5, Number(pm.weekCounts[String(mIdx)]) || 4));
+          return `<th colspan="${wc}">
+            ${MONTH_NAMES[mIdx].slice(0, 3)}
+            <button type="button" class="month-wk-btn" data-toggle-wc="${mIdx}" title="Ubah 4 ↔ 5 minggu" ${locked ? 'disabled' : ''}>${wc}w</button>
+          </th>`;
+        }).join('');
+
+        const weekHeaders = allWeeks.map((wk) => {
+          const hint = state.partialNonEffHints[`${sem}_${wk.key}`] || 0;
+          const lbl = wk.flag ? FLAG_SHORT[wk.flag] || wk.flag.slice(0, 3) : `M${wk.w}`;
+          const tip = wk.flag
+            ? `${MONTH_NAMES[wk.mIdx]} M${wk.w}: ${wk.flag} (klik untuk ubah)`
+            : `${MONTH_NAMES[wk.mIdx]} M${wk.w}${hint ? ` · ${hint} hr non-efektif` : ''} (klik untuk tandai)`;
+          return `<th style="padding:2px;">
+            <button type="button"
+              class="wk-flag-btn ${wk.flag ? `wk-flag-${wk.flag}` : ''}"
+              data-flag-key="${wk.key}"
+              title="${esc(tip)}"
+              ${locked ? 'disabled' : ''}>${esc(lbl)}${!wk.flag && hint ? '<span class="wk-partial-dot"></span>' : ''}</button>
+          </th>`;
+        }).join('');
+
+        el.promesThead.innerHTML = `
+          <tr class="pm-month-row">
+            <th rowspan="2" class="pm-sticky-no">No</th>
+            <th rowspan="2" class="pm-sticky-topic">Lingkup Materi / Unit</th>
+            <th rowspan="2" style="min-width:60px;">JP</th>
+            ${monthHeaders}
+          </tr>
+          <tr>${weekHeaders}</tr>`;
+
+        // Tbody
+        if (!units.length) {
+          el.promesTbody.innerHTML = `<tr><td colspan="${3 + allWeeks.length}" style="padding:22px; color:var(--muted);">Belum ada unit materi pada Semester ${sem === 1 ? 'I' : 'II'}. Tambahkan unit di tab <strong>Program Tahunan (Prota)</strong>.</td></tr>`;
+          el.promesTfoot.innerHTML = '';
+          return;
+        }
+
+        el.promesTbody.innerHTML = units.map((u, idx) => {
+          const rowSum = allWeeks.reduce((s, wk) => s + (wk.flag ? 0 : (Number(pm.grid[u.id]?.[wk.key]) || 0)), 0);
+          const statusCls = rowSum === u.jp ? 'jp-status-ok' : rowSum > u.jp ? 'jp-status-over' : 'jp-status-under';
+          const cells = allWeeks.map((wk) => {
+            if (wk.flag) {
+              return `<td class="pm-blocked" title="${esc(wk.flag)}">—</td>`;
+            }
+            const val = Number(pm.grid[u.id]?.[wk.key] || 0);
+            return `<td style="padding:1px;">
+              <button type="button"
+                class="pm-cell-btn ${val > 0 ? 'has-jp' : ''}"
+                data-cell-unit="${esc(u.id)}"
+                data-cell-key="${wk.key}"
+                title="${esc(u.topik)} · ${MONTH_NAMES[wk.mIdx]} M${wk.w} (${val} JP)"
+                ${locked ? 'disabled' : ''}>${val > 0 ? val : '·'}</button>
+            </td>`;
+          }).join('');
+
+          return `
+            <tr>
+              <td class="pm-sticky-no"><strong>${idx + 1}</strong></td>
+              <td class="pm-sticky-topic" title="${esc(u.tp || u.topik)}"><strong>${esc(u.topik || '(Tanpa judul)')}</strong></td>
+              <td class="${statusCls}" style="white-space:nowrap;">${rowSum}/${u.jp}</td>
+              ${cells}
+            </tr>`;
+        }).join('');
+
+        // Tfoot total JP per minggu
+        const colTotals = allWeeks.map((wk) => {
+          if (wk.flag) return `<td class="pm-blocked" style="font-size:0.65rem;">${esc(FLAG_SHORT[wk.flag] || '—')}</td>`;
+          const sumCol = units.reduce((s, u) => s + (Number(pm.grid[u.id]?.[wk.key]) || 0), 0);
+          const cls = sumCol > jpCap ? 'col-over' : sumCol === jpCap ? 'col-full' : '';
+          return `<td class="${cls}" title="${sumCol} / ${jpCap} JP">${sumCol || ''}</td>`;
+        }).join('');
+
+        el.promesTfoot.innerHTML = `
+          <tr>
+            <td colspan="2" style="text-align:right; padding-right:8px;">Jumlah JP / Pekan (maks ${jpCap}):</td>
+            <td>${gridSum}</td>
+            ${colTotals}
+          </tr>`;
+      }
+
+      function renderActiveTab() {
+        document.querySelectorAll('.view-tab').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.tab === state.activeTab);
+        });
+        if (state.activeTab === 'prota') {
+          el.viewProta.classList.remove('hidden');
+          el.viewPromes.classList.add('hidden');
+          renderProtaTable();
+        } else {
+          el.viewProta.classList.add('hidden');
+          el.viewPromes.classList.remove('hidden');
+          renderPromesTable(state.activeTab === 'promes1' ? 1 : 2);
+        }
+      }
+
+      function renderAll() {
+        renderBanners();
+        renderDocList();
+        renderEditorHeader();
+        renderValidationStrip();
+        renderActiveTab();
+      }
+
+      function markDirty() {
+        if (!state.isDirty) {
+          state.isDirty = true;
+          window.AppSuite.setSaveStatus('saving', 'Belum Disimpan');
+          renderEditorHeader();
+        }
+      }
+
+      function switchTab(tab) {
+        const valid = ['prota', 'promes1', 'promes2'];
+        state.activeTab = valid.includes(tab) ? tab : 'prota';
+        if (window.location.hash !== `#${state.activeTab}`) {
+          try { history.replaceState(null, '', `#${state.activeTab}`); } catch {}
+        }
+        renderActiveTab();
+      }
+
+      // -----------------------------------------------------------
+      // SINKRONISASI RME & KALDIK
+      // -----------------------------------------------------------
+      async function syncFromRme() {
+        if (isLocked()) return;
+        const r1 = findLinkedRme(1);
+        const r2 = findLinkedRme(2);
+        if (!r1 && !r2) {
+          window.AppSuite.toast('Belum ditemukan RME tersimpan untuk Tahun Ajaran & Mapel ini.', 'error', 4500);
+          return;
+        }
+        let updated = false;
+        [1, 2].forEach((sem) => {
+          const found = sem === 1 ? r1 : r2;
+          if (!found) return;
+          const info = calcRmeIntra(found.doc);
+          if (!info) return;
+          if (sem === 1 || !r1) state.draft.jpPerMinggu = info.jp;
+          const pm = getPromes(sem);
+          const months = sem === 1 ? SEM1_MONTHS : SEM2_MONTHS;
+          info.rows.forEach((r, idx) => {
+            const mIdx = r.mIdx !== undefined ? Number(r.mIdx) : months[idx];
+            if (months.includes(mIdx) && Number(r.total) >= 4) {
+              pm.weekCounts[String(mIdx)] = Math.max(4, Math.min(5, Number(r.total)));
+              updated = true;
+            }
+          });
+        });
+        if (updated || r1 || r2) {
+          markDirty();
+          renderAll();
+          window.AppSuite.toast('JP/minggu dan jumlah pekan tiap bulan ditarik dari RME.', 'success');
+        }
+      }
+
+      async function ensureKaldikEvents(configId) {
+        if (state.kaldikEventsCache.has(configId)) return state.kaldikEventsCache.get(configId);
+        const out = [];
+        let from = 0;
+        while (true) {
+          const { data, error } = await window.sb
+            .from('kaldik_events')
+            .select('tanggal, kode, is_libur, sumber')
+            .eq('config_id', configId)
+            .order('tanggal', { ascending: true })
+            .range(from, from + 999);
+          if (error) throw error;
+          if (!data || !data.length) break;
+          out.push(...data);
+          if (data.length < 1000) break;
+          from += 1000;
+        }
+        state.kaldikEventsCache.set(configId, out);
+        return out;
+      }
+
+      async function syncWeekFlagsFromKaldik() {
+        if (isLocked()) return;
+        const cfg = state.kaldikConfigs.find((c) => c.tahun_ajaran === state.draft.tahun_ajaran);
+        if (!cfg) {
+          window.AppSuite.toast(`Kaldik untuk TA ${state.draft.tahun_ajaran} belum tersedia.`, 'error');
+          return;
+        }
+        const ok = await window.AppSuite.confirm(
+          `Perbarui jumlah pekan (4/5 minggu) dan penanda MPLS/STS/SAS/RAPOR/LIBUR dari Kaldik TA ${cfg.tahun_ajaran}? Penanda manual saat ini pada pekan yang cocok akan diperbarui.`,
+          'Tandai Pekan dari Kaldik'
+        );
+        if (!ok) return;
+
+        window.AppSuite.setSaveStatus('saving', 'Membaca Kaldik...');
+        try {
+          state.kaldikEventsCache.delete(cfg.id);
+          const events = await ensureKaldikEvents(cfg.id);
+          const nasMap = new Map();
+          const lokMap = new Map();
+          events.forEach((ev) => {
+            if (ev.sumber === 'nasional') nasMap.set(ev.tanggal, ev);
+            else lokMap.set(ev.tanggal, ev);
+          });
+
+          const y1 = Number(cfg.start_year);
+          const hariKerja = Number(cfg.hari_kerja) === 6 ? 6 : 5;
+          const kodeToFlag = (kode) => {
+            if (kode === 'mpls') return 'MPLS';
+            if (kode === 'sts') return 'STS';
+            if (kode === 'sas') return 'SAS';
+            if (kode === 'rapor') return 'RAPOR';
+            return 'LIBUR';
+          };
+
+          state.partialNonEffHints = {};
+
+          [1, 2].forEach((sem) => {
+            const pm = getPromes(sem);
+            const targetYear = sem === 1 ? y1 : y1 + 1;
+            const months = sem === 1 ? SEM1_MONTHS : SEM2_MONTHS;
+            const sStart = sem === 1 ? cfg.semester1_start : cfg.semester2_start;
+            const sEnd = sem === 1 ? cfg.semester1_end : cfg.semester2_end;
+            const nextFlags = {};
+
+            months.forEach((mIdx) => {
+              const totalDays = new Date(targetYear, mIdx + 1, 0).getDate();
+              const firstDow = new Date(targetYear, mIdx, 1).getDay();
+              const wc = Math.max(4, Math.min(5, Math.ceil((totalDays + firstDow) / 7) - 1));
+              pm.weekCounts[String(mIdx)] = wc;
+
+              const buckets = Array.from({ length: wc }, () => ({ workDays: 0, nonEffDays: 0, counts: {} }));
+              for (let d = 1; d <= totalDays; d++) {
+                const ds = toISO(targetYear, mIdx + 1, d);
+                const dow = new Date(targetYear, mIdx, d).getDay();
+                const isWeekend = dow === 0 || (hariKerja === 5 && dow === 6);
+                if (isWeekend) continue;
+
+                const wIdx = Math.min(wc - 1, Math.floor((d - 1) / 7));
+                const b = buckets[wIdx];
+                b.workDays++;
+
+                const outside = Boolean((sStart && ds < sStart) || (sEnd && ds > sEnd));
+                const nas = nasMap.get(ds);
+                const lok = lokMap.get(ds);
+                const nonEff = Boolean((nas && nas.is_libur) || (lok && lok.is_libur) || outside);
+                if (nonEff) {
+                  b.nonEffDays++;
+                  const flag = outside ? 'LIBUR' : kodeToFlag((lok && lok.is_libur ? lok.kode : nas?.kode) || 'libur_nas');
+                  b.counts[flag] = (b.counts[flag] || 0) + 1;
+                }
+              }
+
+              buckets.forEach((b, wIdx) => {
+                const key = `${mIdx}_${wIdx + 1}`;
+                if (b.workDays > 0 && b.nonEffDays >= Math.ceil(b.workDays * 0.5)) {
+                  const dominant = Object.entries(b.counts).sort((a, c) => c[1] - a[1])[0]?.[0] || 'LIBUR';
+                  nextFlags[key] = dominant;
+                } else if (b.nonEffDays > 0) {
+                  state.partialNonEffHints[`${sem}_${key}`] = b.nonEffDays;
+                }
+              });
+            });
+
+            pm.flags = nextFlags;
+          });
+
+          markDirty();
+          renderAll();
+          window.AppSuite.toast('Penanda pekan non-efektif berhasil diperbarui dari Kaldik.', 'success');
+        } catch (err) {
+          console.error(err);
+          window.AppSuite.setSaveStatus('error');
+          window.AppSuite.toast('Gagal membaca Kaldik: ' + err.message, 'error', 5000);
+        }
+      }
+
+      // -----------------------------------------------------------
+      // DISTRIBUSI OTOMATIS JP KE PROMES
+      // -----------------------------------------------------------
+      function autoDistribute(sems) {
+        if (isLocked()) return;
+        const jpCap = Math.max(1, Number(state.draft.jpPerMinggu) || 4);
+        const warnings = [];
+
+        sems.forEach((sem) => {
+          const pm = getPromes(sem);
+          const months = sem === 1 ? SEM1_MONTHS : SEM2_MONTHS;
+          const openWeeks = [];
+          months.forEach((mIdx) => {
+            const wc = Math.max(4, Math.min(5, Number(pm.weekCounts[String(mIdx)]) || 4));
+            for (let w = 1; w <= wc; w++) {
+              const key = `${mIdx}_${w}`;
+              if (!pm.flags[key]) openWeeks.push({ key, cap: jpCap });
+            }
+          });
+
+          const units = state.draft.units.filter((u) => Number(u.sem) === sem);
+          const nextGrid = {};
+          let wPtr = 0;
+          let unplaced = 0;
+
+          units.forEach((u) => {
+            nextGrid[u.id] = {};
+            let rem = Math.max(0, Number(u.jp) || 0);
+            while (rem > 0 && wPtr < openWeeks.length) {
+              const wk = openWeeks[wPtr];
+              const take = Math.min(rem, wk.cap);
+              if (take > 0) {
+                nextGrid[u.id][wk.key] = take;
+                wk.cap -= take;
+                rem -= take;
+              }
+              if (wk.cap <= 0) wPtr++;
+            }
+            if (rem > 0) unplaced += rem;
+          });
+
+          pm.grid = nextGrid;
+          if (unplaced > 0) warnings.push(`Sem ${sem === 1 ? 'I' : 'II'}: ${unplaced} JP tidak cukup ruang di pekan terbuka`);
+        });
+
+        markDirty();
+        renderActiveTab();
+        if (warnings.length) {
+          window.AppSuite.toast(`Distribusi selesai dengan catatan — ${warnings.join('; ')}.`, 'info', 5500);
+        } else {
+          window.AppSuite.toast('JP berhasil didistribusikan otomatis ke pekan efektif!', 'success');
+        }
+      }
+
+      // -----------------------------------------------------------
+      // IMPOR TOPIK DARI MODUL RPM (rpm_documents)
+      // -----------------------------------------------------------
+      async function openImportRpmModal() {
+        if (isLocked()) return;
+        el.modalTitle.textContent = 'Impor Unit dari Modul RPM';
+        el.modalBody.innerHTML = `<p class="muted">Memuat daftar Modul RPM Anda...</p>`;
+        el.modal.classList.remove('hidden');
+
+        try {
+          const { data, error } = await window.sb
+            .from('rpm_documents')
+            .select('id, tahun_ajaran, semester, mapel, kelas_label, judul_materi, payload, doc_status')
+            .eq('user_id', state.userId)
+            .order('updated_at', { ascending: false })
+            .limit(50);
+          if (error) throw error;
+
+          if (!data || !data.length) {
+            el.modalBody.innerHTML = `
+              <p class="muted">Belum ada dokumen Modul RPM tersimpan di akun Anda. Buat dulu di halaman <a href="modul.html" style="color:#047857; font-weight:700;">Modul RPM</a>.</p>
+              <div class="modal-actions"><button type="button" class="btn btn-secondary" data-close-modal>Tutup</button></div>`;
+            return;
+          }
+
+          const parseMinutes = (durStr) => {
+            const m = String(durStr || '').match(/(\d+)\s*[x×]\s*(\d+)/i);
+            if (m) return Number(m[1]) * Number(m[2]);
+            const single = String(durStr || '').match(/(\d+)/);
+            return single ? Number(single[1]) : 80;
+          };
+
+          const estimateJp = (row) => {
+            const p = row.payload || {};
+            const list = Array.isArray(p.pertemuanList) ? p.pertemuanList : (Array.isArray(p.pertemuan) ? p.pertemuan : []);
+            if (!list.length) return 8;
+            const totalJp = list.reduce((s, item) => s + Math.max(1, Math.round(parseMinutes(item?.durasi) / 40)), 0);
+            return Math.max(2, totalJp);
+          };
+
+          el.modalBody.innerHTML = `
+            <p class="muted" style="margin:0 0 6px;">Centang Modul RPM yang ingin ditambahkan ke tabel Prota:</p>
+            <form id="rpmPickForm">
+              <div class="rpm-pick-list">
+                ${data.map((r) => {
+                  const jp = estimateJp(r);
+                  return `
+                    <label class="rpm-pick-item">
+                      <input type="checkbox" name="rpm_id" value="${esc(r.id)}">
+                      <div>
+                        <strong style="font-size:0.86rem;">${esc(r.judul_materi || '(Tanpa Judul)')}</strong>
+                        <div class="muted" style="font-size:0.75rem;">
+                          ${esc(r.mapel || '-')} · ${esc(r.kelas_label || '-')} · TA ${esc(r.tahun_ajaran || '-')} · Sem ${r.semester === 2 ? 'II' : 'I'} · ~${jp} JP
+                        </div>
+                      </div>
+                    </label>`;
+                }).join('')}
+              </div>
+              <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" data-close-modal>Batal</button>
+                <button type="submit" class="btn btn-mint">Impor Terpilih</button>
+              </div>
+            </form>`;
+
+          document.getElementById('rpmPickForm').addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            const checked = [...ev.target.querySelectorAll('input[name="rpm_id"]:checked')].map((i) => i.value);
+            if (!checked.length) {
+              window.AppSuite.toast('Pilih minimal satu Modul RPM.', 'error');
+              return;
+            }
+            checked.forEach((id) => {
+              const r = data.find((x) => x.id === id);
+              if (!r) return;
+              const p = r.payload || {};
+              const rawTp = String(p.tujuanPembelajaran || p.tp || '').split('\n')[0] || '';
+              const tp = rawTp.replace(/^\d+[\.\)]\s*/, '').trim() || `Memahami ${r.judul_materi}.`;
+              state.draft.units.push({
+                id: genId(),
+                sem: Number(r.semester) === 2 ? 2 : 1,
+                topik: String(r.judul_materi || 'Unit RPM').trim(),
+                tp,
+                jp: estimateJp(r),
+                catatan: 'Dari Modul RPM',
+              });
+            });
+            el.modal.classList.add('hidden');
+            markDirty();
+            switchTab('prota');
+            renderAll();
+            window.AppSuite.toast(`${checked.length} unit berhasil diimpor dari Modul RPM.`, 'success');
+          });
+        } catch (err) {
+          el.modalBody.innerHTML = `<p style="color:#b91c1c;">Gagal memuat Modul RPM: ${esc(err.message)}</p>
+            <div class="modal-actions"><button type="button" class="btn btn-secondary" data-close-modal>Tutup</button></div>`;
+        }
+      }
+
+      // -----------------------------------------------------------
+      // SIMPAN, STATUS FIX, HAPUS, DUPLIKAT
+      // -----------------------------------------------------------
+      async function saveCurrentDoc() {
+        if (isLocked()) return;
+        const ta = state.draft.tahun_ajaran.trim();
+        const mapel = state.draft.mapel.trim();
+        const fase = state.draft.fase.trim() || 'Fase D';
+        const kelas = state.draft.kelas_label.trim();
+
+        if (!ta || !mapel || !kelas) {
+          window.AppSuite.toast('Tahun Ajaran, Mata Pelajaran, dan Kelas wajib diisi.', 'error');
+          if (!mapel) el.ctxMapel.focus();
+          else if (!kelas) el.ctxKelas.focus();
+          return;
+        }
+
+        const now = new Date().toISOString();
+        const protaPayload = {
+          jpPerMinggu: Math.max(1, Number(state.draft.jpPerMinggu) || 4),
+          notes: state.draft.notes.trim(),
+          units: state.draft.units,
+        };
+
+        el.saveBtn.disabled = true;
+        window.AppSuite.setSaveStatus('saving');
+
+        try {
+          let savedRow = null;
+          if (state.activeDocId) {
+            const { data, error } = await window.sb
+              .from('prota_promes')
+              .update({
+                tahun_ajaran: ta,
+                mapel,
+                fase,
+                kelas_label: kelas,
+                prota_data: protaPayload,
+                promes1_data: state.draft.promes1,
+                promes2_data: state.draft.promes2,
+                updated_at: now,
+              })
+              .eq('id', state.activeDocId)
+              .eq('user_id', state.userId)
+              .select('*')
+              .single();
+            if (error) throw error;
+            savedRow = data;
+          } else {
+            const { data, error } = await window.sb
+              .from('prota_promes')
+              .upsert({
+                user_id: state.userId,
+                tahun_ajaran: ta,
+                mapel,
+                fase,
+                kelas_label: kelas,
+                prota_data: protaPayload,
+                promes1_data: state.draft.promes1,
+                promes2_data: state.draft.promes2,
+                doc_status: 'draft',
+                imported_from_legacy: state.importedFlag,
+                updated_at: now,
+              }, { onConflict: 'user_id,tahun_ajaran,mapel,kelas_label' })
+              .select('*')
+              .single();
+            if (error) throw error;
+            savedRow = data;
+          }
+
+          state.isDirty = false;
+          state.activeDocId = savedRow.id;
+          state.importedFlag = Boolean(savedRow.imported_from_legacy);
+          const idx = state.docs.findIndex((d) => d.id === savedRow.id);
+          if (idx >= 0) state.docs[idx] = savedRow;
+          else state.docs.unshift(savedRow);
+
+          window.AppSuite.setSaveStatus('saved');
+          window.AppSuite.toast(`Prota & Promes ${mapel} · ${kelas} tersimpan.`, 'success');
+          renderAll();
+        } catch (err) {
+          console.error(err);
+          window.AppSuite.setSaveStatus('error');
+          if (err.code === '23505') {
+            window.AppSuite.toast('Kombinasi TA, Mapel, dan Kelas tersebut sudah ada. Pilih dari daftar di kiri.', 'error', 5000);
+          } else {
+            state.lastErrorMsg = err.message || String(err);
+            renderBanners();
+            window.AppSuite.toast('Gagal menyimpan: ' + err.message, 'error', 5000);
+          }
+        } finally {
+          el.saveBtn.disabled = isLocked();
+        }
+      }
+
+      async function toggleDocStatus() {
+        const rec = getCurrentRecord();
+        if (!rec) return;
+        if (state.isDirty && rec.doc_status === 'draft') {
+          window.AppSuite.toast('Simpan perubahan terlebih dahulu sebelum mengonfirmasi Fix.', 'error');
+          return;
+        }
+        const nextStatus = rec.doc_status === 'final' ? 'draft' : 'final';
+        try {
+          const updated = await window.AppSuite.setDocumentStatus('prota_promes', rec.id, nextStatus);
+          if (!updated) return;
+          rec.doc_status = updated.doc_status;
+          rec.finalized_at = updated.finalized_at;
+          renderAll();
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      async function deleteCurrentDraft() {
+        const rec = getCurrentRecord();
+        if (!rec || rec.doc_status === 'final') return;
+        const ok = await window.AppSuite.confirm(
+          `Hapus draft Prota & Promes "${rec.mapel} · ${rec.kelas_label} (TA ${rec.tahun_ajaran})"?`,
+          'Hapus Draft'
+        );
+        if (!ok) return;
+        window.AppSuite.setSaveStatus('saving');
+        try {
+          const { error } = await window.sb
+            .from('prota_promes')
+            .delete()
+            .eq('id', rec.id)
+            .eq('user_id', state.userId);
+          if (error) throw error;
+          state.docs = state.docs.filter((d) => d.id !== rec.id);
+          window.AppSuite.setSaveStatus('saved');
+          window.AppSuite.toast('Draft berhasil dihapus.', 'success');
+          if (state.docs.length) loadRecordIntoEditor(state.docs[0]);
+          else initNewDraft();
+        } catch (err) {
+          window.AppSuite.setSaveStatus('error');
+          window.AppSuite.toast('Gagal menghapus: ' + err.message, 'error');
+        }
+      }
+
+      function openDuplicateModal() {
+        const rec = getCurrentRecord();
+        if (!rec) return;
+        el.modalTitle.textContent = 'Duplikat Prota & Promes';
+        el.modalBody.innerHTML = `
+          <form id="dupForm" class="form-grid">
+            <label>Tahun Ajaran
+              <input name="tahun_ajaran" required value="${esc(state.draft.tahun_ajaran)}">
+            </label>
+            <label>Fase
+              <select name="fase">
+                ${['Fase A', 'Fase B', 'Fase C', 'Fase D', 'Fase E', 'Fase F'].map((f) => `<option value="${f}" ${state.draft.fase === f ? 'selected' : ''}>${f}</option>`).join('')}
+              </select>
+            </label>
+            <label class="full-col">Mata Pelajaran
+              <input name="mapel" required value="${esc(state.draft.mapel)}">
+            </label>
+            <label class="full-col">Kelas / Rombel Baru
+              <input name="kelas_label" list="classOptionsList" required placeholder="Mis. Kelas 8B">
+            </label>
+            <div class="modal-actions full-col">
+              <button type="button" class="btn btn-secondary" data-close-modal>Batal</button>
+              <button type="submit" class="btn btn-mint" id="dupSubmitBtn">Buat Salinan (Draft)</button>
+            </div>
+          </form>`;
+        el.modal.classList.remove('hidden');
+
+        document.getElementById('dupForm').addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const btn = document.getElementById('dupSubmitBtn');
+          btn.disabled = true;
+          try {
+            const { data, error } = await window.sb.from('prota_promes').insert({
+              user_id: state.userId,
+              tahun_ajaran: String(fd.get('tahun_ajaran')).trim(),
+              fase: String(fd.get('fase')).trim(),
+              mapel: String(fd.get('mapel')).trim(),
+              kelas_label: String(fd.get('kelas_label')).trim(),
+              prota_data: {
+                jpPerMinggu: state.draft.jpPerMinggu,
+                notes: state.draft.notes.trim(),
+                units: state.draft.units,
+              },
+              promes1_data: state.draft.promes1,
+              promes2_data: state.draft.promes2,
+              doc_status: 'draft',
+            }).select('*').single();
+            if (error) {
+              if (error.code === '23505') throw new Error('Kombinasi TA, Mapel, dan Kelas tersebut sudah ada.');
+              throw error;
+            }
+            state.docs.unshift(data);
+            el.modal.classList.add('hidden');
+            loadRecordIntoEditor(data);
+            window.AppSuite.toast('Salinan Prota & Promes dibuat sebagai Draft.', 'success');
+          } catch (err) {
+            window.AppSuite.toast('Gagal menduplikat: ' + err.message, 'error', 5000);
+            btn.disabled = false;
+          }
+        });
+      }
+
+      // -----------------------------------------------------------
+      // IMPOR DRAFT LAMA (generator_rpm_suite_state_v2)
+      // -----------------------------------------------------------
+      window.onOpenLegacyImport = async function () {
+        const raw = localStorage.getItem(window.APP_CONFIG.legacyStorageKey);
+        if (!raw) {
+          window.AppSuite.showLegacySummaryModal();
+          return;
+        }
+        let parsed = null;
+        try { parsed = JSON.parse(raw); } catch {
+          window.AppSuite.showLegacySummaryModal();
+          return;
+        }
+
+        const legUnits = Array.isArray(parsed.protaUnits) ? parsed.protaUnits : (Array.isArray(parsed.prota?.units) ? parsed.prota.units : []);
+        const legFlags = parsed.promesWeekFlags || {};
+        const legGrid = parsed.promesGrid || {};
+        if (!legUnits.length) {
+          window.AppSuite.showLegacySummaryModal();
+          return;
+        }
+
+        const ok = await window.AppSuite.confirm(
+          `Ditemukan ${legUnits.length} unit Prota & data Promes dari versi lama di browser ini. Muat ke editor saat ini sebagai Draft? (Klik Simpan Draft setelah selesai mengecek.)`,
+          'Impor Prota & Promes Lama'
+        );
+        if (!ok) return;
+
+        const cleanUnits = legUnits.map((u) => ({
+          id: u.id || genId(),
+          sem: Number(u.sem) === 2 ? 2 : 1,
+          topik: String(u.topik || ''),
+          tp: String(u.tp || ''),
+          jp: Math.max(0, parseInt(u.jp, 10) || 0),
+          catatan: String(u.catatan || ''),
+        }));
+        const s1Ids = new Set(cleanUnits.filter((u) => u.sem === 1).map((u) => u.id));
+        const s2Ids = new Set(cleanUnits.filter((u) => u.sem === 2).map((u) => u.id));
+        const grid1 = {};
+        const grid2 = {};
+        Object.entries(legGrid).forEach(([uId, cellMap]) => {
+          if (s1Ids.has(uId)) grid1[uId] = { ...cellMap };
+          if (s2Ids.has(uId)) grid2[uId] = { ...cellMap };
+        });
+
+        state.activeDocId = null;
+        state.importedFlag = true;
+        state.isDirty = true;
+        state.draft.units = cleanUnits;
+        state.draft.jpPerMinggu = Math.max(1, parseInt(parsed.rmeState?.jpPerMinggu, 10) || state.draft.jpPerMinggu || 4);
+        state.draft.promes1 = sanitizePromesData({ weekCounts: createDefaultWeekCounts(1), flags: legFlags[1] || {}, grid: grid1 }, 1);
+        state.draft.promes2 = sanitizePromesData({ weekCounts: createDefaultWeekCounts(2), flags: legFlags[2] || {}, grid: grid2 }, 2);
+        renderAll();
+        window.AppSuite.toast('Data Prota & Promes lama dimuat ke editor. Lengkapi konteks lalu klik Simpan Draft.', 'success', 5000);
+      };
+
+      // -----------------------------------------------------------
+      // EKSPOR CSV, CETAK PDF & WORD (.DOC)
+      // -----------------------------------------------------------
+      function exportCsv() {
+        const cell = (v) => {
+          const s = String(v ?? '');
+          return /[",;\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        };
+        const lines = [];
+        let filename = '';
+        const slugMapel = (state.draft.mapel || 'Mapel').replace(/\s+/g, '_');
+        const slugTa = state.draft.tahun_ajaran.replace(/\//g, '_');
+
+        if (state.activeTab === 'prota') {
+          lines.push('Semester,No,Lingkup Materi,Tujuan Pembelajaran,Alokasi JP,Catatan');
+          [1, 2].forEach((sem) => {
+            state.draft.units.filter((u) => Number(u.sem) === sem).forEach((u, i) => {
+              lines.push([`Sem ${sem === 1 ? 'I' : 'II'}`, i + 1, u.topik, u.tp, u.jp, u.catatan || ''].map(cell).join(','));
+            });
+          });
+          filename = `PROTA_${slugMapel}_${slugTa}.csv`;
+        } else {
+          const sem = getActiveSem();
+          const pm = getPromes(sem);
+          const months = sem === 1 ? SEM1_MONTHS : SEM2_MONTHS;
+          const wks = [];
+          months.forEach((m) => {
+            const wc = Math.max(4, Math.min(5, Number(pm.weekCounts[String(m)]) || 4));
+            for (let w = 1; w <= wc; w++) wks.push({ m, w, key: `${m}_${w}`, flag: pm.flags[`${m}_${w}`] || '' });
+          });
+          lines.push(['No', 'Materi/Unit', 'Target JP', 'Total Alokasi', ...wks.map((x) => `${MONTH_NAMES[x.m].slice(0, 3)} M${x.w}${x.flag ? ` (${x.flag})` : ''}`)].map(cell).join(','));
+          state.draft.units.filter((u) => Number(u.sem) === sem).forEach((u, i) => {
+            const rowSum = wks.reduce((s, x) => s + (x.flag ? 0 : (Number(pm.grid[u.id]?.[x.key]) || 0)), 0);
+            lines.push([i + 1, u.topik, u.jp, rowSum, ...wks.map((x) => x.flag ? x.flag : (Number(pm.grid[u.id]?.[x.key]) || ''))].map(cell).join(','));
+          });
+          filename = `PROMES_${sem}_${slugMapel}_${slugTa}.csv`;
+        }
+
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      async function buildExportHeader(title, assets) {
+        const s = window.AppAuth.school || {};
+        return `
+          <table width="100%" style="border-collapse:collapse; border-bottom:2.5px solid #064e3b; margin-bottom:8px;">
+            <tr>
+              <td style="width:58px; text-align:left; vertical-align:middle; padding-bottom:4px;">
+                ${assets.logoPemda ? `<img src="${esc(assets.logoPemda)}" style="height:44px; max-width:54px; object-fit:contain;">` : ''}
+              </td>
+              <td style="text-align:center; vertical-align:middle; padding-bottom:4px;">
+                ${s.instansi_induk ? `<div style="font-size:8pt; font-weight:bold; text-transform:uppercase;">${esc(s.instansi_induk)}</div>` : ''}
+                <div style="font-size:12pt; font-weight:bold; color:#064e3b;">${esc(title)}</div>
+                <div style="font-size:8.5pt;"><b>${esc(s.nama_sekolah || 'Sekolah')}</b>${s.alamat ? ` · ${esc(s.alamat)}` : ''}</div>
+              </td>
+              <td style="width:58px; text-align:right; vertical-align:middle; padding-bottom:4px;">
+                ${assets.logoSekolah ? `<img src="${esc(assets.logoSekolah)}" style="height:44px; max-width:54px; object-fit:contain;">` : ''}
+              </td>
+            </tr>
+          </table>
+          <table width="100%" style="border-collapse:collapse; font-size:8.4pt; margin-bottom:8px;">
+            <tr>
+              <td style="width:17%; padding:1.5px 0;"><b>Mata Pelajaran</b></td>
+              <td style="width:33%; padding:1.5px 0;">: ${esc(state.draft.mapel || '-')}</td>
+              <td style="width:17%; padding:1.5px 0;"><b>Tahun Ajaran</b></td>
+              <td style="width:33%; padding:1.5px 0;">: ${esc(state.draft.tahun_ajaran)}</td>
+            </tr>
+            <tr>
+              <td style="padding:1.5px 0;"><b>Fase / Kelas</b></td>
+              <td style="padding:1.5px 0;">: ${esc(state.draft.fase)} / ${esc(state.draft.kelas_label || '-')}</td>
+              <td style="padding:1.5px 0;"><b>Alokasi JP</b></td>
+              <td style="padding:1.5px 0;">: ${state.draft.jpPerMinggu} JP / minggu</td>
+            </tr>
+          </table>`;
+      }
+
+      function buildExportSignature(assets) {
+        const s = window.AppAuth.school || {};
+        const p = window.AppAuth.profile || {};
+        return `
+          <table width="100%" style="border-collapse:collapse; margin-top:16px; font-size:8.5pt;">
+            <tr>
+              <td style="width:50%; text-align:center; vertical-align:top;">
+                <div>Mengetahui,</div>
+                <div><b>Kepala Sekolah</b></div>
+                <div style="height:50px; display:flex; align-items:center; justify-content:center;">
+                  ${assets.ttdKepsek ? `<img src="${esc(assets.ttdKepsek)}" style="max-height:46px; object-fit:contain;">` : ''}
+                </div>
+                <div><b><u>${esc(s.nama_kepsek || '................................')}</u></b></div>
+                <div>NIP. ${esc(s.nip_kepsek || '-')}</div>
+              </td>
+              <td style="width:50%; text-align:center; vertical-align:top;">
+                <div>${esc(s.kabupaten_kota || '.................')}, ${esc(todayLabelID())}</div>
+                <div><b>Guru Mata Pelajaran</b></div>
+                <div style="height:50px; display:flex; align-items:center; justify-content:center;">
+                  ${assets.ttdGuru ? `<img src="${esc(assets.ttdGuru)}" style="max-height:46px; object-fit:contain;">` : ''}
+                </div>
+                <div><b><u>${esc(window.AppAuth.formatGuruName(p))}</u></b></div>
+                <div>NIP/NUPTK. ${esc(p.nip_nuptk || '-')}</div>
+              </td>
+            </tr>
+          </table>`;
+      }
+
+      async function loadPrintAssets() {
+        const s = window.AppAuth.school || {};
+        const p = window.AppAuth.profile || {};
+        const [ttdKepsek, ttdGuru] = await Promise.all([
+          s.ttd_kepsek_path ? window.AppAuth.getSignatureSignedUrl(s.ttd_kepsek_path) : Promise.resolve(''),
+          p.ttd_path ? window.AppAuth.getSignatureSignedUrl(p.ttd_path) : Promise.resolve(''),
+        ]);
+        return {
+          logoPemda: s.logo_pemda_path ? window.AppAuth.getBrandingUrl(s.logo_pemda_path) : '',
+          logoSekolah: s.logo_sekolah_path ? window.AppAuth.getBrandingUrl(s.logo_sekolah_path) : '',
+          ttdKepsek,
+          ttdGuru,
+        };
+      }
+
+      async function buildProtaSectionHtml(assets) {
+        const header = await buildExportHeader('PROGRAM TAHUNAN (PROTA)', assets);
+        const rowsHtml = [1, 2].map((sem) => {
+          const list = state.draft.units.filter((u) => Number(u.sem) === sem);
+          const sub = list.reduce((s, u) => s + (Number(u.jp) || 0), 0);
+          return `
+            <tr bgcolor="#ecfdf5" style="background:#ecfdf5; font-weight:bold; color:#064e3b;">
+              <td colspan="5" style="border:1px solid #94a3b8; padding:5px 7px;">Semester ${sem === 1 ? 'I (Ganjil)' : 'II (Genap)'} — Subtotal: ${sub} JP</td>
+            </tr>` + (list.length
+              ? list.map((u, i) => `
+                  <tr>
+                    <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">${i + 1}</td>
+                    <td style="border:1px solid #cbd5e1; padding:4px 6px; font-weight:bold;">${esc(u.topik)}</td>
+                    <td style="border:1px solid #cbd5e1; padding:4px 6px;">${esc(u.tp)}</td>
+                    <td style="border:1px solid #cbd5e1; padding:4px; text-align:center; font-weight:bold;">${u.jp} JP</td>
+                    <td style="border:1px solid #cbd5e1; padding:4px 6px;">${esc(u.catatan || '')}</td>
+                  </tr>`).join('')
+              : `<tr><td colspan="5" style="border:1px solid #cbd5e1; padding:6px; text-align:center; color:#64748b;">Belum ada unit materi.</td></tr>`);
+        }).join('');
+
+        return `
+          <div style="font-family:Calibri, Arial, sans-serif; color:#0f172a; font-size:8.8pt;">
+            ${header}
+            <table width="100%" style="border-collapse:collapse; font-size:8.5pt;">
+              <thead>
+                <tr bgcolor="#064e3b" style="background:#064e3b; color:#ecfdf5;">
+                  <th style="border:1px solid #022c22; padding:5px; width:5%;">No</th>
+                  <th style="border:1px solid #022c22; padding:5px; text-align:left; width:25%;">Lingkup Materi / Unit</th>
+                  <th style="border:1px solid #022c22; padding:5px; text-align:left;">Tujuan Pembelajaran Utama</th>
+                  <th style="border:1px solid #022c22; padding:5px; width:10%;">Alokasi</th>
+                  <th style="border:1px solid #022c22; padding:5px; width:14%; text-align:left;">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+                <tr bgcolor="#f0fdf4" style="background:#f0fdf4; font-weight:bold;">
+                  <td colspan="3" style="border:1px solid #94a3b8; padding:5px 7px; text-align:right;">Total Alokasi JP Setahun</td>
+                  <td style="border:1px solid #94a3b8; padding:5px; text-align:center;">${sumUnitJp(1) + sumUnitJp(2)} JP</td>
+                  <td style="border:1px solid #94a3b8; padding:5px;"></td>
+                </tr>
+              </tbody>
+            </table>
+            ${state.draft.notes.trim() ? `<div style="margin-top:8px; padding:6px 8px; border:1px solid #cbd5e1; background:#f8fafc; font-size:8pt;"><b>Catatan:</b> ${esc(state.draft.notes.trim())}</div>` : ''}
+            ${buildExportSignature(assets)}
+          </div>`;
+      }
+
+      async function buildPromesSectionHtml(sem, assets) {
+        const pm = getPromes(sem);
+        const months = sem === 1 ? SEM1_MONTHS : SEM2_MONTHS;
+        const units = state.draft.units.filter((u) => Number(u.sem) === sem);
+        const year = sem === 1 ? parseStartYear(state.draft.tahun_ajaran) : parseStartYear(state.draft.tahun_ajaran) + 1;
+        const header = await buildExportHeader(`PROGRAM SEMESTER ${sem === 1 ? 'I (GANJIL)' : 'II (GENAP)'} — ${year}`, assets);
+
+        const wks = [];
+        const mh = months.map((m) => {
+          const wc = Math.max(4, Math.min(5, Number(pm.weekCounts[String(m)]) || 4));
+          for (let w = 1; w <= wc; w++) wks.push({ m, w, key: `${m}_${w}`, flag: pm.flags[`${m}_${w}`] || '' });
+          return `<th colspan="${wc}" style="border:1px solid #022c22; padding:3px 2px; text-align:center;">${MONTH_NAMES[m].slice(0, 3)}</th>`;
+        }).join('');
+
+        const wh = wks.map((x) => {
+          const bg = x.flag ? FLAG_BG[x.flag] || '#fecaca' : '#ecfdf5';
+          const col = x.flag ? FLAG_TEXT[x.flag] || '#991b1b' : '#064e3b';
+          const lbl = x.flag ? (FLAG_SHORT[x.flag] || x.flag.slice(0, 3)) : `M${x.w}`;
+          return `<th bgcolor="${bg}" style="border:1px solid #94a3b8; background:${bg}; color:${col}; padding:2px 1px; font-size:6.2pt;">${esc(lbl)}</th>`;
+        }).join('');
+
+        const body = units.map((u, idx) => {
+          const rowSum = wks.reduce((s, x) => s + (x.flag ? 0 : (Number(pm.grid[u.id]?.[x.key]) || 0)), 0);
+          const cells = wks.map((x) => {
+            if (x.flag) return `<td bgcolor="#fef2f2" style="border:1px solid #cbd5e1; background:#fef2f2; color:#b91c1c; text-align:center; font-size:6.5pt;">—</td>`;
+            const val = Number(pm.grid[u.id]?.[x.key] || 0);
+            return `<td ${val > 0 ? 'bgcolor="#d1fae5"' : ''} style="border:1px solid #cbd5e1; text-align:center; font-size:7pt; ${val > 0 ? 'background:#d1fae5; color:#064e3b; font-weight:bold;' : ''}">${val > 0 ? val : ''}</td>`;
+          }).join('');
+          return `
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:3px 2px; text-align:center;">${idx + 1}</td>
+              <td style="border:1px solid #cbd5e1; padding:3px 5px; font-weight:bold;">${esc(u.topik)}</td>
+              <td style="border:1px solid #cbd5e1; padding:3px 2px; text-align:center; font-weight:bold;">${rowSum}/${u.jp}</td>
+              ${cells}
+            </tr>`;
+        }).join('');
+
+        const footCells = wks.map((x) => {
+          if (x.flag) return `<td bgcolor="#fef2f2" style="border:1px solid #94a3b8; background:#fef2f2; text-align:center; font-size:6pt;">${esc(FLAG_SHORT[x.flag] || '—')}</td>`;
+          const colSum = units.reduce((s, u) => s + (Number(pm.grid[u.id]?.[x.key]) || 0), 0);
+          return `<td style="border:1px solid #94a3b8; text-align:center; font-size:6.8pt; font-weight:bold;">${colSum || ''}</td>`;
+        }).join('');
+        const grandSum = units.reduce((s, u) => s + wks.reduce((ws, x) => ws + (x.flag ? 0 : (Number(pm.grid[u.id]?.[x.key]) || 0)), 0), 0);
+
+        return `
+          <div style="font-family:Calibri, Arial, sans-serif; color:#0f172a; font-size:7.6pt;">
+            ${header}
+            <table width="100%" style="border-collapse:collapse; font-size:7pt;">
+              <thead>
+                <tr bgcolor="#064e3b" style="background:#064e3b; color:#ecfdf5;">
+                  <th rowspan="2" style="border:1px solid #022c22; padding:3px 2px; width:24px;">No</th>
+                  <th rowspan="2" style="border:1px solid #022c22; padding:3px 5px; text-align:left; width:165px;">Lingkup Materi / Unit</th>
+                  <th rowspan="2" style="border:1px solid #022c22; padding:3px 2px; width:40px;">JP</th>
+                  ${mh}
+                </tr>
+                <tr>${wh}</tr>
+              </thead>
+              <tbody>
+                ${body || `<tr><td colspan="${3 + wks.length}" style="border:1px solid #cbd5e1; padding:8px; text-align:center;">Belum ada unit materi.</td></tr>`}
+                <tr bgcolor="#f0fdf4" style="background:#f0fdf4; font-weight:bold;">
+                  <td colspan="2" style="border:1px solid #94a3b8; padding:3px 5px; text-align:right;">Total JP / Pekan</td>
+                  <td style="border:1px solid #94a3b8; padding:3px 2px; text-align:center;">${grandSum}</td>
+                  ${footCells}
+                </tr>
+              </tbody>
+            </table>
+            <div style="margin-top:5px; font-size:6.8pt; color:#334155;">
+              <b>Keterangan Pekan:</b> MPL = MPLS · STS = Sumatif Tengah Semester · SAS = Sumatif Akhir Semester/Tahun · RPR = Bagi Rapor · LBR = Libur
+            </div>
+            ${buildExportSignature(assets)}
+          </div>`;
+      }
+
+      async function printActiveTab() {
+        const assets = await loadPrintAssets();
+        const root = document.getElementById('printRoot');
+        if (state.activeTab === 'prota') {
+          root.innerHTML = `<div class="print-portrait">${await buildProtaSectionHtml(assets)}</div>`;
+        } else {
+          root.innerHTML = `<div class="print-landscape">${await buildPromesSectionHtml(getActiveSem(), assets)}</div>`;
+        }
+        setTimeout(() => window.print(), 200);
+      }
+
+      async function printFullPacket() {
+        const assets = await loadPrintAssets();
+        const root = document.getElementById('printRoot');
+        const pHtml = await buildProtaSectionHtml(assets);
+        const s1Html = await buildPromesSectionHtml(1, assets);
+        const s2Html = await buildPromesSectionHtml(2, assets);
+        root.innerHTML = `
+          <div class="print-portrait">${pHtml}</div>
+          <div class="print-landscape page-break">${s1Html}</div>
+          <div class="print-landscape page-break">${s2Html}</div>`;
+        setTimeout(() => window.print(), 220);
+      }
+
+      async function downloadWord() {
+        const assets = await loadPrintAssets();
+        const isProta = state.activeTab === 'prota';
+        const body = isProta
+          ? await buildProtaSectionHtml(assets)
+          : await buildPromesSectionHtml(getActiveSem(), assets);
+        const pageSize = isProta
+          ? 'size: 21cm 29.7cm; margin: 1.2cm;'
+          : 'size: 29.7cm 21cm; mso-page-orientation: landscape; margin: 0.9cm;';
+        const doc = `
+          <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+          <head><meta charset="utf-8"><style>@page Section1 { ${pageSize} } div.Section1 { page: Section1; }</style></head>
+          <body><div class="Section1">${body}</div></body></html>`;
+        const blob = new Blob(['\uFEFF', doc], { type: 'application/msword;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        const slugMapel = (state.draft.mapel || 'Mapel').replace(/\s+/g, '_');
+        const slugTa = state.draft.tahun_ajaran.replace(/\//g, '_');
+        a.download = `${state.activeTab.toUpperCase()}_${slugMapel}_${slugTa}.doc`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      // -----------------------------------------------------------
+      // BIND EVENTS & INIT
+      // -----------------------------------------------------------
+      function bindEvents() {
+        document.getElementById('newDocBtn').addEventListener('click', async () => {
+          if (state.isDirty) {
+            const ok = await window.AppSuite.confirm('Perubahan saat ini belum disimpan. Buat dokumen baru?', 'Perubahan Belum Disimpan');
+            if (!ok) return;
+          }
+          initNewDraft();
+        });
+        document.getElementById('refreshBtn').addEventListener('click', () => loadAllData(state.activeDocId));
+        document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+        document.getElementById('printTabBtn').addEventListener('click', printActiveTab);
+        document.getElementById('printAllBtn').addEventListener('click', printFullPacket);
+        document.getElementById('wordBtn').addEventListener('click', downloadWord);
+
+        el.docSearchInput.addEventListener('input', () => {
+          state.docSearch = el.docSearchInput.value;
+          renderDocList();
+        });
+
+        el.docListMount.addEventListener('click', async (ev) => {
+          const item = ev.target.closest('[data-doc-id]');
+          if (!item) return;
+          const id = item.dataset.docId;
+          if (id === state.activeDocId) return;
+          if (state.isDirty) {
+            const ok = await window.AppSuite.confirm('Perubahan saat ini belum disimpan. Pindah ke dokumen lain?', 'Perubahan Belum Disimpan');
+            if (!ok) return;
+          }
+          const found = state.docs.find((d) => d.id === id);
+          if (found) loadRecordIntoEditor(found);
+        });
+
+        // Konteks inputs
+        el.ctxTahunAjaran.addEventListener('change', () => {
+          state.draft.tahun_ajaran = el.ctxTahunAjaran.value;
+          markDirty();
+          renderValidationStrip();
+        });
+        el.ctxMapel.addEventListener('input', () => {
+          state.draft.mapel = el.ctxMapel.value;
+          markDirty();
+          renderValidationStrip();
+        });
+        el.ctxFase.addEventListener('change', () => { state.draft.fase = el.ctxFase.value; markDirty(); });
+        el.ctxKelas.addEventListener('input', () => {
+          state.draft.kelas_label = el.ctxKelas.value;
+          markDirty();
+          renderValidationStrip();
+        });
+        el.ctxJpPerMinggu.addEventListener('input', () => {
+          state.draft.jpPerMinggu = Math.max(1, Math.min(30, parseInt(el.ctxJpPerMinggu.value, 10) || 4));
+          markDirty();
+          if (state.activeTab !== 'prota') renderPromesTable(getActiveSem());
+        });
+        el.ctxNotes.addEventListener('input', () => { state.draft.notes = el.ctxNotes.value; markDirty(); });
+
+        // Editor buttons
+        el.saveBtn.addEventListener('click', saveCurrentDoc);
+        el.syncRmeBtn.addEventListener('click', syncFromRme);
+        el.syncKaldikBtn.addEventListener('click', syncWeekFlagsFromKaldik);
+        el.duplicateBtn.addEventListener('click', openDuplicateModal);
+        el.deleteBtn.addEventListener('click', deleteCurrentDraft);
+        el.toggleFinalBtn.addEventListener('click', toggleDocStatus);
+
+        // Tabs
+        document.querySelectorAll('.view-tab').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+        window.addEventListener('hashchange', () => {
+          const h = window.location.hash.replace('#', '');
+          if (['prota', 'promes1', 'promes2'].includes(h)) switchTab(h);
+        });
+
+        // Prota actions
+        const addUnit = (sem) => {
+          if (isLocked()) return;
+          state.draft.units.push({
+            id: genId(),
+            sem,
+            topik: 'Unit Materi Baru',
+            tp: 'Tuliskan tujuan pembelajaran utama unit ini.',
+            jp: 12,
+            catatan: '',
+          });
+          markDirty();
+          renderValidationStrip();
+          renderProtaTable();
+        };
+        el.addSem1Btn.addEventListener('click', () => addUnit(1));
+        el.addSem2Btn.addEventListener('click', () => addUnit(2));
+        el.importRpmBtn.addEventListener('click', openImportRpmModal);
+        el.loadSampleBtn.addEventListener('click', async () => {
+          if (isLocked()) return;
+          if (state.draft.units.length) {
+            const ok = await window.AppSuite.confirm('Tambahkan 8 contoh unit materi Matematika (Sem I & II) ke daftar unit saat ini?', 'Muat Contoh Unit');
+            if (!ok) return;
+          }
+          SAMPLE_UNITS_MATEMATIKA.forEach((s) => state.draft.units.push({ id: genId(), ...s }));
+          markDirty();
+          renderValidationStrip();
+          renderProtaTable();
+          window.AppSuite.toast('Contoh unit ditambahkan. Silakan sesuaikan dengan mapel Anda.', 'info');
+        });
+
+        // Prota table delegation (input tanpa menghilangkan fokus)
+        el.protaTbody.addEventListener('input', (ev) => {
+          const tr = ev.target.closest('[data-unit-id]');
+          if (!tr || isLocked()) return;
+          const u = state.draft.units.find((x) => x.id === tr.dataset.unitId);
+          if (!u) return;
+          const field = ev.target.dataset.field;
+          if (field === 'jp') {
+            u.jp = Math.max(0, Math.min(200, parseInt(ev.target.value, 10) || 0));
+            const subEl = el.protaTbody.querySelector(`[data-sem-subtotal="${u.sem}"]`);
+            if (subEl) {
+              const r = findLinkedRme(u.sem);
+              const t = r ? calcRmeIntra(r.doc)?.intraJp : null;
+              subEl.textContent = `Semester ${u.sem === 1 ? 'I (Ganjil) — Juli s.d. Desember' : 'II (Genap) — Januari s.d. Juni'} — Subtotal: ${sumUnitJp(u.sem)} JP${t !== null ? ` · Target RME: ${t} JP` : ''}`;
+            }
+            renderValidationStrip();
+          } else {
+            u[field] = ev.target.value;
+          }
+          markDirty();
+        });
+
+        el.protaTbody.addEventListener('click', async (ev) => {
+          if (isLocked()) return;
+          const addBtn = ev.target.closest('[data-add-sem]');
+          if (addBtn) {
+            addUnit(Number(addBtn.dataset.addSem));
+            return;
+          }
+          const actBtn = ev.target.closest('[data-act]');
+          if (!actBtn) return;
+          const tr = actBtn.closest('[data-unit-id]');
+          if (!tr) return;
+          const uId = tr.dataset.unitId;
+          const u = state.draft.units.find((x) => x.id === uId);
+          if (!u) return;
+          const act = actBtn.dataset.act;
+
+          if (act === 'del') {
+            state.draft.units = state.draft.units.filter((x) => x.id !== uId);
+            delete state.draft.promes1.grid[uId];
+            delete state.draft.promes2.grid[uId];
+          } else if (act === 'swap') {
+            const oldSem = u.sem;
+            u.sem = oldSem === 1 ? 2 : 1;
+            delete getPromes(oldSem).grid[uId];
+          } else if (act === 'up' || act === 'down') {
+            const sameSemIndices = [];
+            state.draft.units.forEach((x, idx) => {
+              if (Number(x.sem) === Number(u.sem)) sameSemIndices.push(idx);
+            });
+            const fullIdx = state.draft.units.findIndex((x) => x.id === uId);
+            const pos = sameSemIndices.indexOf(fullIdx);
+            const swapPos = act === 'up' ? pos - 1 : pos + 1;
+            if (swapPos >= 0 && swapPos < sameSemIndices.length) {
+              const targetIdx = sameSemIndices[swapPos];
+              [state.draft.units[fullIdx], state.draft.units[targetIdx]] = [state.draft.units[targetIdx], state.draft.units[fullIdx]];
+            }
+          }
+          markDirty();
+          renderValidationStrip();
+          renderProtaTable();
+        });
+
+        // Promes actions
+        el.autoDistActiveBtn.addEventListener('click', () => autoDistribute([getActiveSem()]));
+        el.autoDistAllBtn.addEventListener('click', () => autoDistribute([1, 2]));
+        el.clearGridSemBtn.addEventListener('click', async () => {
+          if (isLocked()) return;
+          const sem = getActiveSem();
+          const ok = await window.AppSuite.confirm(`Kosongkan semua angka alokasi JP pada Promes Semester ${sem === 1 ? 'I' : 'II'}? Penanda libur/asesmen tetap aman.`, 'Kosongkan Distribusi JP');
+          if (!ok) return;
+          getPromes(sem).grid = {};
+          markDirty();
+          renderPromesTable(sem);
+        });
+
+        // Promes header week count & flag cycling
+        el.promesThead.addEventListener('click', (ev) => {
+          if (isLocked()) return;
+          const sem = getActiveSem();
+          const pm = getPromes(sem);
+          const wcBtn = ev.target.closest('[data-toggle-wc]');
+          if (wcBtn) {
+            const mIdx = wcBtn.dataset.toggleWc;
+            pm.weekCounts[mIdx] = Number(pm.weekCounts[mIdx]) === 5 ? 4 : 5;
+            markDirty();
+            renderPromesTable(sem);
+            return;
+          }
+          const flagBtn = ev.target.closest('[data-flag-key]');
+          if (flagBtn) {
+            const key = flagBtn.dataset.flagKey;
+            const cur = pm.flags[key] || '';
+            const next = FLAG_SEQ[(FLAG_SEQ.indexOf(cur) + 1) % FLAG_SEQ.length];
+            if (next) pm.flags[key] = next;
+            else delete pm.flags[key];
+            markDirty();
+            renderPromesTable(sem);
+          }
+        });
+
+        // Promes cell click (cycle), Shift+click (input bebas)
+        el.promesTbody.addEventListener('click', (ev) => {
+          if (isLocked()) return;
+          const btn = ev.target.closest('[data-cell-unit]');
+          if (!btn) return;
+          const sem = getActiveSem();
+          const pm = getPromes(sem);
+          const uId = btn.dataset.cellUnit;
+          const key = btn.dataset.cellKey;
+          if (!pm.grid[uId]) pm.grid[uId] = {};
+          const jpCap = Math.max(1, Number(state.draft.jpPerMinggu) || 4);
+          const cur = Number(pm.grid[uId][key] || 0);
+
+          if (ev.shiftKey) {
+            const ans = window.prompt(`Masukkan alokasi JP (0–20):`, String(cur));
+            if (ans === null) return;
+            const num = Math.max(0, Math.min(20, parseInt(ans, 10) || 0));
+            if (num === 0) delete pm.grid[uId][key];
+            else pm.grid[uId][key] = num;
+          } else {
+            const next = cur === 0 ? Math.min(2, jpCap) : cur < jpCap ? cur + 1 : 0;
+            if (next === 0) delete pm.grid[uId][key];
+            else pm.grid[uId][key] = next;
+          }
+          markDirty();
+          renderPromesTable(sem);
+        });
+
+        // Promes cell right-click (-1 JP)
+        el.promesTbody.addEventListener('contextmenu', (ev) => {
+          if (isLocked()) return;
+          const btn = ev.target.closest('[data-cell-unit]');
+          if (!btn) return;
+          ev.preventDefault();
+          const sem = getActiveSem();
+          const pm = getPromes(sem);
+          const uId = btn.dataset.cellUnit;
+          const key = btn.dataset.cellKey;
+          const cur = Number(pm.grid[uId]?.[key] || 0);
+          if (cur <= 1) {
+            if (pm.grid[uId]) delete pm.grid[uId][key];
+          } else {
+            pm.grid[uId][key] = cur - 1;
+          }
+          markDirty();
+          renderPromesTable(sem);
+        });
+
+        // Modal close
+        document.getElementById('ppModalCloseX').addEventListener('click', () => el.modal.classList.add('hidden'));
+        el.modal.addEventListener('click', (ev) => {
+          if (ev.target === el.modal || ev.target.closest('[data-close-modal]')) el.modal.classList.add('hidden');
+        });
+
+        // Shortcut Ctrl+S / Cmd+S & Escape
+        document.addEventListener('keydown', (ev) => {
+          if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') {
+            ev.preventDefault();
+            if (!isLocked()) saveCurrentDoc();
+          } else if (ev.key === 'Escape' && !el.modal.classList.contains('hidden')) {
+            el.modal.classList.add('hidden');
+          }
+        });
+
+        window.addEventListener('beforeunload', (ev) => {
+          if (state.isDirty) {
+            ev.preventDefault();
+            ev.returnValue = '';
+          }
+        });
+      }
+
+      async function init() {
+        const ctx = await window.AppAuth.requireAuth();
+        if (!ctx) return;
+
+        state.userId = ctx.profile.id;
+        const hash = window.location.hash.replace('#', '');
+        if (['prota', 'promes1', 'promes2'].includes(hash)) state.activeTab = hash;
+
+        window.AppSuite.renderChrome('protames');
+        window.AppSuite.renderActiveIdentityCard('activeIdentityMount');
+        bindEvents();
+        await loadAllData();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
