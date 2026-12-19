@@ -3,104 +3,190 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Masuk — Administrasi Guru</title>
+  <title>Masuk — Administrasi Sekolah</title>
   <link rel="stylesheet" href="style.css">
   <style>
     .auth-shell {
       min-height: 100vh;
       display: grid;
       place-items: center;
-      padding: 24px 16px;
-      background:
-        radial-gradient(circle at 12% 15%, #dbeafe 0%, transparent 42%),
-        radial-gradient(circle at 88% 85%, #e0f2fe 0%, transparent 40%),
-        var(--bg);
+      padding: 28px 16px;
+    }
+    .auth-wrap {
+      width: 100%;
+      max-width: 880px;
     }
     .auth-card {
-      width: 100%;
-      max-width: 460px;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(167, 243, 208, 0.22);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.34);
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px 26px;
-      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Panel Kiri (Dark Emerald Glass) */
+    .auth-showcase {
+      padding: 36px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      color: #ecfdf5;
+      background:
+        radial-gradient(circle at 80% 18%, rgba(75, 232, 176, 0.16) 0%, transparent 48%),
+        linear-gradient(155deg, rgba(6, 46, 40, 0.96) 0%, rgba(11, 74, 64, 0.94) 100%);
+      border-right: 1px solid rgba(167, 243, 208, 0.14);
     }
     .auth-logos {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 14px;
-      margin-bottom: 14px;
+      gap: 12px;
+      margin-bottom: 18px;
     }
     .auth-logos img {
-      height: 54px;
-      max-width: 80px;
+      height: 52px;
+      max-width: 78px;
       object-fit: contain;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 5px;
+      border-radius: 11px;
     }
     .auth-logo-fallback {
-      width: 52px;
-      height: 52px;
-      border-radius: 12px;
-      background: var(--primary);
-      color: #fff;
+      width: 50px;
+      height: 50px;
+      border-radius: 13px;
+      background: rgba(75, 232, 176, 0.16);
+      border: 1px solid rgba(75, 232, 176, 0.38);
+      color: var(--mint);
       display: grid;
       place-items: center;
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       font-weight: 800;
     }
-    .auth-header {
-      text-align: center;
-      margin-bottom: 22px;
-    }
     .auth-instansi {
-      font-size: 0.78rem;
-      color: var(--muted);
+      font-size: 0.72rem;
+      color: var(--mint);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      font-weight: 600;
-      margin: 0 0 4px;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      margin: 0 0 6px;
     }
     .auth-school {
-      font-size: 1.28rem;
+      font-size: 1.6rem;
+      line-height: 1.2;
+      font-weight: 800;
       margin: 0;
-      color: var(--text);
+      color: #ffffff;
     }
     .auth-subtitle {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin: 6px 0 0;
+      font-size: 0.9rem;
+      color: rgba(226, 245, 240, 0.78);
+      margin: 10px 0 0;
+      line-height: 1.55;
     }
+    .auth-features {
+      display: grid;
+      gap: 10px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(167, 243, 208, 0.16);
+      font-size: 0.83rem;
+      color: rgba(236, 253, 245, 0.88);
+    }
+    .auth-feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .auth-check {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: rgba(75, 232, 176, 0.18);
+      color: var(--mint);
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Panel Kanan (Form Login Putih Bersih) */
+    .auth-panel {
+      padding: 40px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--surface);
+    }
+    .auth-panel-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      width: fit-content;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .auth-panel-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+    .auth-panel h2 {
+      margin: 0;
+      font-size: 1.38rem;
+      color: var(--text);
+      font-weight: 800;
+    }
+    .auth-panel-desc {
+      margin: 6px 0 22px;
+      font-size: 0.87rem;
+      color: var(--muted);
+    }
+
     .google-btn {
       width: 100%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      padding: 11px 16px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #1e293b;
+      gap: 11px;
+      padding: 12px 18px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
       font-size: 0.94rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.12s;
     }
     .google-btn:hover {
-      background: #f8fafc;
-      border-color: #94a3b8;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      background: var(--surface-soft);
+      border-color: #8fbdb0;
+      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.10);
     }
+    .google-btn:active:not(:disabled) { transform: translateY(1px); }
     .google-btn:disabled {
       opacity: 0.65;
       cursor: not-allowed;
     }
+
     .auth-alert {
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 12px 14px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       margin-bottom: 16px;
       border: 1px solid transparent;
+      line-height: 1.48;
     }
     .auth-alert-warning {
       background: var(--warning-bg);
@@ -113,29 +199,30 @@
       border-color: #fecaca;
     }
     .auth-alert-info {
-      background: #eff6ff;
-      color: #1e40af;
-      border-color: #bfdbfe;
+      background: var(--primary-soft);
+      color: #065f46;
+      border-color: #a7f3d0;
     }
     .account-box {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 12px;
-      background: #f8fafc;
+      padding: 12px 13px;
+      background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 11px;
       margin-bottom: 16px;
     }
     .account-avatar {
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: #dbeafe;
+      background: var(--primary-soft);
       color: var(--primary);
+      border: 2px solid #bbf7d0;
       display: grid;
       place-items: center;
-      font-weight: 700;
+      font-weight: 800;
       overflow: hidden;
       flex-shrink: 0;
     }
@@ -150,7 +237,7 @@
     }
     .account-info strong {
       display: block;
-      font-size: 0.92rem;
+      font-size: 0.91rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -158,7 +245,7 @@
     .account-info small {
       display: block;
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -169,106 +256,130 @@
       gap: 8px;
       margin-top: 14px;
     }
-    .auth-features {
-      margin: 20px 0 0;
-      padding: 14px 0 0;
-      border-top: 1px solid var(--border);
-      display: grid;
-      gap: 6px;
-      font-size: 0.81rem;
+    .auth-security-note {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.77rem;
       color: var(--muted);
-    }
-    .auth-features div::before {
-      content: '✓';
-      color: var(--success);
-      font-weight: 700;
-      margin-right: 7px;
+      text-align: center;
     }
     .auth-footnote {
       text-align: center;
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 14px;
+      font-size: 0.76rem;
+      color: rgba(209, 250, 229, 0.62);
+      margin-top: 16px;
     }
     .loading-row {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      padding: 20px 0;
+      padding: 24px 0;
       color: var(--muted);
       font-size: 0.9rem;
     }
     .spinner {
-      width: 18px;
-      height: 18px;
-      border: 2.5px solid #cbd5e1;
+      width: 19px;
+      height: 19px;
+      border: 2.5px solid var(--border);
       border-top-color: var(--primary);
       border-radius: 50%;
       animation: spin 0.75s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    @media (max-width: 480px) {
+
+    @media (max-width: 780px) {
+      .auth-card { grid-template-columns: 1fr; }
+      .auth-showcase { padding: 26px 22px; border-right: 0; border-bottom: 1px solid rgba(167, 243, 208, 0.14); }
+      .auth-school { font-size: 1.35rem; }
+      .auth-panel { padding: 28px 22px; }
+    }
+    @media (max-width: 460px) {
       .state-actions { grid-template-columns: 1fr; }
-      .auth-card { padding: 22px 18px; }
     }
   </style>
 </head>
-<body>
+<body class="emerald-grid-bg">
   <main class="auth-shell">
-    <div>
+    <div class="auth-wrap">
       <section class="auth-card" aria-live="polite">
-        <div class="auth-logos" id="brandingLogos">
-          <div class="auth-logo-fallback">S</div>
-        </div>
-
-        <header class="auth-header">
-          <p class="auth-instansi hidden" id="brandingInstansi"></p>
-          <h1 class="auth-school" id="brandingSchool">Administrasi Guru</h1>
-          <p class="auth-subtitle" id="brandingSubtitle">
-            Sistem Terpadu Kaldik, Modul RPM, Prota/Promes, RME & Administrasi Siswa
-          </p>
-        </header>
-
-        <div id="authNotice" class="hidden"></div>
-
-        <!-- Status Loading -->
-        <div id="viewLoading" class="loading-row">
-          <span class="spinner" aria-hidden="true"></span>
-          <span>Memeriksa sesi login...</span>
-        </div>
-
-        <!-- Tampilan Login Google -->
-        <div id="viewLogin" class="hidden">
-          <button type="button" class="google-btn" id="googleLoginBtn">
-            <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
-              <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
-              <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
-              <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
-              <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
-            </svg>
-            <span id="googleBtnText">Masuk dengan Google</span>
-          </button>
+        <!-- Sisi Kiri: Identitas Sekolah & Fitur -->
+        <div class="auth-showcase">
+          <div>
+            <div class="auth-logos" id="brandingLogos">
+              <div class="auth-logo-fallback">S</div>
+            </div>
+            <p class="auth-instansi hidden" id="brandingInstansi"></p>
+            <h1 class="auth-school" id="brandingSchool">Administrasi Sekolah</h1>
+            <p class="auth-subtitle" id="brandingSubtitle">
+              Sistem Terpadu Kaldik, Modul RPM, Prota &amp; Promes, Alokasi Waktu (RME), serta Administrasi Siswa.
+            </p>
+          </div>
 
           <div class="auth-features">
-            <div>Akun baru akan menunggu verifikasi manual oleh Admin sekolah</div>
-            <div>Data identitas guru & sekolah tersinkron otomatis di setiap dokumen</div>
-            <div>Daftar nilai bersifat privat khusus milik guru bersangkutan</div>
+            <div class="auth-feature-item">
+              <span class="auth-check">✓</span>
+              <span>Akun guru baru diverifikasi manual oleh Admin sekolah sebelum akses dibuka.</span>
+            </div>
+            <div class="auth-feature-item">
+              <span class="auth-check">✓</span>
+              <span>Identitas sekolah, guru, dan tanda tangan digital otomatis tersinkron di dokumen.</span>
+            </div>
+            <div class="auth-feature-item">
+              <span class="auth-check">✓</span>
+              <span>Daftar nilai bersifat privat khusus milik guru bersangkutan.</span>
+            </div>
           </div>
         </div>
 
-        <!-- Tampilan Pending / Nonaktif / Error Profil -->
-        <div id="viewStatus" class="hidden">
-          <div class="account-box" id="accountBox"></div>
-          <div id="statusMessage" class="auth-alert auth-alert-warning"></div>
-          <div class="state-actions">
-            <button type="button" class="btn btn-primary" id="recheckStatusBtn">Cek Status Lagi</button>
-            <button type="button" class="btn btn-secondary" id="switchAccountBtn">Keluar / Ganti Akun</button>
+        <!-- Sisi Kanan: Masuk Google / Status Akun -->
+        <div class="auth-panel">
+          <div class="auth-panel-badge">
+            <span class="auth-panel-dot"></span>
+            <span>Portal Internal Terproteksi</span>
+          </div>
+          <h2>Masuk ke Workspace</h2>
+          <p class="auth-panel-desc">Gunakan akun Google sekolah atau akun Google pribadi yang terdaftar.</p>
+
+          <div id="authNotice" class="hidden"></div>
+
+          <!-- Status Loading -->
+          <div id="viewLoading" class="loading-row">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Memeriksa sesi login...</span>
+          </div>
+
+          <!-- Tampilan Login Google -->
+          <div id="viewLogin" class="hidden">
+            <button type="button" class="google-btn" id="googleLoginBtn">
+              <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+                <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+                <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+                <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+              </svg>
+              <span id="googleBtnText">Masuk dengan Google</span>
+            </button>
+
+            <div class="auth-security-note">
+              Dilindungi autentikasi Google &amp; Row-Level Security (Supabase).
+            </div>
+          </div>
+
+          <!-- Tampilan Pending / Nonaktif / Error Profil -->
+          <div id="viewStatus" class="hidden">
+            <div class="account-box" id="accountBox"></div>
+            <div id="statusMessage" class="auth-alert auth-alert-warning"></div>
+            <div class="state-actions">
+              <button type="button" class="btn btn-primary" id="recheckStatusBtn">Cek Status Lagi</button>
+              <button type="button" class="btn btn-secondary" id="switchAccountBtn">Keluar / Ganti Akun</button>
+            </div>
           </div>
         </div>
       </section>
 
-      <p class="auth-footnote" id="authFootnote">Portal Internal Sekolah · Dilindungi Supabase Auth & RLS</p>
+      <p class="auth-footnote" id="authFootnote">Portal Internal Sekolah · Dilindungi Supabase Auth &amp; RLS</p>
     </div>
   </main>
 
@@ -411,10 +522,13 @@
           .single();
 
         if (profErr || !profile) {
+          console.error('Detail error profiles:', profErr, 'User ID:', session.user.id);
           renderAccountBox(null, session.user.email);
           els.statusMsg.className = 'auth-alert auth-alert-danger';
-          els.statusMsg.innerHTML =
-            '<strong>Profil belum ditemukan.</strong> Pastikan skema <code>supabase/schema.sql</code> sudah dijalankan lalu coba tekan <em>Cek Status Lagi</em>.';
+          const detail = profErr
+            ? `<br><small>Kode: <code>${esc(profErr.code || '-')}</code> · Pesan: ${esc(profErr.message || String(profErr))}</small>`
+            : `<br><small>User ID: <code>${esc(session.user.id)}</code> (baris profil belum ditemukan)</small>`;
+          els.statusMsg.innerHTML = `<strong>Gagal membaca profil.</strong>${detail}`;
           showView('status');
           return;
         }
@@ -469,7 +583,7 @@
       document.addEventListener('DOMContentLoaded', async () => {
         if (!isSupabaseConfigured()) {
           showNotice(
-            '<strong>Konfigurasi Supabase belum diisi.</strong> Lengkapi <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> di file <code>assets/js/supabase-client.js</code> terlebih dahulu.',
+            '<strong>Konfigurasi Supabase belum diisi.</strong> Lengkapi <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> di file <code>supabase-client.js</code> terlebih dahulu.',
             'danger'
           );
           els.googleBtn.disabled = true;
