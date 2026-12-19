@@ -3,579 +3,2362 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Alokasi Waktu</title>
+  <title>Alokasi Waktu (RME) — Administrasi Guru</title>
+  <link rel="stylesheet" href="style.css">
   <style>
-    :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #0b1220;
-      --border: rgba(148, 163, 184, 0.18);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.14);
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --over: #ef4444;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: linear-gradient(135deg, var(--bg), #172033);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 1.5rem 1rem 3rem;
-    }
-
-    .container {
-      max-width: 780px;
-      margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-    }
-
-    h1 {
-      font-size: 1.5rem;
-      font-weight: 700;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin-top: 0.2rem;
-    }
-
-    .live-clock {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 0.55rem 0.9rem;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-variant-numeric: tabular-nums;
-      color: #cbd5e1;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.25rem;
-      margin-bottom: 1.25rem;
-      box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.45);
-    }
-
-    .budget-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 1rem;
-      align-items: end;
-    }
-
-    label {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 0.4rem;
-    }
-
-    input, button {
-      font-family: inherit;
-      font-size: 0.95rem;
-      border-radius: 9px;
-    }
-
-    input {
-      width: 100%;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid #334155;
-      padding: 0.6rem 0.75rem;
-      outline: none;
-    }
-
-    input:focus {
-      border-color: var(--accent);
-    }
-
-    .kpi-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.75rem;
-      margin-top: 1.1rem;
-    }
-
-    .kpi {
-      background: var(--surface-2);
-      border: 1px solid rgba(148, 163, 184, 0.12);
-      border-radius: 12px;
-      padding: 0.85rem;
-    }
-
-    .kpi-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .kpi-val {
-      font-size: 1.2rem;
-      font-weight: 700;
-      margin-top: 0.25rem;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .bar-wrap {
-      margin-top: 1rem;
-    }
-
-    .bar-track {
-      height: 12px;
-      background: var(--surface-2);
-      border-radius: 999px;
+    /* ============================================================
+       ALOKASI WAKTU / RME — Tema Emerald Gelap, Mint & Glassmorphism
+       Tersinkron ke kaldik_config, kaldik_events, & rme_allocations
+       ============================================================ */
+    .rme-hero {
+      position: relative;
       overflow: hidden;
-      border: 1px solid rgba(148, 163, 184, 0.12);
-    }
-
-    .bar-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      transition: width 0.25s ease, background-color 0.25s ease;
-    }
-
-    .bar-meta {
+      background:
+        linear-gradient(to right, rgba(167, 243, 208, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(167, 243, 208, 0.08) 1px, transparent 1px),
+        radial-gradient(circle at 88% 18%, rgba(52, 211, 153, 0.24) 0%, transparent 45%),
+        linear-gradient(135deg, #064e3b 0%, #065f46 48%, #022c22 100%);
+      background-size: 28px 28px, 28px 28px, auto, auto;
+      color: #ecfdf5;
+      border: 1px solid rgba(110, 231, 183, 0.25);
+      border-radius: 16px;
+      padding: 22px 24px;
       display: flex;
+      align-items: flex-end;
       justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      box-shadow: 0 18px 36px -18px rgba(2, 44, 34, 0.55);
+    }
+    .rme-eyebrow {
+      margin: 0 0 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #6ee7b7;
+    }
+    .rme-hero h1 {
+      margin: 0;
+      font-size: 1.48rem;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+    .rme-hero-sub {
+      margin: 6px 0 0;
+      font-size: 0.87rem;
+      color: rgba(236, 253, 245, 0.86);
+      max-width: 620px;
+    }
+    .rme-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(167, 243, 208, 0.24);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+    .btn-mint {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border: 1px solid rgba(167, 243, 208, 0.4);
+    }
+    .btn-mint:hover {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    }
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ecfdf5;
+      border: 1px solid rgba(167, 243, 208, 0.3);
+    }
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .btn-danger-soft {
+      background: rgba(220, 38, 38, 0.1);
+      color: #b91c1c;
+      border: 1px solid rgba(220, 38, 38, 0.28);
+    }
+    .btn-danger-soft:hover {
+      background: rgba(220, 38, 38, 0.18);
+    }
+    .btn-warn-soft {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    .btn-warn-soft:hover {
+      background: #fde68a;
+    }
+
+    /* Banner */
+    .rme-banner {
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border: 1px solid transparent;
+    }
+    .rme-banner.error {
+      background: var(--danger-bg);
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+    .rme-banner.warn {
+      background: var(--warning-bg);
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+    .rme-banner.info {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #065f46;
+    }
+    .rme-banner.locked {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+    .rme-banner pre {
+      margin: 8px 0 0;
+      padding: 8px 10px;
+      background: #0f172a;
+      color: #a7f3d0;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    /* Layout Utama: Sidebar Daftar RME + Editor */
+    .rme-layout {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .r-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .r-panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .r-panel-head h2 {
+      margin: 0;
+      font-size: 1.02rem;
+    }
+    .r-panel-head p {
+      margin: 2px 0 0;
       font-size: 0.8rem;
       color: var(--muted);
-      margin-top: 0.4rem;
     }
 
-    .add-form {
-      display: grid;
-      grid-template-columns: 1fr 130px auto;
-      gap: 0.75rem;
-      align-items: end;
-    }
-
-    @media (max-width: 600px) {
-      .add-form {
-        grid-template-columns: 1fr;
-      }
-      .kpi-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    button {
-      border: none;
-      padding: 0.62rem 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.15s ease, transform 0.1s ease;
-    }
-
-    button:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #082f49;
-    }
-
-    .btn-ghost {
-      background: rgba(148, 163, 184, 0.14);
-      color: var(--text);
-      padding: 0.42rem 0.7rem;
-      font-size: 0.82rem;
-    }
-
-    .btn-active {
-      background: var(--ok);
-      color: #052e16;
-      padding: 0.42rem 0.75rem;
-      font-size: 0.82rem;
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      padding: 0.42rem 0.65rem;
-      font-size: 0.82rem;
-    }
-
-    .list-header {
+    /* Sidebar List */
+    .doc-list-head {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.85rem;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
     }
-
-    .list-header h2 {
-      font-size: 1.05rem;
+    .doc-list-head h2 {
+      margin: 0;
+      font-size: 0.95rem;
+      color: #064e3b;
     }
-
-    .items {
+    .doc-filter {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      background: var(--surface);
+    }
+    .doc-list {
       display: flex;
       flex-direction: column;
-      gap: 0.65rem;
+      gap: 8px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 2px;
     }
-
-    .item {
-      background: var(--surface-2);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 12px;
-      padding: 0.85rem 1rem;
+    .doc-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      background: #fcfdff;
+      cursor: pointer;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+    .doc-item:hover {
+      border-color: #6ee7b7;
+      background: #f0fdf4;
+    }
+    .doc-item.is-active {
+      border-color: #059669;
+      background: #ecfdf5;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
+    }
+    .doc-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+    .doc-item-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+    .doc-item-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
+      gap: 5px;
       align-items: center;
-      gap: 0.75rem;
     }
-
-    .item.running {
-      border-color: var(--ok);
-      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.25);
+    .mini-sem {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(6, 95, 70, 0.12);
+      color: #065f46;
+      white-space: nowrap;
     }
-
-    .item-title {
-      font-weight: 600;
-      font-size: 0.98rem;
-    }
-
-    .item-sub {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 0.2rem;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .item-actions {
+    .doc-item-foot {
+      margin-top: 6px;
       display: flex;
       align-items: center;
-      gap: 0.45rem;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.72rem;
     }
-
-    .empty {
+    .doc-empty {
       text-align: center;
+      padding: 18px 10px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      font-size: 0.8rem;
       color: var(--muted);
-      padding: 1.5rem 0.5rem;
-      font-size: 0.9rem;
+    }
+    .sidebar-foot-tip {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.45;
     }
 
-    .over-text {
-      color: var(--over);
+    /* Form Konteks & Parameter */
+    .context-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .param-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .r-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .r-field input, .r-field select, .r-field textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .r-field input:focus, .r-field select:focus, .r-field textarea:focus {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+    .r-field input:disabled, .r-field select:disabled, .r-field textarea:disabled {
+      background: #f8fafc;
+      color: #475569;
+      cursor: not-allowed;
     }
 
-    .ok-text {
-      color: var(--ok);
+    /* Action Bar */
+    .editor-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sync-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .sync-meta-pill.ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .sync-meta-pill.outdated {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    /* KPI Strip */
+    .rme-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .rme-kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .rme-kpi.accent-emerald { border-top: 3px solid #10b981; }
+    .rme-kpi.accent-amber { border-top: 3px solid #f59e0b; }
+    .rme-kpi.accent-teal { border-top: 3px solid #065f46; }
+    .rme-kpi.accent-sky { border-top: 3px solid #0284c7; }
+    .rme-kpi-label { font-size: 0.74rem; font-weight: 600; color: var(--muted); }
+    .rme-kpi-value { font-size: 1.42rem; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .rme-kpi-foot { font-size: 0.73rem; color: var(--muted); }
+
+    /* Visualisasi Proporsi JP */
+    .jp-bar-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+    .jp-bar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .jp-bar-track {
+      height: 14px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      display: flex;
+    }
+    .jp-seg-intra { background: linear-gradient(90deg, #065f46, #10b981); height: 100%; transition: width 0.2s ease; }
+    .jp-seg-projek { background: linear-gradient(90deg, #0284c7, #38bdf8); height: 100%; transition: width 0.2s ease; }
+    .jp-seg-cad { background: linear-gradient(90deg, #d97706, #fbbf24); height: 100%; transition: width 0.2s ease; }
+    .jp-bar-legend {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .jp-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* Tabs */
+    .view-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: rgba(6, 78, 59, 0.08);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px;
+      margin-bottom: 14px;
+    }
+    .view-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .view-tab.is-active {
+      background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+      color: #ffffff;
+    }
+
+    /* Tabel RME */
+    .r-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .r-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 650px;
+    }
+    .r-table th, .r-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .r-table tr:last-child td { border-bottom: 0; }
+    .r-table th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: rgba(6, 78, 59, 0.06);
+      white-space: nowrap;
+    }
+    .r-table tfoot td {
+      font-weight: 800;
+      background: #ecfdf5;
+      color: #064e3b;
+    }
+    .num-col { text-align: center !important; white-space: nowrap; }
+    .tbl-num-input {
+      width: 64px;
+      text-align: center;
+      padding: 5px 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font: inherit;
+      font-weight: 700;
+      background: #fff;
+    }
+    .tbl-num-input.is-noneff { color: #b91c1c; }
+    .tbl-text-input {
+      width: 100%;
+      min-width: 180px;
+      padding: 5px 8px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 0.82rem;
+      background: transparent;
+    }
+    .tbl-text-input:hover:not(:disabled) { border-color: var(--border); background: #fff; }
+    .tbl-text-input:focus {
+      outline: none;
+      border-color: #10b981;
+      background: #fff;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.16);
+    }
+    .tbl-num-input:disabled, .tbl-text-input:disabled {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text);
+      opacity: 0.85;
+      cursor: not-allowed;
+    }
+    .eff-pill {
+      display: inline-block;
+      min-width: 34px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 800;
+      font-size: 0.8rem;
+    }
+    .sub-calc {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 1px;
+    }
+    .hint-sm {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin: 10px 0 0;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1080px) {
+      .rme-layout { grid-template-columns: 1fr; }
+      .context-grid, .param-grid, .rme-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .context-grid, .param-grid { grid-template-columns: 1fr; }
+      .rme-kpi-grid { grid-template-columns: 1fr 1fr; }
+      .r-panel { padding: 13px; }
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #printRoot {
+        display: block !important;
+        width: 100% !important;
+        color: #0f172a !important;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
+  <div id="appNavbar"></div>
+
+  <main class="container no-print">
+    <div id="activeIdentityMount"></div>
+
+    <!-- Hero -->
+    <section class="rme-hero">
       <div>
-        <h1>Alokasi Waktu</h1>
-        <p class="subtitle">Atur porsi waktu per aktivitas dan pantau sisa durasi secara langsung.</p>
+        <p class="rme-eyebrow">Analisis Alokasi Waktu · Kurikulum Terpadu</p>
+        <h1>Rincian Minggu Efektif (RME)</h1>
+        <p class="rme-hero-sub">
+          Hitung otomatis minggu efektif, jam pelajaran intrakurikuler, projek kokurikuler, dan cadangan berdasarkan Kaldik resmi sekolah.
+        </p>
       </div>
-      <div class="live-clock" id="live-clock">--:--:--</div>
-    </header>
-
-    <section class="card">
-      <div class="budget-grid">
-        <div>
-          <label for="total-hours">Total Waktu Tersedia (Jam)</label>
-          <input type="number" id="total-hours" min="0" max="168" step="0.5" value="8">
-        </div>
-        <div>
-          <label for="start-time">Jam Mulai (Opsional)</label>
-          <input type="time" id="start-time" value="08:00">
-        </div>
-      </div>
-
-      <div class="kpi-row">
-        <div class="kpi">
-          <div class="kpi-label">Total Alokasi</div>
-          <div class="kpi-val" id="kpi-allocated">0m</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Sisa Waktu</div>
-          <div class="kpi-val" id="kpi-remaining">8j 0m</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Terpakai (Timer)</div>
-          <div class="kpi-val" id="kpi-spent">00:00:00</div>
-        </div>
-      </div>
-
-      <div class="bar-wrap">
-        <div class="bar-track">
-          <div class="bar-fill" id="alloc-bar"></div>
-        </div>
-        <div class="bar-meta">
-          <span id="alloc-percent">0% teralokasi</span>
-          <span id="end-estimate">Estimasi selesai: -</span>
-        </div>
+      <div class="rme-hero-actions">
+        <button type="button" class="btn btn-sm btn-glass" id="newDocBtn">+ RME Baru</button>
+        <button type="button" class="btn btn-sm btn-glass" id="refreshBtn">Segarkan</button>
+        <button type="button" class="btn btn-sm btn-glass" id="exportCsvBtn">CSV</button>
+        <button type="button" class="btn btn-sm btn-glass" id="printBtn">Cetak PDF</button>
+        <button type="button" class="btn btn-sm btn-glass" id="wordBtn">Word (.doc)</button>
+        <a href="protames.html" class="btn btn-sm btn-mint" style="text-decoration:none;">Prota &amp; Promes →</a>
       </div>
     </section>
 
-    <section class="card">
-      <form class="add-form" id="add-form">
-        <div>
-          <label for="task-name">Nama Aktivitas / Blok</label>
-          <input type="text" id="task-name" placeholder="Contoh: Riset, Coding, Rapat, Istirahat" required>
-        </div>
-        <div>
-          <label for="task-minutes">Durasi (Menit)</label>
-          <input type="number" id="task-minutes" min="5" max="1440" step="5" value="60" required>
-        </div>
-        <button type="submit" class="btn-primary">+ Tambah</button>
-      </form>
-    </section>
+    <!-- Banner Status / Error / Notifikasi Kaldik Update -->
+    <div id="bannerMount"></div>
 
-    <section class="card">
-      <div class="list-header">
-        <h2>Daftar Alokasi</h2>
-        <button type="button" class="btn-ghost" id="reset-timers-btn">Reset Semua Timer</button>
+    <div class="rme-layout">
+      <!-- SIDEBAR: DAFTAR DOKUMEN RME -->
+      <aside class="r-panel" style="margin-bottom:0;">
+        <div class="doc-list-head">
+          <h2>Dokumen RME Saya</h2>
+          <span class="mini-sem" id="docCountBadge">0</span>
+        </div>
+        <input type="search" id="docSearchInput" class="doc-filter" placeholder="Cari mapel, kelas, TA...">
+        <div class="doc-list" id="docListMount"></div>
+        <div class="sidebar-foot-tip">
+          Setiap dokumen disimpan per <strong>Tahun Ajaran · Semester · Mapel · Kelas</strong>.<br>
+          Dokumen <strong>Draft</strong> bersifat privat. Klik <strong>Konfirmasi Fix</strong> agar dapat dibaca Kepala Sekolah di menu Supervisi.
+        </div>
+      </aside>
+
+      <!-- EDITOR UTAMA -->
+      <div>
+        <!-- Panel Konteks & Parameter JP -->
+        <section class="r-panel">
+          <div class="r-panel-head">
+            <div>
+              <h2 id="editorHeading">Rincian Minggu Efektif Baru</h2>
+              <p id="editorSubheading">Pilih konteks dokumen dan parameter JP per minggu di bawah.</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;" id="statusBadgesMount"></div>
+          </div>
+
+          <div class="context-grid">
+            <label class="r-field">
+              Tahun Ajaran *
+              <select id="ctxTahunAjaran"></select>
+            </label>
+            <label class="r-field">
+              Semester *
+              <select id="ctxSemester">
+                <option value="1">Semester I (Ganjil)</option>
+                <option value="2">Semester II (Genap)</option>
+              </select>
+            </label>
+            <label class="r-field">
+              Mata Pelajaran *
+              <input type="text" id="ctxMapel" placeholder="Mis. Matematika" maxlength="100">
+            </label>
+            <label class="r-field">
+              Kelas / Rombel *
+              <input type="text" id="ctxKelas" list="classOptionsList" placeholder="Mis. Kelas 8 / VIII A" maxlength="60">
+              <datalist id="classOptionsList"></datalist>
+            </label>
+          </div>
+
+          <div class="param-grid">
+            <label class="r-field">
+              JP per Minggu
+              <input type="number" id="paramJpPerMinggu" min="1" max="30" step="1">
+            </label>
+            <label class="r-field">
+              Menit per JP
+              <input type="number" id="paramMenitPerJp" min="20" max="90" step="5">
+            </label>
+            <label class="r-field">
+              Projek Kokurikuler (%)
+              <input type="number" id="paramProjekPersen" min="0" max="50" step="1">
+            </label>
+            <label class="r-field">
+              Cadangan / Remidial (JP)
+              <input type="number" id="paramCadanganJp" min="0" max="100" step="1">
+            </label>
+          </div>
+
+          <div class="editor-action-bar">
+            <div class="action-group">
+              <button type="button" class="btn btn-sm btn-secondary" id="syncKaldikBtn">⟳ Sinkron dari Kaldik</button>
+              <button type="button" class="btn btn-sm btn-mint" id="saveBtn">Simpan Draft</button>
+              <button type="button" class="btn btn-sm btn-secondary hidden" id="duplicateBtn">Duplikat</button>
+              <button type="button" class="btn btn-sm btn-danger-soft hidden" id="deleteBtn">Hapus Draft</button>
+            </div>
+            <div class="action-group">
+              <button type="button" class="btn btn-sm btn-secondary hidden" id="toggleFinalBtn">Konfirmasi Fix</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- KPI Strip -->
+        <section class="rme-kpi-grid">
+          <div class="rme-kpi accent-emerald">
+            <span class="rme-kpi-label">Minggu Efektif</span>
+            <span class="rme-kpi-value" id="kpiEffMg">0 Mg</span>
+            <span class="rme-kpi-foot" id="kpiEffMgFoot">dari 0 total minggu</span>
+          </div>
+          <div class="rme-kpi accent-amber">
+            <span class="rme-kpi-label">Total JP Efektif</span>
+            <span class="rme-kpi-value" id="kpiTotalJp">0 JP</span>
+            <span class="rme-kpi-foot" id="kpiTotalJpFoot">0 menit (0 jam)</span>
+          </div>
+          <div class="rme-kpi accent-teal">
+            <span class="rme-kpi-label">JP Intrakurikuler</span>
+            <span class="rme-kpi-value" id="kpiIntraJp">0 JP</span>
+            <span class="rme-kpi-foot" id="kpiIntraJpFoot">siap dibagi ke Prota</span>
+          </div>
+          <div class="rme-kpi accent-sky">
+            <span class="rme-kpi-label">JP Projek Kokurikuler</span>
+            <span class="rme-kpi-value" id="kpiProjekJp">0 JP</span>
+            <span class="rme-kpi-foot" id="kpiProjekJpFoot">0% · cadangan 0 JP</span>
+          </div>
+        </section>
+
+        <!-- Visualisasi Distribusi JP -->
+        <div class="jp-bar-box">
+          <div class="jp-bar-head">
+            <span id="jpBarTitle">Proporsi Distribusi Jam Pelajaran</span>
+            <span id="jpBarWarn" style="color:#b91c1c; font-size:0.75rem;"></span>
+          </div>
+          <div class="jp-bar-track">
+            <div class="jp-seg-intra" id="segIntra" style="width:0%"></div>
+            <div class="jp-seg-projek" id="segProjek" style="width:0%"></div>
+            <div class="jp-seg-cad" id="segCad" style="width:0%"></div>
+          </div>
+          <div class="jp-bar-legend" id="jpBarLegend"></div>
+        </div>
+
+        <!-- Tabs: Semester Aktif vs Rekap Setahun -->
+        <div class="view-tabs" role="tablist">
+          <button type="button" class="view-tab is-active" data-view="active" role="tab">Tabel Semester Aktif</button>
+          <button type="button" class="view-tab" data-view="annual" role="tab">Rekap Setahun (Sem I &amp; II)</button>
+        </div>
+
+        <!-- VIEW 1: TABEL SEMESTER AKTIF -->
+        <section class="r-panel" id="view-active">
+          <div class="r-panel-head">
+            <div>
+              <h2 id="tableTitle">Rincian Minggu Efektif Semester I</h2>
+              <p id="tableSub">Ubah angka Total Mg, Tidak Efektif, atau keterangan bila diperlukan. Gunakan tombol Sinkron dari Kaldik untuk mengisi ulang otomatis.</p>
+            </div>
+            <span class="sync-meta-pill" id="kaldikSourcePill">Kaldik: —</span>
+          </div>
+
+          <div class="r-table-wrap">
+            <table class="r-table">
+              <thead>
+                <tr>
+                  <th style="width:140px;">Bulan</th>
+                  <th class="num-col" style="width:88px;">Total Mg</th>
+                  <th class="num-col" style="width:104px;">Tdk Efektif</th>
+                  <th class="num-col" style="width:90px;">Mg Efektif</th>
+                  <th class="num-col" style="width:88px;">JP Efektif</th>
+                  <th>Keterangan / Agenda</th>
+                </tr>
+              </thead>
+              <tbody id="rmeTbody"></tbody>
+              <tfoot id="rmeTfoot"></tfoot>
+            </table>
+          </div>
+
+          <div style="margin-top:12px;">
+            <label class="r-field">
+              Catatan Tambahan (ditampilkan pada dokumen cetak)
+              <textarea id="ctxNotes" rows="2" placeholder="Mis. Alokasi projek P5 / kokurikuler mengikuti tema sekolah atau jadwal blok."></textarea>
+            </label>
+          </div>
+
+          <p class="hint-sm">
+            Rumus: <code>Minggu Efektif = Total Minggu − Minggu Tidak Efektif</code> ·
+            <code>Total JP = Minggu Efektif × JP/Minggu</code> ·
+            <code>JP Projek = round(Total JP × %Projek)</code> ·
+            <code>JP Intrakurikuler = Total JP − JP Projek − Cadangan</code>.
+            Pintasan simpan: <strong>Ctrl+S</strong> (atau <strong>⌘+S</strong>).
+          </p>
+        </section>
+
+        <!-- VIEW 2: REKAP SETAHUN -->
+        <section class="r-panel hidden" id="view-annual">
+          <div class="r-panel-head">
+            <div>
+              <h2 id="annualTitle">Rekapitulasi Setahun (Semester I &amp; II)</h2>
+              <p>Menggabungkan dokumen RME yang tersimpan untuk Mapel, Kelas, dan Tahun Ajaran yang sama. Jika salah satu semester belum disimpan, pratinjau akan dihitung dari Kaldik aktif.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-mint" id="syncBothBtn">Sinkron &amp; Simpan Sem I + II</button>
+          </div>
+          <div id="annualMount"></div>
+        </section>
       </div>
-      <div class="items" id="items-list"></div>
-    </section>
+    </div>
+  </main>
+
+  <div id="appFooter"></div>
+
+  <!-- Modal Duplikat -->
+  <div id="rmeModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+        <h3 id="rmeModalTitle" style="margin:0;">Duplikat RME</h3>
+        <button type="button" class="btn btn-sm btn-ghost" id="rmeModalCloseX" aria-label="Tutup">✕</button>
+      </div>
+      <div id="rmeModalBody"></div>
+    </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script src="auth.js"></script>
+  <script src="shared.js"></script>
   <script>
-    const STORAGE_KEY = 'alokasi_waktu_v1';
+    (function () {
+      const esc = (s) => window.AppSuite.escapeHtml(s);
 
-    const defaultState = {
-      totalHours: 8,
-      startTime: '08:00',
-      activeId: null,
-      items: [
-        { id: crypto.randomUUID(), name: 'Pekerjaan Utama', plannedMin: 180, elapsedSec: 0 },
-        { id: crypto.randomUUID(), name: 'Rapat & Koordinasi', plannedMin: 60, elapsedSec: 0 },
-        { id: crypto.randomUUID(), name: 'Istirahat & Makan', plannedMin: 60, elapsedSec: 0 }
-      ]
-    };
+      const MONTH_NAMES = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+      ];
+      const SEM1_MONTHS = [6, 7, 8, 9, 10, 11]; // Jul - Des
+      const SEM2_MONTHS = [0, 1, 2, 3, 4, 5];   // Jan - Jun
 
-    let state = loadState();
-
-    const totalHoursEl = document.getElementById('total-hours');
-    const startTimeEl = document.getElementById('start-time');
-    const addFormEl = document.getElementById('add-form');
-    const taskNameEl = document.getElementById('task-name');
-    const taskMinutesEl = document.getElementById('task-minutes');
-    const itemsListEl = document.getElementById('items-list');
-    const liveClockEl = document.getElementById('live-clock');
-    const resetTimersBtn = document.getElementById('reset-timers-btn');
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
-        const parsed = JSON.parse(raw);
-        return {
-          totalHours: Number(parsed.totalHours ?? 8),
-          startTime: parsed.startTime || '08:00',
-          activeId: parsed.activeId || null,
-          items: Array.isArray(parsed.items) ? parsed.items : []
-        };
-      } catch {
-        return structuredClone(defaultState);
+      const pad2 = (n) => String(n).padStart(2, '0');
+      const toISO = (y, m1, d) => `${y}-${pad2(m1)}-${pad2(d)}`;
+      function parseISO(str) {
+        const [y, m, d] = String(str || '').split('-').map(Number);
+        return new Date(y, (m || 1) - 1, d || 1);
       }
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function formatMinutes(totalMin) {
-      const sign = totalMin < 0 ? '-' : '';
-      const absMin = Math.abs(Math.round(totalMin));
-      const h = Math.floor(absMin / 60);
-      const m = absMin % 60;
-      return `${sign}${h}j ${m}m`;
-    }
-
-    function formatHMS(sec) {
-      const s = Math.max(0, Math.floor(sec));
-      const h = String(Math.floor(s / 3600)).padStart(2, '0');
-      const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
-      const r = String(s % 60).padStart(2, '0');
-      return `${h}:${m}:${r}`;
-    }
-
-    function computeEndTime(startTimeStr, totalMinutes) {
-      if (!startTimeStr || !startTimeStr.includes(':')) return '-';
-      const [hh, mm] = startTimeStr.split(':').map(Number);
-      if (Number.isNaN(hh) || Number.isNaN(mm)) return '-';
-      const base = new Date();
-      base.setHours(hh, mm, 0, 0);
-      base.setMinutes(base.getMinutes() + totalMinutes);
-      return base.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(/\./g, ':');
-    }
-
-    function renderSummary() {
-      const budgetMin = Math.max(0, Number(state.totalHours) || 0) * 60;
-      const allocatedMin = state.items.reduce((acc, it) => acc + (Number(it.plannedMin) || 0), 0);
-      const remainingMin = budgetMin - allocatedMin;
-      const spentSec = state.items.reduce((acc, it) => acc + (Number(it.elapsedSec) || 0), 0);
-
-      document.getElementById('kpi-allocated').textContent = formatMinutes(allocatedMin);
-
-      const remEl = document.getElementById('kpi-remaining');
-      remEl.textContent = formatMinutes(remainingMin);
-      remEl.className = 'kpi-val ' + (remainingMin < 0 ? 'over-text' : 'ok-text');
-
-      document.getElementById('kpi-spent').textContent = formatHMS(spentSec);
-
-      const pct = budgetMin > 0 ? Math.round((allocatedMin / budgetMin) * 100) : (allocatedMin > 0 ? 100 : 0);
-      const barEl = document.getElementById('alloc-bar');
-      barEl.style.width = `${Math.min(100, Math.max(0, pct))}%`;
-      barEl.style.backgroundColor = pct > 100 ? 'var(--over)' : pct > 85 ? 'var(--warn)' : 'var(--accent)';
-
-      document.getElementById('alloc-percent').textContent = `${pct}% teralokasi`;
-      document.getElementById('end-estimate').textContent = `Estimasi selesai: ${computeEndTime(state.startTime, allocatedMin)}`;
-    }
-
-    function renderList() {
-      if (state.items.length === 0) {
-        itemsListEl.innerHTML = '<div class="empty">Belum ada aktivitas. Tambahkan blok waktu di atas.</div>';
-        return;
+      function todayISO() {
+        const d = new Date();
+        return toISO(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      }
+      function formatDateID(str) {
+        if (!str) return '-';
+        const d = parseISO(str);
+        if (Number.isNaN(d.getTime())) return str;
+        return `${d.getDate()} ${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`;
+      }
+      function parseStartYear(ta) {
+        const y = parseInt(String(ta || '').split('/')[0], 10);
+        return Number.isFinite(y) && y >= 2020 && y <= 2100 ? y : 2026;
       }
 
-      itemsListEl.innerHTML = '';
-      state.items.forEach((item) => {
-        const isRunning = state.activeId === item.id;
-        const plannedSec = (Number(item.plannedMin) || 0) * 60;
-        const diffSec = plannedSec - (Number(item.elapsedSec) || 0);
-        const statusText = diffSec >= 0
-          ? `Sisa sesi: ${formatHMS(diffSec)}`
-          : `Lewat: ${formatHMS(Math.abs(diffSec))}`;
+      const state = {
+        userId: null,
+        docs: [],               // semua baris rme_allocations milik user
+        classes: [],            // daftar rombel aktif dari tabel classes
+        kaldikConfigs: [],      // daftar kaldik_config
+        kaldikEventsCache: new Map(), // config_id -> array events
+        activeDocId: null,      // uuid record yang sedang dibuka (null = baru)
+        docSearch: '',
+        activeView: 'active',   // 'active' | 'annual'
+        isDirty: false,
+        importedFlag: false,
+        lastErrorMsg: '',
 
-        const row = document.createElement('div');
-        row.className = 'item' + (isRunning ? ' running' : '');
+        // Working editor state
+        draft: {
+          tahun_ajaran: '2026/2027',
+          semester: 1,
+          mapel: '',
+          kelas_label: '',
+          jpPerMinggu: 4,
+          menitPerJp: 40,
+          projekPersen: 20,
+          cadanganJp: 4,
+          hariKerja: 5,
+          kaldikConfigId: null,
+          kaldikSyncedAt: null,
+          notes: '',
+          rows: [],
+        },
+      };
 
-        const info = document.createElement('div');
-        const title = document.createElement('div');
-        title.className = 'item-title';
-        title.textContent = item.name;
+      const el = {
+        bannerMount: document.getElementById('bannerMount'),
+        docCountBadge: document.getElementById('docCountBadge'),
+        docSearchInput: document.getElementById('docSearchInput'),
+        docListMount: document.getElementById('docListMount'),
+        editorHeading: document.getElementById('editorHeading'),
+        editorSubheading: document.getElementById('editorSubheading'),
+        statusBadgesMount: document.getElementById('statusBadgesMount'),
+        ctxTahunAjaran: document.getElementById('ctxTahunAjaran'),
+        ctxSemester: document.getElementById('ctxSemester'),
+        ctxMapel: document.getElementById('ctxMapel'),
+        ctxKelas: document.getElementById('ctxKelas'),
+        classOptionsList: document.getElementById('classOptionsList'),
+        paramJpPerMinggu: document.getElementById('paramJpPerMinggu'),
+        paramMenitPerJp: document.getElementById('paramMenitPerJp'),
+        paramProjekPersen: document.getElementById('paramProjekPersen'),
+        paramCadanganJp: document.getElementById('paramCadanganJp'),
+        ctxNotes: document.getElementById('ctxNotes'),
+        syncKaldikBtn: document.getElementById('syncKaldikBtn'),
+        saveBtn: document.getElementById('saveBtn'),
+        duplicateBtn: document.getElementById('duplicateBtn'),
+        deleteBtn: document.getElementById('deleteBtn'),
+        toggleFinalBtn: document.getElementById('toggleFinalBtn'),
+        kpiEffMg: document.getElementById('kpiEffMg'),
+        kpiEffMgFoot: document.getElementById('kpiEffMgFoot'),
+        kpiTotalJp: document.getElementById('kpiTotalJp'),
+        kpiTotalJpFoot: document.getElementById('kpiTotalJpFoot'),
+        kpiIntraJp: document.getElementById('kpiIntraJp'),
+        kpiIntraJpFoot: document.getElementById('kpiIntraJpFoot'),
+        kpiProjekJp: document.getElementById('kpiProjekJp'),
+        kpiProjekJpFoot: document.getElementById('kpiProjekJpFoot'),
+        jpBarTitle: document.getElementById('jpBarTitle'),
+        jpBarWarn: document.getElementById('jpBarWarn'),
+        segIntra: document.getElementById('segIntra'),
+        segProjek: document.getElementById('segProjek'),
+        segCad: document.getElementById('segCad'),
+        jpBarLegend: document.getElementById('jpBarLegend'),
+        tableTitle: document.getElementById('tableTitle'),
+        tableSub: document.getElementById('tableSub'),
+        kaldikSourcePill: document.getElementById('kaldikSourcePill'),
+        rmeTbody: document.getElementById('rmeTbody'),
+        rmeTfoot: document.getElementById('rmeTfoot'),
+        annualTitle: document.getElementById('annualTitle'),
+        annualMount: document.getElementById('annualMount'),
+        syncBothBtn: document.getElementById('syncBothBtn'),
+        modal: document.getElementById('rmeModal'),
+        modalTitle: document.getElementById('rmeModalTitle'),
+        modalBody: document.getElementById('rmeModalBody'),
+      };
 
-        const sub = document.createElement('div');
-        sub.className = 'item-sub';
-        sub.textContent = `Alokasi: ${item.plannedMin} menit · Terpakai: ${formatHMS(item.elapsedSec)} · ${statusText}`;
+      function getCurrentRecord() {
+        return state.activeDocId ? state.docs.find((d) => d.id === state.activeDocId) || null : null;
+      }
 
-        info.append(title, sub);
+      function isLocked() {
+        return getCurrentRecord()?.doc_status === 'final';
+      }
 
-        const actions = document.createElement('div');
-        actions.className = 'item-actions';
+      function findKaldikConfigForTA(ta) {
+        return state.kaldikConfigs.find((c) => c.tahun_ajaran === ta) || null;
+      }
 
-        const toggleBtn = document.createElement('button');
-        toggleBtn.type = 'button';
-        toggleBtn.className = isRunning ? 'btn-active' : 'btn-ghost';
-        toggleBtn.textContent = isRunning ? 'Jeda' : 'Mulai';
-        toggleBtn.addEventListener('click', () => {
-          state.activeId = isRunning ? null : item.id;
-          saveState();
-          renderList();
+      function getDefaultRowsForSem(ta, sem) {
+        const startYear = parseStartYear(ta);
+        const y = Number(sem) === 1 ? startYear : startYear + 1;
+        const months = Number(sem) === 1 ? SEM1_MONTHS : SEM2_MONTHS;
+        return months.map((mIdx) => ({
+          month: MONTH_NAMES[mIdx],
+          mIdx,
+          year: y,
+          total: 4,
+          nonEff: 0,
+          effDays: null,
+          nonEffDays: null,
+          ket: '',
+        }));
+      }
+
+      function sanitizeRows(rawRows, ta, sem) {
+        const fallback = getDefaultRowsForSem(ta, sem);
+        if (!Array.isArray(rawRows) || !rawRows.length) return fallback;
+        return fallback.map((defRow, idx) => {
+          const found = rawRows.find((r) => (r.month || '').toLowerCase() === defRow.month.toLowerCase()) || rawRows[idx];
+          if (!found) return defRow;
+          return {
+            month: defRow.month,
+            mIdx: defRow.mIdx,
+            year: defRow.year,
+            total: Math.max(0, Math.min(6, parseInt(found.total, 10) || 0)),
+            nonEff: Math.max(0, Math.min(6, parseInt(found.nonEff, 10) || 0)),
+            effDays: found.effDays !== undefined && found.effDays !== null ? Number(found.effDays) : null,
+            nonEffDays: found.nonEffDays !== undefined && found.nonEffDays !== null ? Number(found.nonEffDays) : null,
+            ket: String(found.ket || ''),
+          };
+        });
+      }
+
+      function calcTotals(rows, params) {
+        const totalMg = rows.reduce((s, r) => s + (Number(r.total) || 0), 0);
+        const nonEffMg = rows.reduce((s, r) => s + (Number(r.nonEff) || 0), 0);
+        const effMg = rows.reduce((s, r) => s + Math.max(0, (Number(r.total) || 0) - (Number(r.nonEff) || 0)), 0);
+        const jp = Math.max(1, Number(params.jpPerMinggu) || 4);
+        const menit = Math.max(20, Number(params.menitPerJp) || 40);
+        const pct = Math.max(0, Math.min(50, Number(params.projekPersen) || 0)) / 100;
+        const cadanganJp = Math.max(0, Number(params.cadanganJp) || 0);
+
+        const totalJp = effMg * jp;
+        const projekJp = Math.round(totalJp * pct);
+        const intraJp = Math.max(0, totalJp - projekJp - cadanganJp);
+        const overflow = (projekJp + cadanganJp) > totalJp;
+        const totalMenit = totalJp * menit;
+        const totalJam = (totalMenit / 60).toFixed(1);
+        return { totalMg, nonEffMg, effMg, jp, menit, pctPct: Math.round(pct * 100), totalJp, projekJp, cadanganJp, intraJp, overflow, totalMenit, totalJam };
+      }
+
+      // -----------------------------------------------------------
+      // HITUNG MINGGU EFEKTIF DARI KALDIK (SELARAS 100% DENGAN kaldik.html)
+      // -----------------------------------------------------------
+      async function ensureKaldikEventsLoaded(configId) {
+        if (!configId) return [];
+        if (state.kaldikEventsCache.has(configId)) return state.kaldikEventsCache.get(configId);
+        const out = [];
+        const pageSize = 1000;
+        let from = 0;
+        while (true) {
+          const { data, error } = await window.sb
+            .from('kaldik_events')
+            .select('tanggal, kode, keterangan, is_libur, sumber')
+            .eq('config_id', configId)
+            .order('tanggal', { ascending: true })
+            .range(from, from + pageSize - 1);
+          if (error) throw error;
+          if (!data || !data.length) break;
+          out.push(...data);
+          if (data.length < pageSize) break;
+          from += pageSize;
+        }
+        state.kaldikEventsCache.set(configId, out);
+        return out;
+      }
+
+      function computeRowsFromKaldik(cfg, events, sem) {
+        const y1 = Number(cfg.start_year);
+        const y2 = y1 + 1;
+        const hariKerja = Number(cfg.hari_kerja) === 6 ? 6 : 5;
+        const targetYear = Number(sem) === 1 ? y1 : y2;
+        const months = Number(sem) === 1 ? SEM1_MONTHS : SEM2_MONTHS;
+        const sStart = Number(sem) === 1 ? cfg.semester1_start : cfg.semester2_start;
+        const sEnd = Number(sem) === 1 ? cfg.semester1_end : cfg.semester2_end;
+
+        const nasMap = new Map();
+        const lokMap = new Map();
+        events.forEach((ev) => {
+          if (ev.sumber === 'nasional') nasMap.set(ev.tanggal, ev);
+          else lokMap.set(ev.tanggal, ev);
         });
 
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'btn-danger';
-        delBtn.textContent = 'Hapus';
-        delBtn.addEventListener('click', () => {
-          if (state.activeId === item.id) state.activeId = null;
-          state.items = state.items.filter((x) => x.id !== item.id);
-          saveState();
-          renderAll();
+        return months.map((mIdx) => {
+          const totalDays = new Date(targetYear, mIdx + 1, 0).getDate();
+          let effDays = 0;
+          let nonEffDays = 0;
+          const ketSet = new Set();
+
+          for (let d = 1; d <= totalDays; d++) {
+            const ds = toISO(targetYear, mIdx + 1, d);
+            const dow = new Date(targetYear, mIdx, d).getDay();
+            const isWeekend = dow === 0 || (hariKerja === 5 && dow === 6);
+            if (isWeekend) continue;
+
+            const outsideSem = Boolean((sStart && ds < sStart) || (sEnd && ds > sEnd));
+            const nas = nasMap.get(ds);
+            const lok = lokMap.get(ds);
+            const isNonEff = Boolean((nas && nas.is_libur) || (lok && lok.is_libur) || outsideSem);
+
+            if (isNonEff) nonEffDays++;
+            else effDays++;
+
+            if (nas && nas.is_libur) ketSet.add((nas.keterangan || 'Libur Nasional').trim());
+            if (lok && lok.is_libur) ketSet.add((lok.keterangan || lok.kode).trim());
+          }
+
+          const firstDow = new Date(targetYear, mIdx, 1).getDay();
+          const totalWeeks = Math.max(4, Math.ceil((totalDays + firstDow) / 7) - 1);
+          const nonEffWeeks = Math.min(totalWeeks, Math.round(nonEffDays / hariKerja));
+          const notesArr = [...ketSet].filter(Boolean).slice(0, 3);
+          const ket = notesArr.length
+            ? `${notesArr.join(', ')} (${effDays} hr efk, ${nonEffDays} hr non-efk)`
+            : `${effDays} hr efektif, ${nonEffDays} hr non-efektif`;
+
+          return {
+            month: MONTH_NAMES[mIdx],
+            mIdx,
+            year: targetYear,
+            total: totalWeeks,
+            nonEff: nonEffWeeks,
+            effDays,
+            nonEffDays,
+            ket,
+          };
         });
+      }
 
-        actions.append(toggleBtn, delBtn);
-        row.append(info, actions);
-        itemsListEl.append(row);
-      });
-    }
+      // -----------------------------------------------------------
+      // LOAD DATA AWAL
+      // -----------------------------------------------------------
+      async function loadAllData(keepDocId = null) {
+        state.lastErrorMsg = '';
+        state.kaldikEventsCache.clear();
+        window.AppSuite.setSaveStatus('saving', 'Memuat...');
 
-    function renderAll() {
-      totalHoursEl.value = state.totalHours;
-      startTimeEl.value = state.startTime;
-      renderSummary();
-      renderList();
-    }
+        try {
+          const [docsRes, kaldikRes, classesRes] = await Promise.all([
+            window.sb
+              .from('rme_allocations')
+              .select('*')
+              .eq('user_id', state.userId)
+              .order('tahun_ajaran', { ascending: false })
+              .order('semester', { ascending: true })
+              .order('updated_at', { ascending: false }),
+            window.sb
+              .from('kaldik_config')
+              .select('*')
+              .order('start_year', { ascending: false }),
+            window.sb
+              .from('classes')
+              .select('id, tahun_ajaran, nama_kelas, tingkat, is_active')
+              .eq('is_active', true)
+              .order('urutan', { ascending: true }),
+          ]);
 
-    totalHoursEl.addEventListener('input', () => {
-      state.totalHours = Math.max(0, Number(totalHoursEl.value) || 0);
-      saveState();
-      renderSummary();
-    });
+          if (docsRes.error) throw docsRes.error;
+          state.docs = docsRes.data || [];
 
-    startTimeEl.addEventListener('change', () => {
-      state.startTime = startTimeEl.value || '08:00';
-      saveState();
-      renderSummary();
-    });
+          if (!kaldikRes.error) state.kaldikConfigs = kaldikRes.data || [];
+          else console.warn('Gagal memuat kaldik_config:', kaldikRes.error.message);
 
-    addFormEl.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = taskNameEl.value.trim();
-      const plannedMin = Math.max(1, Number(taskMinutesEl.value) || 0);
-      if (!name || plannedMin <= 0) return;
+          if (!classesRes.error) state.classes = classesRes.data || [];
+          else console.warn('Gagal memuat classes:', classesRes.error.message);
 
-      state.items.push({
-        id: crypto.randomUUID(),
-        name,
-        plannedMin,
-        elapsedSec: 0
-      });
-      taskNameEl.value = '';
-      taskMinutesEl.value = '60';
-      saveState();
-      renderAll();
-    });
+          populateContextSelectors();
 
-    resetTimersBtn.addEventListener('click', () => {
-      state.activeId = null;
-      state.items = state.items.map((it) => ({ ...it, elapsedSec: 0 }));
-      saveState();
-      renderAll();
-    });
+          const targetId = keepDocId || state.activeDocId;
+          const targetDoc = targetId ? state.docs.find((d) => d.id === targetId) : null;
 
-    setInterval(() => {
-      const now = new Date();
-      liveClockEl.textContent = now.toLocaleTimeString('id-ID', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      }).replace(/\./g, ':');
+          if (targetDoc) {
+            loadRecordIntoEditor(targetDoc);
+          } else if (state.docs.length && !keepDocId) {
+            loadRecordIntoEditor(state.docs[0]);
+          } else {
+            await initNewDraft({ trySyncKaldik: true });
+          }
 
-      if (state.activeId) {
-        const target = state.items.find((it) => it.id === state.activeId);
-        if (target) {
-          target.elapsedSec = (Number(target.elapsedSec) || 0) + 1;
-          saveState();
-          renderSummary();
-          renderList();
-        } else {
-          state.activeId = null;
-          saveState();
+          window.AppSuite.setSaveStatus('idle', 'Tersinkron');
+        } catch (err) {
+          console.error(err);
+          state.lastErrorMsg = err.message || String(err);
+          renderBanners();
+          window.AppSuite.setSaveStatus('error', 'Gagal Muat');
         }
       }
-    }, 1000);
 
-    renderAll();
+      function populateContextSelectors() {
+        const taSet = new Set();
+        const activeSchoolTa = window.AppAuth.school?.tahun_ajaran_aktif;
+        if (activeSchoolTa) taSet.add(activeSchoolTa);
+        state.kaldikConfigs.forEach((c) => taSet.add(c.tahun_ajaran));
+        state.docs.forEach((d) => taSet.add(d.tahun_ajaran));
+        if (!taSet.size) taSet.add('2026/2027');
+
+        const sortedTa = [...taSet].sort((a, b) => b.localeCompare(a));
+        el.ctxTahunAjaran.innerHTML = sortedTa.map((ta) => {
+          const cfg = findKaldikConfigForTA(ta);
+          return `<option value="${esc(ta)}">${esc(ta)}${cfg?.is_active ? ' (Kaldik Aktif)' : ''}</option>`;
+        }).join('');
+
+        // Datalist kelas dari tabel classes + opsi umum jenjang
+        const clsNames = new Set(state.classes.map((c) => c.nama_kelas).filter(Boolean));
+        el.classOptionsList.innerHTML = [...clsNames].map((n) => `<option value="${esc(n)}"></option>`).join('');
+      }
+
+      function loadRecordIntoEditor(doc) {
+        state.activeDocId = doc.id;
+        state.isDirty = false;
+        state.importedFlag = Boolean(doc.imported_from_legacy);
+        const p = doc.payload || {};
+        state.draft = {
+          tahun_ajaran: doc.tahun_ajaran,
+          semester: Number(doc.semester) === 2 ? 2 : 1,
+          mapel: doc.mapel || '',
+          kelas_label: doc.kelas_label || '',
+          jpPerMinggu: Math.max(1, parseInt(p.jpPerMinggu, 10) || 4),
+          menitPerJp: Math.max(20, parseInt(p.menitPerJp, 10) || 40),
+          projekPersen: Math.max(0, Math.min(50, parseInt(p.projekPersen, 10) ?? 20)),
+          cadanganJp: Math.max(0, parseInt(p.cadanganJp, 10) || 0),
+          hariKerja: Number(p.hariKerja) === 6 ? 6 : 5,
+          kaldikConfigId: p.kaldikConfigId || null,
+          kaldikSyncedAt: doc.kaldik_synced_at || null,
+          notes: String(p.notes || ''),
+          rows: sanitizeRows(p.rows, doc.tahun_ajaran, doc.semester),
+        };
+        if (![...el.ctxTahunAjaran.options].some((o) => o.value === doc.tahun_ajaran)) {
+          const opt = document.createElement('option');
+          opt.value = doc.tahun_ajaran;
+          opt.textContent = doc.tahun_ajaran;
+          el.ctxTahunAjaran.prepend(opt);
+        }
+        renderAll();
+      }
+
+      async function initNewDraft({ trySyncKaldik = false, preserveContext = false } = {}) {
+        const s = window.AppAuth.school;
+        const p = window.AppAuth.profile;
+        const defaultTa = preserveContext
+          ? state.draft.tahun_ajaran
+          : (s?.tahun_ajaran_aktif || state.kaldikConfigs.find((c) => c.is_active)?.tahun_ajaran || state.kaldikConfigs[0]?.tahun_ajaran || '2026/2027');
+        const defaultSem = preserveContext ? state.draft.semester : (Number(s?.semester_aktif) === 2 ? 2 : 1);
+        const defaultMapel = preserveContext ? state.draft.mapel : (p?.mapel_default || '');
+        const defaultKelas = preserveContext ? state.draft.kelas_label : (state.classes[0]?.nama_kelas || '');
+
+        state.activeDocId = null;
+        state.isDirty = false;
+        state.importedFlag = false;
+        state.draft = {
+          tahun_ajaran: defaultTa,
+          semester: defaultSem,
+          mapel: defaultMapel,
+          kelas_label: defaultKelas,
+          jpPerMinggu: state.draft.jpPerMinggu || 4,
+          menitPerJp: state.draft.menitPerJp || 40,
+          projekPersen: state.draft.projekPersen ?? 20,
+          cadanganJp: state.draft.cadanganJp ?? 4,
+          hariKerja: 5,
+          kaldikConfigId: null,
+          kaldikSyncedAt: null,
+          notes: '',
+          rows: getDefaultRowsForSem(defaultTa, defaultSem),
+        };
+
+        if (trySyncKaldik) {
+          const cfg = findKaldikConfigForTA(defaultTa);
+          if (cfg) {
+            try {
+              const events = await ensureKaldikEventsLoaded(cfg.id);
+              state.draft.rows = computeRowsFromKaldik(cfg, events, defaultSem);
+              state.draft.hariKerja = Number(cfg.hari_kerja) === 6 ? 6 : 5;
+              state.draft.kaldikConfigId = cfg.id;
+              state.draft.kaldikSyncedAt = new Date().toISOString();
+            } catch (e) {
+              console.warn('Auto-sync Kaldik awal gagal:', e.message);
+            }
+          }
+        }
+        renderAll();
+      }
+
+      // -----------------------------------------------------------
+      // RENDER
+      // -----------------------------------------------------------
+      function isKaldikOutdated() {
+        const cfg = findKaldikConfigForTA(state.draft.tahun_ajaran);
+        if (!cfg) return false;
+        const synced = state.draft.kaldikSyncedAt ? new Date(state.draft.kaldikSyncedAt).getTime() : 0;
+        const schoolUpd = window.AppAuth.school?.kaldik_updated_at
+          ? new Date(window.AppAuth.school.kaldik_updated_at).getTime()
+          : 0;
+        const cfgUpd = cfg.updated_at ? new Date(cfg.updated_at).getTime() : 0;
+        const latest = Math.max(schoolUpd, cfgUpd);
+        if (!synced) return true;
+        return latest > synced + 1000;
+      }
+
+      function renderBanners() {
+        const parts = [];
+        if (state.lastErrorMsg) {
+          const isPerm = /permission denied|42501/i.test(state.lastErrorMsg);
+          parts.push(`
+            <div class="rme-banner error">
+              <div style="flex:1; min-width:260px;">
+                <strong>Gagal mengakses data RME:</strong> ${esc(state.lastErrorMsg)}
+                ${isPerm ? `<pre>GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.rme_allocations TO authenticated;</pre>` : ''}
+              </div>
+              <button type="button" class="btn btn-sm btn-secondary" id="bannerRetryBtn">Coba Lagi</button>
+            </div>`);
+        }
+
+        const cfg = findKaldikConfigForTA(state.draft.tahun_ajaran);
+        if (!cfg) {
+          parts.push(`
+            <div class="rme-banner warn">
+              <div><strong>Kaldik TA ${esc(state.draft.tahun_ajaran)} belum tersedia.</strong> Anda tetap dapat mengisi minggu efektif secara manual atau membuka halaman Kaldik terlebih dahulu.</div>
+              <a href="kaldik.html" class="btn btn-sm btn-secondary" style="text-decoration:none;">Buka Kaldik</a>
+            </div>`);
+        } else if (isLocked() && isKaldikOutdated()) {
+          parts.push(`
+            <div class="rme-banner warn">
+              <div><strong>Info Kaldik:</strong> Admin memperbarui Kaldik TA ${esc(cfg.tahun_ajaran)}. Jika ingin memperbarui RME ini, klik <strong>Buka Revisi</strong> lalu sinkronkan ulang.</div>
+            </div>`);
+        } else if (!isLocked() && isKaldikOutdated()) {
+          parts.push(`
+            <div class="rme-banner warn">
+              <div><strong>Kaldik diperbarui!</strong> Data minggu efektif di RME ini belum tersinkron dengan versi Kaldik TA ${esc(cfg.tahun_ajaran)} terbaru.</div>
+              <button type="button" class="btn btn-sm btn-warn-soft" id="bannerSyncBtn">⟳ Sinkronkan Ulang</button>
+            </div>`);
+        }
+
+        if (isLocked()) {
+          parts.push(`
+            <div class="rme-banner locked">
+              <div><strong>Dokumen Terkunci (Fix):</strong> RME ini sudah dikonfirmasi Fix dan dapat dibaca Kepala Sekolah. Klik <strong>Buka Revisi</strong> untuk mengubah kembali.</div>
+              <button type="button" class="btn btn-sm btn-secondary" id="bannerUnlockBtn">Buka Revisi</button>
+            </div>`);
+        }
+
+        el.bannerMount.innerHTML = parts.join('');
+        document.getElementById('bannerRetryBtn')?.addEventListener('click', () => loadAllData(state.activeDocId));
+        document.getElementById('bannerSyncBtn')?.addEventListener('click', syncCurrentFromKaldik);
+        document.getElementById('bannerUnlockBtn')?.addEventListener('click', toggleDocStatus);
+      }
+
+      function renderDocList() {
+        el.docCountBadge.textContent = String(state.docs.length);
+        const q = state.docSearch.trim().toLowerCase();
+        const filtered = state.docs.filter((d) => {
+          if (!q) return true;
+          return `${d.mapel} ${d.kelas_label} ${d.tahun_ajaran} sem ${d.semester}`.toLowerCase().includes(q);
+        });
+
+        if (!filtered.length) {
+          el.docListMount.innerHTML = `<div class="doc-empty">${
+            state.docs.length ? 'Tidak ada dokumen yang cocok.' : 'Belum ada RME tersimpan. Isi Mapel & Kelas di kanan, lalu klik <strong>Simpan Draft</strong>.'
+          }</div>`;
+          return;
+        }
+
+        el.docListMount.innerHTML = filtered.map((d) => {
+          const p = d.payload || {};
+          const rows = sanitizeRows(p.rows, d.tahun_ajaran, d.semester);
+          const t = calcTotals(rows, p);
+          const active = d.id === state.activeDocId;
+          return `
+            <div class="doc-item ${active ? 'is-active' : ''}" data-doc-id="${esc(d.id)}" role="button" tabindex="0">
+              <div class="doc-item-top">
+                <div class="doc-item-title">${esc(d.mapel)} · ${esc(d.kelas_label)}</div>
+                <span class="mini-sem">Sem ${d.semester === 1 ? 'I' : 'II'}</span>
+              </div>
+              <div class="doc-item-meta">
+                <span>TA ${esc(d.tahun_ajaran)}</span>
+                <span>·</span>
+                <span>${t.effMg} Mg</span>
+                <span>·</span>
+                <span>${t.totalJp} JP</span>
+              </div>
+              <div class="doc-item-foot">
+                ${window.AppSuite.docStatusBadge(d.doc_status)}
+                <span class="muted" style="font-size:0.7rem;">${t.intraJp} intra</span>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      function renderEditorHeaderAndInputs() {
+        const rec = getCurrentRecord();
+        const locked = isLocked();
+        const semLbl = Number(state.draft.semester) === 1 ? 'I (Ganjil)' : 'II (Genap)';
+
+        el.editorHeading.textContent = rec
+          ? `${rec.mapel} — ${rec.kelas_label}`
+          : 'Rincian Minggu Efektif Baru';
+        el.editorSubheading.textContent = rec
+          ? `TA ${rec.tahun_ajaran} · Semester ${semLbl} · Terakhir diubah ${window.AppSuite.formatDateTimeID(rec.updated_at)}`
+          : `Belum tersimpan di Supabase · Lengkapi Mapel & Kelas lalu klik Simpan Draft.`;
+
+        const badges = [];
+        if (rec) badges.push(window.AppSuite.docStatusBadge(rec.doc_status));
+        else badges.push('<span class="badge badge-draft">Baru</span>');
+        if (state.isDirty) badges.push('<span class="save-pill save-saving">Perubahan belum disimpan</span>');
+        if (rec?.imported_from_legacy) badges.push('<span class="sync-meta-pill">Impor Lama</span>');
+        el.statusBadgesMount.innerHTML = badges.join(' ');
+
+        // Sync inputs
+        el.ctxTahunAjaran.value = state.draft.tahun_ajaran;
+        el.ctxSemester.value = String(state.draft.semester);
+        el.ctxMapel.value = state.draft.mapel;
+        el.ctxKelas.value = state.draft.kelas_label;
+        el.paramJpPerMinggu.value = state.draft.jpPerMinggu;
+        el.paramMenitPerJp.value = state.draft.menitPerJp;
+        el.paramProjekPersen.value = state.draft.projekPersen;
+        el.paramCadanganJp.value = state.draft.cadanganJp;
+        el.ctxNotes.value = state.draft.notes;
+
+        // Kunci konteks saat dokumen tersimpan atau final
+        [el.ctxTahunAjaran, el.ctxSemester, el.ctxMapel, el.ctxKelas].forEach((inp) => {
+          inp.disabled = locked;
+        });
+        [el.paramJpPerMinggu, el.paramMenitPerJp, el.paramProjekPersen, el.paramCadanganJp, el.ctxNotes].forEach((inp) => {
+          inp.disabled = locked;
+        });
+
+        el.syncKaldikBtn.disabled = locked;
+        el.saveBtn.disabled = locked;
+        el.saveBtn.textContent = rec ? (locked ? 'Terkunci (Fix)' : 'Simpan Perubahan') : 'Simpan Draft';
+        el.duplicateBtn.classList.toggle('hidden', !rec);
+        el.deleteBtn.classList.toggle('hidden', !rec || locked);
+        el.toggleFinalBtn.classList.toggle('hidden', !rec);
+        if (rec) {
+          el.toggleFinalBtn.textContent = locked ? 'Buka Revisi (Draft)' : 'Konfirmasi Fix → Kepsek';
+          el.toggleFinalBtn.className = locked ? 'btn btn-sm btn-secondary' : 'btn btn-sm btn-mint';
+        }
+      }
+
+      function renderMetricsAndTable() {
+        const rows = state.draft.rows;
+        const t = calcTotals(rows, state.draft);
+        const semLbl = Number(state.draft.semester) === 1 ? 'Semester I (Ganjil)' : 'Semester II (Genap)';
+
+        el.kpiEffMg.textContent = `${t.effMg} Mg`;
+        el.kpiEffMgFoot.textContent = `dari ${t.totalMg} mg (${t.nonEffMg} tdk efektif)`;
+        el.kpiTotalJp.textContent = `${t.totalJp} JP`;
+        el.kpiTotalJpFoot.textContent = `${t.totalMenit.toLocaleString('id-ID')} menit (${t.totalJam} jam)`;
+        el.kpiIntraJp.textContent = `${t.intraJp} JP`;
+        el.kpiIntraJpFoot.textContent = `${t.totalJp > 0 ? Math.round((t.intraJp / t.totalJp) * 100) : 0}% dari total JP`;
+        el.kpiProjekJp.textContent = `${t.projekJp} JP`;
+        el.kpiProjekJpFoot.textContent = `${t.pctPct}% · cadangan ${t.cadanganJp} JP`;
+
+        // Proporsi bar
+        const denom = Math.max(1, t.totalJp);
+        const pIntra = Math.min(100, (t.intraJp / denom) * 100);
+        const pProj = Math.min(100 - pIntra, (t.projekJp / denom) * 100);
+        const pCad = Math.min(100 - pIntra - pProj, (t.cadanganJp / denom) * 100);
+        el.segIntra.style.width = `${t.totalJp > 0 ? pIntra : 0}%`;
+        el.segProjek.style.width = `${t.totalJp > 0 ? pProj : 0}%`;
+        el.segCad.style.width = `${t.totalJp > 0 ? pCad : 0}%`;
+        el.jpBarTitle.textContent = `Proporsi Distribusi Jam Pelajaran (${semLbl} · ${t.jp} JP/mg @ ${t.menit} mnt)`;
+        el.jpBarWarn.textContent = t.overflow
+          ? 'Peringatan: Projek + Cadangan melebihi Total JP Efektif!'
+          : '';
+        el.jpBarLegend.innerHTML = `
+          <span><span class="jp-dot" style="background:#059669;"></span>Intrakurikuler: <strong>${t.intraJp} JP</strong></span>
+          <span><span class="jp-dot" style="background:#0284c7;"></span>Projek Kokurikuler: <strong>${t.projekJp} JP</strong> (${t.pctPct}%)</span>
+          <span><span class="jp-dot" style="background:#d97706;"></span>Cadangan/Remidial: <strong>${t.cadanganJp} JP</strong></span>`;
+
+        // Pill sinkronisasi kaldik
+        const cfg = findKaldikConfigForTA(state.draft.tahun_ajaran);
+        if (!cfg) {
+          el.kaldikSourcePill.className = 'sync-meta-pill';
+          el.kaldikSourcePill.textContent = 'Kaldik: Manual (belum ada TA)';
+        } else if (state.draft.kaldikSyncedAt && !isKaldikOutdated()) {
+          el.kaldikSourcePill.className = 'sync-meta-pill ok';
+          el.kaldikSourcePill.textContent = `Tersinkron: ${window.AppSuite.formatDateTimeID(state.draft.kaldikSyncedAt)}`;
+        } else {
+          el.kaldikSourcePill.className = 'sync-meta-pill outdated';
+          el.kaldikSourcePill.textContent = state.draft.kaldikSyncedAt ? 'Perlu sinkron ulang' : 'Belum disinkron dari Kaldik';
+        }
+
+        // Tabel Semester Aktif
+        const periodLabel = Number(state.draft.semester) === 1
+          ? `Juli s.d. Desember ${parseStartYear(state.draft.tahun_ajaran)}`
+          : `Januari s.d. Juni ${parseStartYear(state.draft.tahun_ajaran) + 1}`;
+        el.tableTitle.textContent = `${semLbl} — ${periodLabel}`;
+
+        const locked = isLocked();
+        el.rmeTbody.innerHTML = rows.map((row, idx) => {
+          const eff = Math.max(0, (Number(row.total) || 0) - (Number(row.nonEff) || 0));
+          const jpRow = eff * t.jp;
+          const dayInfo = (row.effDays !== null && row.nonEffDays !== null)
+            ? `<span class="sub-calc">${row.effDays} hr efk · ${row.nonEffDays} non</span>`
+            : '';
+          return `
+            <tr data-row-idx="${idx}">
+              <td><strong>${esc(row.month)} ${row.year}</strong>${dayInfo}</td>
+              <td class="num-col"><input type="number" class="tbl-num-input" data-field="total" min="0" max="6" value="${row.total}" ${locked ? 'disabled' : ''}></td>
+              <td class="num-col"><input type="number" class="tbl-num-input is-noneff" data-field="nonEff" min="0" max="6" value="${row.nonEff}" ${locked ? 'disabled' : ''}></td>
+              <td class="num-col"><span class="eff-pill">${eff}</span></td>
+              <td class="num-col"><strong>${jpRow} JP</strong></td>
+              <td><input type="text" class="tbl-text-input" data-field="ket" value="${esc(row.ket)}" placeholder="Catatan bulan..." ${locked ? 'disabled' : ''}></td>
+            </tr>`;
+        }).join('');
+
+        el.rmeTfoot.innerHTML = `
+          <tr>
+            <td>Jumlah</td>
+            <td class="num-col">${t.totalMg}</td>
+            <td class="num-col" style="color:#b91c1c;">${t.nonEffMg}</td>
+            <td class="num-col">${t.effMg}</td>
+            <td class="num-col">${t.totalJp} JP</td>
+            <td style="font-size:0.78rem;">Intra: ${t.intraJp} JP · Projek: ${t.projekJp} JP · Cadangan: ${t.cadanganJp} JP</td>
+          </tr>`;
+      }
+
+      async function renderAnnualView() {
+        const ta = state.draft.tahun_ajaran;
+        const mapel = state.draft.mapel.trim();
+        const kelas = state.draft.kelas_label.trim();
+        el.annualTitle.textContent = `Rekapitulasi Setahun TA ${ta}${mapel ? ` · ${mapel}` : ''}${kelas ? ` · ${kelas}` : ''}`;
+
+        const data = await resolveAnnualPairData();
+        const buildCard = (label, semObj) => {
+          const t = calcTotals(semObj.rows, semObj.params);
+          return `
+            <div style="margin-bottom:14px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+                <strong style="font-size:0.9rem; color:#065f46;">${esc(label)}</strong>
+                <span class="sync-meta-pill ${semObj.source === 'saved' ? 'ok' : ''}">${esc(semObj.sourceLabel)}</span>
+              </div>
+              <div class="r-table-wrap">
+                <table class="r-table">
+                  <thead>
+                    <tr>
+                      <th>Bulan</th>
+                      <th class="num-col">Total Mg</th>
+                      <th class="num-col">Tdk Efektif</th>
+                      <th class="num-col">Efektif</th>
+                      <th class="num-col">JP Efektif</th>
+                      <th>Keterangan</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${semObj.rows.map((r) => {
+                      const ef = Math.max(0, (Number(r.total) || 0) - (Number(r.nonEff) || 0));
+                      return `<tr>
+                        <td><strong>${esc(r.month)} ${r.year}</strong></td>
+                        <td class="num-col">${r.total}</td>
+                        <td class="num-col" style="color:#b91c1c;">${r.nonEff}</td>
+                        <td class="num-col"><strong>${ef}</strong></td>
+                        <td class="num-col">${ef * t.jp} JP</td>
+                        <td>${esc(r.ket || '-')}</td>
+                      </tr>`;
+                    }).join('')}
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td>Jumlah</td>
+                      <td class="num-col">${t.totalMg}</td>
+                      <td class="num-col" style="color:#b91c1c;">${t.nonEffMg}</td>
+                      <td class="num-col">${t.effMg}</td>
+                      <td class="num-col">${t.totalJp} JP</td>
+                      <td style="font-size:0.77rem;">Intra: ${t.intraJp} JP · Projek: ${t.projekJp} JP · Cadangan: ${t.cadanganJp} JP</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>`;
+        };
+
+        const t1 = calcTotals(data.sem1.rows, data.sem1.params);
+        const t2 = calcTotals(data.sem2.rows, data.sem2.params);
+
+        el.annualMount.innerHTML = `
+          <div class="rme-kpi-grid" style="margin-bottom:14px;">
+            <div class="rme-kpi accent-emerald">
+              <span class="rme-kpi-label">Total Mg Efektif / Tahun</span>
+              <span class="rme-kpi-value">${t1.effMg + t2.effMg} Mg</span>
+              <span class="rme-kpi-foot">Sem I: ${t1.effMg} · Sem II: ${t2.effMg}</span>
+            </div>
+            <div class="rme-kpi accent-amber">
+              <span class="rme-kpi-label">Total JP Efektif / Tahun</span>
+              <span class="rme-kpi-value">${t1.totalJp + t2.totalJp} JP</span>
+              <span class="rme-kpi-foot">Sem I: ${t1.totalJp} · Sem II: ${t2.totalJp}</span>
+            </div>
+            <div class="rme-kpi accent-teal">
+              <span class="rme-kpi-label">Total Intrakurikuler</span>
+              <span class="rme-kpi-value">${t1.intraJp + t2.intraJp} JP</span>
+              <span class="rme-kpi-foot">Sem I: ${t1.intraJp} · Sem II: ${t2.intraJp}</span>
+            </div>
+            <div class="rme-kpi accent-sky">
+              <span class="rme-kpi-label">Total Projek Kokurikuler</span>
+              <span class="rme-kpi-value">${t1.projekJp + t2.projekJp} JP</span>
+              <span class="rme-kpi-foot">Cadangan: ${t1.cadanganJp + t2.cadanganJp} JP</span>
+            </div>
+          </div>
+          ${buildCard(`Semester I (Ganjil) — ${parseStartYear(ta)}`, data.sem1)}
+          ${buildCard(`Semester II (Genap) — ${parseStartYear(ta) + 1}`, data.sem2)}`;
+      }
+
+      async function resolveAnnualPairData() {
+        const ta = state.draft.tahun_ajaran;
+        const mapel = state.draft.mapel.trim().toLowerCase();
+        const kelas = state.draft.kelas_label.trim().toLowerCase();
+        const matchDoc = (sem) => state.docs.find((d) =>
+          d.tahun_ajaran === ta &&
+          Number(d.semester) === sem &&
+          d.mapel.trim().toLowerCase() === mapel &&
+          d.kelas_label.trim().toLowerCase() === kelas
+        );
+
+        const cfg = findKaldikConfigForTA(ta);
+        let kaldikEvents = [];
+        if (cfg) {
+          try { kaldikEvents = await ensureKaldikEventsLoaded(cfg.id); } catch {}
+        }
+
+        const buildOne = (sem) => {
+          if (Number(state.draft.semester) === sem) {
+            return {
+              rows: state.draft.rows,
+              params: state.draft,
+              source: getCurrentRecord() ? 'saved' : 'draft',
+              sourceLabel: getCurrentRecord() ? (state.isDirty ? 'Aktif (belum disimpan)' : 'Tersimpan (Aktif)') : 'Sedang Diedit (Baru)',
+            };
+          }
+          const saved = (mapel && kelas) ? matchDoc(sem) : null;
+          if (saved) {
+            const p = saved.payload || {};
+            return {
+              rows: sanitizeRows(p.rows, ta, sem),
+              params: {
+                jpPerMinggu: p.jpPerMinggu || state.draft.jpPerMinggu,
+                menitPerJp: p.menitPerJp || state.draft.menitPerJp,
+                projekPersen: p.projekPersen ?? state.draft.projekPersen,
+                cadanganJp: p.cadanganJp ?? state.draft.cadanganJp,
+              },
+              source: 'saved',
+              sourceLabel: saved.doc_status === 'final' ? 'Tersimpan (Fix)' : 'Tersimpan (Draft)',
+            };
+          }
+          if (cfg) {
+            return {
+              rows: computeRowsFromKaldik(cfg, kaldikEvents, sem),
+              params: state.draft,
+              source: 'kaldik',
+              sourceLabel: 'Pratinjau Kaldik (belum disimpan)',
+            };
+          }
+          return {
+            rows: getDefaultRowsForSem(ta, sem),
+            params: state.draft,
+            source: 'empty',
+            sourceLabel: 'Template Kosong (belum disimpan)',
+          };
+        };
+
+        return { sem1: buildOne(1), sem2: buildOne(2) };
+      }
+
+      function renderAll() {
+        renderBanners();
+        renderDocList();
+        renderEditorHeaderAndInputs();
+        renderMetricsAndTable();
+        if (state.activeView === 'annual') renderAnnualView();
+      }
+
+      function markDirty() {
+        if (!state.isDirty) {
+          state.isDirty = true;
+          window.AppSuite.setSaveStatus('saving', 'Belum Disimpan');
+          renderEditorHeaderAndInputs();
+        }
+      }
+
+      function switchView(viewKey) {
+        const valid = ['active', 'annual'];
+        state.activeView = valid.includes(viewKey) ? viewKey : 'active';
+        document.querySelectorAll('.view-tab').forEach((b) => b.classList.toggle('is-active', b.dataset.view === state.activeView));
+        valid.forEach((k) => document.getElementById(`view-${k}`)?.classList.toggle('hidden', k !== state.activeView));
+        if (state.activeView === 'annual') renderAnnualView();
+      }
+
+      // -----------------------------------------------------------
+      // AKSI DATABASE (SINKRON, SIMPAN, FIX, HAPUS, DUPLIKAT)
+      // -----------------------------------------------------------
+      async function syncCurrentFromKaldik() {
+        if (isLocked()) return;
+        const cfg = findKaldikConfigForTA(state.draft.tahun_ajaran);
+        if (!cfg) {
+          window.AppSuite.toast(`Kaldik untuk TA ${state.draft.tahun_ajaran} belum ada. Buat dulu di menu Kaldik.`, 'error');
+          return;
+        }
+        window.AppSuite.setSaveStatus('saving', 'Menyinkronkan...');
+        try {
+          state.kaldikEventsCache.delete(cfg.id);
+          const events = await ensureKaldikEventsLoaded(cfg.id);
+          state.draft.rows = computeRowsFromKaldik(cfg, events, state.draft.semester);
+          state.draft.hariKerja = Number(cfg.hari_kerja) === 6 ? 6 : 5;
+          state.draft.kaldikConfigId = cfg.id;
+          state.draft.kaldikSyncedAt = new Date().toISOString();
+          state.isDirty = true;
+          renderAll();
+          window.AppSuite.setSaveStatus('saving', 'Belum Disimpan');
+          window.AppSuite.toast(`Minggu efektif Sem ${state.draft.semester === 1 ? 'I' : 'II'} ditarik dari Kaldik (${cfg.hari_kerja} hari kerja). Klik Simpan untuk menyimpan.`, 'success');
+        } catch (err) {
+          console.error(err);
+          window.AppSuite.setSaveStatus('error', 'Gagal Sinkron');
+          window.AppSuite.toast('Gagal menarik data Kaldik: ' + err.message, 'error', 5000);
+        }
+      }
+
+      async function saveCurrentDoc() {
+        if (isLocked()) return;
+        const ta = state.draft.tahun_ajaran.trim();
+        const sem = Number(state.draft.semester) === 2 ? 2 : 1;
+        const mapel = state.draft.mapel.trim();
+        const kelas = state.draft.kelas_label.trim();
+
+        if (!ta || !mapel || !kelas) {
+          window.AppSuite.toast('Tahun Ajaran, Mata Pelajaran, dan Kelas wajib diisi.', 'error');
+          if (!mapel) el.ctxMapel.focus();
+          else if (!kelas) el.ctxKelas.focus();
+          return;
+        }
+
+        const now = new Date().toISOString();
+        const payload = {
+          jpPerMinggu: state.draft.jpPerMinggu,
+          menitPerJp: state.draft.menitPerJp,
+          projekPersen: state.draft.projekPersen,
+          cadanganJp: state.draft.cadanganJp,
+          hariKerja: state.draft.hariKerja,
+          kaldikConfigId: state.draft.kaldikConfigId,
+          notes: state.draft.notes.trim(),
+          rows: state.draft.rows,
+        };
+
+        const btn = el.saveBtn;
+        btn.disabled = true;
+        window.AppSuite.setSaveStatus('saving');
+
+        try {
+          let savedRow = null;
+          if (state.activeDocId) {
+            const { data, error } = await window.sb
+              .from('rme_allocations')
+              .update({
+                tahun_ajaran: ta,
+                semester: sem,
+                mapel,
+                kelas_label: kelas,
+                payload,
+                kaldik_synced_at: state.draft.kaldikSyncedAt,
+                updated_at: now,
+              })
+              .eq('id', state.activeDocId)
+              .eq('user_id', state.userId)
+              .select('*')
+              .single();
+            if (error) throw error;
+            savedRow = data;
+          } else {
+            const { data, error } = await window.sb
+              .from('rme_allocations')
+              .upsert({
+                user_id: state.userId,
+                tahun_ajaran: ta,
+                semester: sem,
+                mapel,
+                kelas_label: kelas,
+                payload,
+                kaldik_synced_at: state.draft.kaldikSyncedAt,
+                doc_status: 'draft',
+                imported_from_legacy: state.importedFlag,
+                updated_at: now,
+              }, { onConflict: 'user_id,tahun_ajaran,semester,mapel,kelas_label' })
+              .select('*')
+              .single();
+            if (error) throw error;
+            savedRow = data;
+          }
+
+          state.isDirty = false;
+          state.importedFlag = Boolean(savedRow.imported_from_legacy);
+          state.activeDocId = savedRow.id;
+
+          const idx = state.docs.findIndex((d) => d.id === savedRow.id);
+          if (idx >= 0) state.docs[idx] = savedRow;
+          else state.docs.unshift(savedRow);
+
+          window.AppSuite.setSaveStatus('saved');
+          window.AppSuite.toast(`RME ${mapel} · ${kelas} (Sem ${sem === 1 ? 'I' : 'II'}) tersimpan sebagai Draft.`, 'success');
+          renderAll();
+        } catch (err) {
+          console.error(err);
+          window.AppSuite.setSaveStatus('error');
+          if (err.code === '23505') {
+            window.AppSuite.toast('Dokumen dengan kombinasi TA, Semester, Mapel, dan Kelas tersebut sudah ada. Pilih dari daftar di kiri.', 'error', 5000);
+          } else {
+            state.lastErrorMsg = err.message || String(err);
+            renderBanners();
+            window.AppSuite.toast('Gagal menyimpan RME: ' + err.message, 'error', 5000);
+          }
+        } finally {
+          btn.disabled = isLocked();
+        }
+      }
+
+      async function syncAndSaveBothSemesters() {
+        const ta = state.draft.tahun_ajaran.trim();
+        const mapel = state.draft.mapel.trim();
+        const kelas = state.draft.kelas_label.trim();
+        if (!mapel || !kelas) {
+          window.AppSuite.toast('Isi Mata Pelajaran dan Kelas terlebih dahulu sebelum sinkron 1 tahun.', 'error');
+          return;
+        }
+        const cfg = findKaldikConfigForTA(ta);
+        if (!cfg) {
+          window.AppSuite.toast(`Kaldik TA ${ta} belum tersedia.`, 'error');
+          return;
+        }
+
+        const ok = await window.AppSuite.confirm(
+          `Sinkronkan dan simpan RME Semester I & II untuk ${mapel} · ${kelas} (TA ${ta}) dari Kaldik aktif? Dokumen berstatus Fix tidak akan ditimpa.`,
+          'Sinkron Sem I + II'
+        );
+        if (!ok) return;
+
+        window.AppSuite.setSaveStatus('saving', 'Menyinkronkan 1 TA...');
+        try {
+          state.kaldikEventsCache.delete(cfg.id);
+          const events = await ensureKaldikEventsLoaded(cfg.id);
+          const now = new Date().toISOString();
+
+          for (const sem of [1, 2]) {
+            const existing = state.docs.find((d) =>
+              d.tahun_ajaran === ta &&
+              Number(d.semester) === sem &&
+              d.mapel.trim().toLowerCase() === mapel.toLowerCase() &&
+              d.kelas_label.trim().toLowerCase() === kelas.toLowerCase()
+            );
+            if (existing && existing.doc_status === 'final') continue;
+
+            const rows = computeRowsFromKaldik(cfg, events, sem);
+            const payload = {
+              jpPerMinggu: state.draft.jpPerMinggu,
+              menitPerJp: state.draft.menitPerJp,
+              projekPersen: state.draft.projekPersen,
+              cadanganJp: state.draft.cadanganJp,
+              hariKerja: Number(cfg.hari_kerja) === 6 ? 6 : 5,
+              kaldikConfigId: cfg.id,
+              notes: existing?.payload?.notes || state.draft.notes.trim(),
+              rows,
+            };
+
+            const { error } = await window.sb
+              .from('rme_allocations')
+              .upsert({
+                user_id: state.userId,
+                tahun_ajaran: ta,
+                semester: sem,
+                mapel,
+                kelas_label: kelas,
+                payload,
+                kaldik_synced_at: now,
+                doc_status: existing?.doc_status || 'draft',
+                updated_at: now,
+              }, { onConflict: 'user_id,tahun_ajaran,semester,mapel,kelas_label' });
+            if (error) throw error;
+          }
+
+          state.isDirty = false;
+          window.AppSuite.toast('Semester I & II berhasil disinkronkan dari Kaldik.', 'success');
+          await loadAllData(state.activeDocId);
+        } catch (err) {
+          window.AppSuite.setSaveStatus('error');
+          window.AppSuite.toast('Gagal menyinkronkan Sem I + II: ' + err.message, 'error', 5000);
+        }
+      }
+
+      async function toggleDocStatus() {
+        const rec = getCurrentRecord();
+        if (!rec) return;
+        if (state.isDirty && rec.doc_status === 'draft') {
+          window.AppSuite.toast('Simpan perubahan terlebih dahulu sebelum mengonfirmasi Fix.', 'error');
+          return;
+        }
+        const nextStatus = rec.doc_status === 'final' ? 'draft' : 'final';
+        try {
+          const updated = await window.AppSuite.setDocumentStatus('rme_allocations', rec.id, nextStatus);
+          if (!updated) return;
+          rec.doc_status = updated.doc_status;
+          rec.finalized_at = updated.finalized_at;
+          renderAll();
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      async function deleteCurrentDraft() {
+        const rec = getCurrentRecord();
+        if (!rec || rec.doc_status === 'final') return;
+        const ok = await window.AppSuite.confirm(
+          `Hapus dokumen draft RME "${rec.mapel} · ${rec.kelas_label} (TA ${rec.tahun_ajaran} Sem ${rec.semester})"?`,
+          'Hapus Draft RME'
+        );
+        if (!ok) return;
+        window.AppSuite.setSaveStatus('saving');
+        try {
+          const { error } = await window.sb
+            .from('rme_allocations')
+            .delete()
+            .eq('id', rec.id)
+            .eq('user_id', state.userId);
+          if (error) throw error;
+          state.docs = state.docs.filter((d) => d.id !== rec.id);
+          window.AppSuite.setSaveStatus('saved');
+          window.AppSuite.toast('Draft RME berhasil dihapus.', 'success');
+          if (state.docs.length) loadRecordIntoEditor(state.docs[0]);
+          else await initNewDraft({ trySyncKaldik: true });
+        } catch (err) {
+          window.AppSuite.setSaveStatus('error');
+          window.AppSuite.toast('Gagal menghapus draft: ' + err.message, 'error');
+        }
+      }
+
+      function openDuplicateModal() {
+        const rec = getCurrentRecord();
+        if (!rec) return;
+        el.modalTitle.textContent = 'Duplikat RME ke Kelas / Mapel Lain';
+        el.modalBody.innerHTML = `
+          <form id="dupForm" class="form-grid">
+            <label>Tahun Ajaran
+              <input name="tahun_ajaran" required value="${esc(state.draft.tahun_ajaran)}">
+            </label>
+            <label>Semester
+              <select name="semester">
+                <option value="1" ${Number(state.draft.semester) === 1 ? 'selected' : ''}>Semester I</option>
+                <option value="2" ${Number(state.draft.semester) === 2 ? 'selected' : ''}>Semester II</option>
+              </select>
+            </label>
+            <label class="full-col">Mata Pelajaran
+              <input name="mapel" required value="${esc(state.draft.mapel)}">
+            </label>
+            <label class="full-col">Kelas / Rombel Baru
+              <input name="kelas_label" list="classOptionsList" required placeholder="Mis. Kelas 9 / VIII B">
+            </label>
+            <div class="modal-actions full-col">
+              <button type="button" class="btn btn-secondary" data-close-modal>Batal</button>
+              <button type="submit" class="btn btn-mint" id="dupSubmitBtn">Buat Salinan (Draft)</button>
+            </div>
+          </form>`;
+        el.modal.classList.remove('hidden');
+
+        document.getElementById('dupForm').addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const btn = document.getElementById('dupSubmitBtn');
+          btn.disabled = true;
+          try {
+            const payload = {
+              jpPerMinggu: state.draft.jpPerMinggu,
+              menitPerJp: state.draft.menitPerJp,
+              projekPersen: state.draft.projekPersen,
+              cadanganJp: state.draft.cadanganJp,
+              hariKerja: state.draft.hariKerja,
+              kaldikConfigId: state.draft.kaldikConfigId,
+              notes: state.draft.notes.trim(),
+              rows: state.draft.rows,
+            };
+            const { data, error } = await window.sb.from('rme_allocations').insert({
+              user_id: state.userId,
+              tahun_ajaran: String(fd.get('tahun_ajaran')).trim(),
+              semester: Number(fd.get('semester')) === 2 ? 2 : 1,
+              mapel: String(fd.get('mapel')).trim(),
+              kelas_label: String(fd.get('kelas_label')).trim(),
+              payload,
+              kaldik_synced_at: state.draft.kaldikSyncedAt,
+              doc_status: 'draft',
+            }).select('*').single();
+            if (error) {
+              if (error.code === '23505') throw new Error('Kombinasi TA, Semester, Mapel, dan Kelas tersebut sudah ada.');
+              throw error;
+            }
+            state.docs.unshift(data);
+            el.modal.classList.add('hidden');
+            loadRecordIntoEditor(data);
+            window.AppSuite.toast('Salinan RME dibuat sebagai Draft.', 'success');
+          } catch (err) {
+            window.AppSuite.toast('Gagal menduplikat: ' + err.message, 'error', 5000);
+            btn.disabled = false;
+          }
+        });
+      }
+
+      // -----------------------------------------------------------
+      // IMPOR DRAFT LAMA (localStorage generator_rpm_suite_state_v2)
+      // -----------------------------------------------------------
+      window.onOpenLegacyImport = async function () {
+        const info = window.AppSuite.inspectLegacyDraft();
+        if (!info.exists || !info.data?.rmeState) {
+          window.AppSuite.showLegacySummaryModal();
+          return;
+        }
+        const leg = info.data.rmeState;
+        const mapel = state.draft.mapel.trim() || window.AppAuth.profile?.mapel_default || 'Matematika';
+        const kelas = state.draft.kelas_label.trim() || state.classes[0]?.nama_kelas || 'Kelas 8';
+        const ta = state.draft.tahun_ajaran;
+
+        const ok = await window.AppSuite.confirm(
+          `Ditemukan data Alokasi Waktu (RME) lama (${leg.jpPerMinggu || 4} JP/mg @ ${leg.menitPerJp || 40} mnt). Impor Semester I & II ke "${mapel} · ${kelas}" (TA ${ta}) sebagai Draft?`,
+          'Impor RME Lama ke Supabase'
+        );
+        if (!ok) return;
+
+        window.AppSuite.setSaveStatus('saving', 'Mengimpor...');
+        try {
+          const now = new Date().toISOString();
+          for (const [sem, arr] of [[1, leg.sem1], [2, leg.sem2]]) {
+            const existing = state.docs.find((d) =>
+              d.tahun_ajaran === ta && Number(d.semester) === sem &&
+              d.mapel.toLowerCase() === mapel.toLowerCase() &&
+              d.kelas_label.toLowerCase() === kelas.toLowerCase()
+            );
+            if (existing?.doc_status === 'final') continue;
+
+            const payload = {
+              jpPerMinggu: Math.max(1, parseInt(leg.jpPerMinggu, 10) || 4),
+              menitPerJp: Math.max(20, parseInt(leg.menitPerJp, 10) || 40),
+              projekPersen: Math.max(0, Math.min(50, parseInt(leg.projekPersen, 10) ?? 20)),
+              cadanganJp: Math.max(0, parseInt(leg.cadanganJp, 10) || 0),
+              hariKerja: 5,
+              kaldikConfigId: null,
+              notes: 'Diimpor dari draft lokal versi sebelumnya.',
+              rows: sanitizeRows(arr, ta, sem),
+            };
+            const { error } = await window.sb.from('rme_allocations').upsert({
+              user_id: state.userId,
+              tahun_ajaran: ta,
+              semester: sem,
+              mapel,
+              kelas_label: kelas,
+              payload,
+              doc_status: 'draft',
+              imported_from_legacy: true,
+              updated_at: now,
+            }, { onConflict: 'user_id,tahun_ajaran,semester,mapel,kelas_label' });
+            if (error) throw error;
+          }
+          window.AppSuite.toast('RME lama berhasil diimpor sebagai Draft (Sem I & II).', 'success');
+          await loadAllData();
+        } catch (err) {
+          window.AppSuite.setSaveStatus('error');
+          window.AppSuite.toast('Gagal mengimpor RME lama: ' + err.message, 'error', 5000);
+        }
+      };
+
+      // -----------------------------------------------------------
+      // EKSPOR CSV, CETAK PDF (PORTRAIT) & WORD (.DOC)
+      // -----------------------------------------------------------
+      async function exportCsv() {
+        const pair = await resolveAnnualPairData();
+        const cell = (v) => {
+          const s = String(v ?? '');
+          return /[",;\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        };
+        const lines = ['Semester,Bulan,Tahun,Total Minggu,Tidak Efektif,Minggu Efektif,JP Efektif,Keterangan'];
+        const pushRows = (semLabel, obj) => {
+          const jp = Number(obj.params.jpPerMinggu) || 4;
+          obj.rows.forEach((r) => {
+            const ef = Math.max(0, (Number(r.total) || 0) - (Number(r.nonEff) || 0));
+            lines.push([semLabel, r.month, r.year, r.total, r.nonEff, ef, ef * jp, r.ket || ''].map(cell).join(','));
+          });
+        };
+        if (state.activeView === 'annual') {
+          pushRows('Sem I', pair.sem1);
+          pushRows('Sem II', pair.sem2);
+        } else {
+          pushRows(state.draft.semester === 1 ? 'Sem I' : 'Sem II', { rows: state.draft.rows, params: state.draft });
+        }
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `RME_${(state.draft.mapel || 'Mapel').replace(/\s+/g, '_')}_${state.draft.tahun_ajaran.replace(/\//g, '_')}.csv`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      async function buildExportHtml() {
+        const s = window.AppAuth.school || {};
+        const p = window.AppAuth.profile || {};
+        const guruName = window.AppAuth.formatGuruName(p);
+        const logoSekolah = s.logo_sekolah_path ? window.AppAuth.getBrandingUrl(s.logo_sekolah_path) : '';
+        const logoPemda = s.logo_pemda_path ? window.AppAuth.getBrandingUrl(s.logo_pemda_path) : '';
+        const [ttdKepsekUrl, ttdGuruUrl] = await Promise.all([
+          s.ttd_kepsek_path ? window.AppAuth.getSignatureSignedUrl(s.ttd_kepsek_path) : Promise.resolve(''),
+          p.ttd_path ? window.AppAuth.getSignatureSignedUrl(p.ttd_path) : Promise.resolve(''),
+        ]);
+
+        const isAnnual = state.activeView === 'annual';
+        const pair = isAnnual ? await resolveAnnualPairData() : null;
+        const blocks = isAnnual
+          ? [
+              { title: `Semester I (Ganjil) — Juli s.d. Desember ${parseStartYear(state.draft.tahun_ajaran)}`, ...pair.sem1 },
+              { title: `Semester II (Genap) — Januari s.d. Juni ${parseStartYear(state.draft.tahun_ajaran) + 1}`, ...pair.sem2 },
+            ]
+          : [
+              {
+                title: Number(state.draft.semester) === 1
+                  ? `Semester I (Ganjil) — Juli s.d. Desember ${parseStartYear(state.draft.tahun_ajaran)}`
+                  : `Semester II (Genap) — Januari s.d. Juni ${parseStartYear(state.draft.tahun_ajaran) + 1}`,
+                rows: state.draft.rows,
+                params: state.draft,
+              },
+            ];
+
+        const makeTbl = (blk) => {
+          const t = calcTotals(blk.rows, blk.params);
+          return `
+            <div style="margin-bottom:14px;">
+              <div style="background:#065f46; color:#ecfdf5; padding:5px 9px; font-weight:bold; font-size:9pt;">
+                ${esc(blk.title)} — Efektif: ${t.effMg} Minggu (${t.totalJp} JP @ ${t.menit} mnt)
+              </div>
+              <table width="100%" style="border-collapse:collapse; font-size:8.8pt;">
+                <thead>
+                  <tr bgcolor="#ecfdf5" style="background:#ecfdf5;">
+                    <th style="border:1px solid #94a3b8; padding:4px 6px; text-align:left; width:20%;">Bulan</th>
+                    <th style="border:1px solid #94a3b8; padding:4px; width:11%; text-align:center;">Total Mg</th>
+                    <th style="border:1px solid #94a3b8; padding:4px; width:12%; text-align:center;">Tdk Efektif</th>
+                    <th style="border:1px solid #94a3b8; padding:4px; width:11%; text-align:center;">Efektif</th>
+                    <th style="border:1px solid #94a3b8; padding:4px; width:11%; text-align:center;">JP Efektif</th>
+                    <th style="border:1px solid #94a3b8; padding:4px 6px; text-align:left;">Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${blk.rows.map((r) => {
+                    const ef = Math.max(0, (Number(r.total) || 0) - (Number(r.nonEff) || 0));
+                    return `<tr>
+                      <td style="border:1px solid #cbd5e1; padding:4px 6px; font-weight:bold;">${esc(r.month)} ${r.year}</td>
+                      <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">${r.total}</td>
+                      <td style="border:1px solid #cbd5e1; padding:4px; text-align:center; color:#b91c1c; font-weight:bold;">${r.nonEff}</td>
+                      <td style="border:1px solid #cbd5e1; padding:4px; text-align:center; color:#065f46; font-weight:bold;">${ef}</td>
+                      <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">${ef * t.jp}</td>
+                      <td style="border:1px solid #cbd5e1; padding:4px 6px;">${esc(r.ket || '-')}</td>
+                    </tr>`;
+                  }).join('')}
+                  <tr bgcolor="#f0fdf4" style="background:#f0fdf4; font-weight:bold;">
+                    <td style="border:1px solid #94a3b8; padding:5px 6px;">Jumlah</td>
+                    <td style="border:1px solid #94a3b8; padding:5px; text-align:center;">${t.totalMg}</td>
+                    <td style="border:1px solid #94a3b8; padding:5px; text-align:center; color:#b91c1c;">${t.nonEffMg}</td>
+                    <td style="border:1px solid #94a3b8; padding:5px; text-align:center; color:#065f46;">${t.effMg}</td>
+                    <td style="border:1px solid #94a3b8; padding:5px; text-align:center;">${t.totalJp}</td>
+                    <td style="border:1px solid #94a3b8; padding:5px 6px; font-size:8pt;">Intra: ${t.intraJp} JP · Projek: ${t.projekJp} JP · Cadangan: ${t.cadanganJp} JP</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>`;
+        };
+
+        const semText = isAnnual
+          ? 'Semester I & II (Setahun)'
+          : (Number(state.draft.semester) === 1 ? 'Semester I (Ganjil)' : 'Semester II (Genap)');
+
+        return `
+          <div style="font-family:Calibri, Arial, sans-serif; color:#0f172a; font-size:9.2pt;">
+            <table width="100%" style="border-collapse:collapse; border-bottom:2.5px solid #064e3b; margin-bottom:10px;">
+              <tr>
+                <td style="width:62px; text-align:left; vertical-align:middle; padding-bottom:5px;">
+                  ${logoPemda ? `<img src="${esc(logoPemda)}" style="height:48px; max-width:58px; object-fit:contain;">` : ''}
+                </td>
+                <td style="text-align:center; vertical-align:middle; padding-bottom:5px;">
+                  ${s.instansi_induk ? `<div style="font-size:8.5pt; font-weight:bold; text-transform:uppercase;">${esc(s.instansi_induk)}</div>` : ''}
+                  <div style="font-size:12pt; font-weight:bold; color:#064e3b;">ANALISIS ALOKASI WAKTU / RINCIAN MINGGU EFEKTIF (RME)</div>
+                  <div style="font-size:9pt;"><b>${esc(s.nama_sekolah || 'Sekolah')}</b>${s.alamat ? ` · ${esc(s.alamat)}` : ''}</div>
+                </td>
+                <td style="width:62px; text-align:right; vertical-align:middle; padding-bottom:5px;">
+                  ${logoSekolah ? `<img src="${esc(logoSekolah)}" style="height:48px; max-width:58px; object-fit:contain;">` : ''}
+                </td>
+              </tr>
+            </table>
+
+            <table width="100%" style="border-collapse:collapse; font-size:8.8pt; margin-bottom:10px;">
+              <tr>
+                <td style="width:18%; padding:2px 0;"><b>Mata Pelajaran</b></td>
+                <td style="width:32%; padding:2px 0;">: ${esc(state.draft.mapel || '-')}</td>
+                <td style="width:20%; padding:2px 0;"><b>Tahun Ajaran</b></td>
+                <td style="width:30%; padding:2px 0;">: ${esc(state.draft.tahun_ajaran)}</td>
+              </tr>
+              <tr>
+                <td style="padding:2px 0;"><b>Kelas / Rombel</b></td>
+                <td style="padding:2px 0;">: ${esc(state.draft.kelas_label || '-')}</td>
+                <td style="padding:2px 0;"><b>Semester</b></td>
+                <td style="padding:2px 0;">: ${esc(semText)}</td>
+              </tr>
+              <tr>
+                <td style="padding:2px 0;"><b>Alokasi JP</b></td>
+                <td style="padding:2px 0;">: ${state.draft.jpPerMinggu} JP/minggu (@ ${state.draft.menitPerJp} menit)</td>
+                <td style="padding:2px 0;"><b>Porsi Projek</b></td>
+                <td style="padding:2px 0;">: ${state.draft.projekPersen}% · Cadangan ${state.draft.cadanganJp} JP</td>
+              </tr>
+            </table>
+
+            ${blocks.map(makeTbl).join('')}
+
+            ${state.draft.notes.trim() ? `
+              <div style="padding:7px 10px; border:1px solid #cbd5e1; background:#f8fafc; font-size:8.4pt; margin-bottom:12px;">
+                <b>Catatan:</b> ${esc(state.draft.notes.trim())}
+              </div>` : ''}
+
+            <table width="100%" style="border-collapse:collapse; margin-top:20px; font-size:9pt;">
+              <tr>
+                <td style="width:50%; text-align:center; vertical-align:top;">
+                  <div>Mengetahui,</div>
+                  <div><b>Kepala Sekolah</b></div>
+                  <div style="height:56px; display:flex; align-items:center; justify-content:center;">
+                    ${ttdKepsekUrl ? `<img src="${esc(ttdKepsekUrl)}" style="max-height:50px; object-fit:contain;">` : ''}
+                  </div>
+                  <div><b><u>${esc(s.nama_kepsek || '................................')}</u></b></div>
+                  <div>NIP. ${esc(s.nip_kepsek || '-')}</div>
+                </td>
+                <td style="width:50%; text-align:center; vertical-align:top;">
+                  <div>${esc(s.kabupaten_kota || '.................')}, ${esc(formatDateID(todayISO()))}</div>
+                  <div><b>Guru Mata Pelajaran</b></div>
+                  <div style="height:56px; display:flex; align-items:center; justify-content:center;">
+                    ${ttdGuruUrl ? `<img src="${esc(ttdGuruUrl)}" style="max-height:50px; object-fit:contain;">` : ''}
+                  </div>
+                  <div><b><u>${esc(guruName)}</u></b></div>
+                  <div>NIP/NUPTK. ${esc(p.nip_nuptk || '-')}</div>
+                </td>
+              </tr>
+            </table>
+          </div>`;
+      }
+
+      async function printRme() {
+        const root = document.getElementById('printRoot');
+        root.innerHTML = await buildExportHtml();
+        setTimeout(() => window.print(), 200);
+      }
+
+      async function downloadWord() {
+        const body = await buildExportHtml();
+        const doc = `
+          <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+          <head><meta charset="utf-8"><style>@page Section1 { size: 21cm 29.7cm; margin: 1.2cm; } div.Section1 { page: Section1; }</style></head>
+          <body><div class="Section1">${body}</div></body></html>`;
+        const blob = new Blob(['\uFEFF', doc], { type: 'application/msword;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `RME_${(state.draft.mapel || 'Mapel').replace(/\s+/g, '_')}_${state.draft.tahun_ajaran.replace(/\//g, '_')}.doc`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      // -----------------------------------------------------------
+      // BIND EVENTS & INIT
+      // -----------------------------------------------------------
+      function bindEvents() {
+        document.getElementById('newDocBtn').addEventListener('click', async () => {
+          if (state.isDirty) {
+            const ok = await window.AppSuite.confirm('Ada perubahan yang belum disimpan. Buat RME baru?', 'Perubahan Belum Disimpan');
+            if (!ok) return;
+          }
+          await initNewDraft({ trySyncKaldik: true });
+        });
+        document.getElementById('refreshBtn').addEventListener('click', () => loadAllData(state.activeDocId));
+        document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+        document.getElementById('printBtn').addEventListener('click', printRme);
+        document.getElementById('wordBtn').addEventListener('click', downloadWord);
+
+        el.docSearchInput.addEventListener('input', () => {
+          state.docSearch = el.docSearchInput.value;
+          renderDocList();
+        });
+
+        el.docListMount.addEventListener('click', async (ev) => {
+          const item = ev.target.closest('[data-doc-id]');
+          if (!item) return;
+          const id = item.dataset.docId;
+          if (id === state.activeDocId) return;
+          if (state.isDirty) {
+            const ok = await window.AppSuite.confirm('Perubahan saat ini belum disimpan. Pindah ke dokumen lain?', 'Perubahan Belum Disimpan');
+            if (!ok) return;
+          }
+          const found = state.docs.find((d) => d.id === id);
+          if (found) loadRecordIntoEditor(found);
+        });
+
+        // Konteks inputs
+        el.ctxTahunAjaran.addEventListener('change', () => {
+          state.draft.tahun_ajaran = el.ctxTahunAjaran.value;
+          state.draft.rows = sanitizeRows(state.draft.rows, state.draft.tahun_ajaran, state.draft.semester);
+          state.draft.kaldikSyncedAt = null;
+          markDirty();
+          renderBanners();
+          renderMetricsAndTable();
+        });
+        el.ctxSemester.addEventListener('change', () => {
+          state.draft.semester = Number(el.ctxSemester.value) === 2 ? 2 : 1;
+          state.draft.rows = getDefaultRowsForSem(state.draft.tahun_ajaran, state.draft.semester);
+          state.draft.kaldikSyncedAt = null;
+          markDirty();
+          renderAll();
+        });
+        el.ctxMapel.addEventListener('input', () => { state.draft.mapel = el.ctxMapel.value; markDirty(); });
+        el.ctxKelas.addEventListener('input', () => { state.draft.kelas_label = el.ctxKelas.value; markDirty(); });
+
+        // Parameter JP inputs
+        const bindParam = (inp, key, min, max, fallback) => {
+          inp.addEventListener('input', () => {
+            const raw = parseInt(inp.value, 10);
+            state.draft[key] = Number.isFinite(raw) ? Math.max(min, Math.min(max, raw)) : fallback;
+            markDirty();
+            renderMetricsAndTable();
+          });
+        };
+        bindParam(el.paramJpPerMinggu, 'jpPerMinggu', 1, 30, 4);
+        bindParam(el.paramMenitPerJp, 'menitPerJp', 20, 90, 40);
+        bindParam(el.paramProjekPersen, 'projekPersen', 0, 50, 0);
+        bindParam(el.paramCadanganJp, 'cadanganJp', 0, 100, 0);
+
+        el.ctxNotes.addEventListener('input', () => { state.draft.notes = el.ctxNotes.value; markDirty(); });
+
+        // Tabel input delegation
+        el.rmeTbody.addEventListener('input', (ev) => {
+          const inp = ev.target;
+          const tr = inp.closest('[data-row-idx]');
+          if (!tr) return;
+          const idx = Number(tr.dataset.rowIdx);
+          const field = inp.dataset.field;
+          const row = state.draft.rows[idx];
+          if (!row) return;
+          if (field === 'ket') {
+            row.ket = inp.value;
+            markDirty();
+          } else {
+            row[field] = Math.max(0, Math.min(6, parseInt(inp.value, 10) || 0));
+            markDirty();
+            // Update angka baris secara langsung agar fokus input tidak hilang
+            const eff = Math.max(0, (Number(row.total) || 0) - (Number(row.nonEff) || 0));
+            tr.querySelector('.eff-pill').textContent = String(eff);
+            tr.children[4].innerHTML = `<strong>${eff * (Number(state.draft.jpPerMinggu) || 4)} JP</strong>`;
+            const t = calcTotals(state.draft.rows, state.draft);
+            el.kpiEffMg.textContent = `${t.effMg} Mg`;
+            el.kpiEffMgFoot.textContent = `dari ${t.totalMg} mg (${t.nonEffMg} tdk efektif)`;
+            el.kpiTotalJp.textContent = `${t.totalJp} JP`;
+            el.kpiTotalJpFoot.textContent = `${t.totalMenit.toLocaleString('id-ID')} menit (${t.totalJam} jam)`;
+            el.kpiIntraJp.textContent = `${t.intraJp} JP`;
+            el.kpiIntraJpFoot.textContent = `${t.totalJp > 0 ? Math.round((t.intraJp / t.totalJp) * 100) : 0}% dari total JP`;
+            el.kpiProjekJp.textContent = `${t.projekJp} JP`;
+            el.kpiProjekJpFoot.textContent = `${t.pctPct}% · cadangan ${t.cadanganJp} JP`;
+            el.rmeTfoot.innerHTML = `
+              <tr>
+                <td>Jumlah</td>
+                <td class="num-col">${t.totalMg}</td>
+                <td class="num-col" style="color:#b91c1c;">${t.nonEffMg}</td>
+                <td class="num-col">${t.effMg}</td>
+                <td class="num-col">${t.totalJp} JP</td>
+                <td style="font-size:0.78rem;">Intra: ${t.intraJp} JP · Projek: ${t.projekJp} JP · Cadangan: ${t.cadanganJp} JP</td>
+              </tr>`;
+            const denom = Math.max(1, t.totalJp);
+            const pIntra = Math.min(100, (t.intraJp / denom) * 100);
+            const pProj = Math.min(100 - pIntra, (t.projekJp / denom) * 100);
+            const pCad = Math.min(100 - pIntra - pProj, (t.cadanganJp / denom) * 100);
+            el.segIntra.style.width = `${t.totalJp > 0 ? pIntra : 0}%`;
+            el.segProjek.style.width = `${t.totalJp > 0 ? pProj : 0}%`;
+            el.segCad.style.width = `${t.totalJp > 0 ? pCad : 0}%`;
+            el.jpBarWarn.textContent = t.overflow ? 'Peringatan: Projek + Cadangan melebihi Total JP Efektif!' : '';
+          }
+        });
+
+        // Tombol utama editor
+        el.syncKaldikBtn.addEventListener('click', syncCurrentFromKaldik);
+        el.saveBtn.addEventListener('click', saveCurrentDoc);
+        el.duplicateBtn.addEventListener('click', openDuplicateModal);
+        el.deleteBtn.addEventListener('click', deleteCurrentDraft);
+        el.toggleFinalBtn.addEventListener('click', toggleDocStatus);
+        el.syncBothBtn.addEventListener('click', syncAndSaveBothSemesters);
+
+        // Tabs
+        document.querySelectorAll('.view-tab').forEach((btn) => {
+          btn.addEventListener('click', () => switchView(btn.dataset.view));
+        });
+
+        // Modal close
+        document.getElementById('rmeModalCloseX').addEventListener('click', () => el.modal.classList.add('hidden'));
+        el.modal.addEventListener('click', (ev) => {
+          if (ev.target === el.modal || ev.target.closest('[data-close-modal]')) el.modal.classList.add('hidden');
+        });
+
+        // Keyboard shortcut Ctrl+S / Cmd+S
+        document.addEventListener('keydown', (ev) => {
+          if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') {
+            ev.preventDefault();
+            if (!isLocked()) saveCurrentDoc();
+          } else if (ev.key === 'Escape' && !el.modal.classList.contains('hidden')) {
+            el.modal.classList.add('hidden');
+          }
+        });
+
+        window.addEventListener('beforeunload', (ev) => {
+          if (state.isDirty) {
+            ev.preventDefault();
+            ev.returnValue = '';
+          }
+        });
+      }
+
+      async function init() {
+        const ctx = await window.AppAuth.requireAuth();
+        if (!ctx) return;
+
+        state.userId = ctx.profile.id;
+        window.AppSuite.renderChrome('waktu');
+        window.AppSuite.renderActiveIdentityCard('activeIdentityMount');
+        bindEvents();
+        await loadAllData();
+      }
+
+      init();
+    })();
   </script>
 </body>
 </html>
