@@ -1,4 +1,4 @@
-// Cloudflare Pages Function: POST /api/generate-rpm
+// Cloudflare Pages Function: GET & POST /api/generate-rpm
 // Environment Variables:
 //   GEMINI_API_KEY     (WAJIB) - API key dari Google AI Studio
 //   GEMINI_MODEL       (opsional) - default: gemini-2.5-flash
@@ -7,7 +7,7 @@
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
 
@@ -17,6 +17,18 @@ const ALLOWED_MODELS = new Set([
   'gemini-2.5-flash-lite',
   'gemini-3-flash-preview',
 ]);
+
+function cleanModelName(value) {
+  return String(value || '')
+    .trim()
+    .replace(/^["']+|["']+$/g, '')
+    .replace(/^models\//i, '')
+    .trim();
+}
+
+function safeModelLabel(model) {
+  return /^gemini-[a-z0-9._-]+$/i.test(model) ? model : '(format GEMINI_MODEL tidak valid)';
+}
 
 function jsonResponse(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -52,6 +64,20 @@ export async function onRequestOptions() {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
 
+// Cek cepat di browser: https://perangkatsmp.pages.dev/api/generate-rpm
+export async function onRequestGet({ env }) {
+  const rawDefault = cleanModelName(env.GEMINI_MODEL) || 'gemini-2.5-flash';
+  return jsonResponse({
+    ok: true,
+    endpoint: '/api/generate-rpm',
+    methodRequired: 'POST',
+    defaultModel: safeModelLabel(rawDefault),
+    hasCustomModelEnv: Boolean(env.GEMINI_MODEL),
+    hasApiKey: Boolean(env.GEMINI_API_KEY),
+    authEnabled: Boolean(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
+  }, 200);
+}
+
 export async function onRequestPost({ request, env }) {
   try {
     if (!env.GEMINI_API_KEY) {
@@ -80,8 +106,8 @@ export async function onRequestPost({ request, env }) {
       return jsonResponse({ error: 'Permintaan tidak memuat field "prompt" yang valid.' }, 400);
     }
 
-    const requestedModel = String(body.model || '').trim();
-    const defaultModel = String(env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+    const requestedModel = cleanModelName(body.model);
+    const defaultModel = cleanModelName(env.GEMINI_MODEL) || 'gemini-2.5-flash';
     const model = ALLOWED_MODELS.has(requestedModel) ? requestedModel : defaultModel;
 
     const systemPrompt = String(
@@ -106,9 +132,19 @@ export async function onRequestPost({ request, env }) {
 
     const gemJson = await gemResp.json().catch(() => null);
     if (!gemResp.ok) {
+      const gemMessage = gemJson?.error?.message || `Gemini API mengembalikan status ${gemResp.status}.`;
+      const label = safeModelLabel(model);
+      // Ubah 404 dari Gemini menjadi 502 agar modul.html menampilkan pesan asli Google
+      const outStatus = gemResp.status === 404
+        ? 502
+        : (gemResp.status >= 400 && gemResp.status < 600 ? gemResp.status : 502);
       return jsonResponse(
-        { error: gemJson?.error?.message || `Gemini API mengembalikan status ${gemResp.status}.` },
-        gemResp.status >= 400 && gemResp.status < 600 ? gemResp.status : 502
+        {
+          error: `[Gemini HTTP ${gemResp.status} | model: ${label}] ${gemMessage}`,
+          model: label,
+          upstreamStatus: gemResp.status,
+        },
+        outStatus
       );
     }
 
