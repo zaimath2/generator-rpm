@@ -916,7 +916,7 @@
         serverUrl: '/api/generate-rpm',
         serverModel: '',
         directApiKey: '',
-        directModelPreset: 'gemini-2.5-flash',
+        directModelPreset: 'gemini-3.5-flash-lite',
         directModelCustom: '',
         rememberKey: false,
         isGenerating: false,
@@ -1122,9 +1122,9 @@
 
       function getDirectModelName() {
         if (state.directModelPreset === 'CUSTOM') {
-          return state.directModelCustom.trim() || 'gemini-2.5-flash';
+          return state.directModelCustom.trim() || 'gemini-3.5-flash-lite';
         }
-        return state.directModelPreset || 'gemini-2.5-flash';
+        return state.directModelPreset || 'gemini-3.5-flash-lite';
       }
 
       // -----------------------------------------------------------
