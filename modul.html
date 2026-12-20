@@ -186,7 +186,40 @@
       border-radius: 8px; padding: 6px 8px; font-size: 0.74rem; cursor: pointer;
     }
     .tp-chip:hover { background: #d1fae5; }
-
+/* Panel CP Otomatis (Supabase) */
+    .cp-box {
+      border: 1px solid #cbd5e1; border-radius: 9px; padding: 8px 10px; background: #f8fafc;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .cp-box-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .cp-status {
+      font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      border: 1px solid transparent; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .cp-status.is-ok { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .cp-status.is-loading { background: #e0f2fe; color: #0c4a6e; border-color: #7dd3fc; }
+    .cp-status.is-empty { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .cp-status.is-err { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .cp-actions { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+    .cp-elemen-grid { display: flex; gap: 5px; flex-wrap: wrap; }
+    .cp-elemen-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px;
+      border: 1px solid #cbd5e1; border-radius: 7px; background: #ffffff;
+      font-size: 0.71rem; font-weight: 600; color: #334155; cursor: pointer;
+    }
+    .cp-elemen-chip.is-checked {
+      border-color: #10b981; background: #ecfdf5; color: #065f46;
+    }
+    .cp-elemen-chip input { margin: 0; width: auto; }
+    .cp-note { font-size: 0.69rem; color: var(--muted); line-height: 1.35; }
+    .cp-ai-banner {
+      margin-bottom: 8px; padding: 7px 10px; border-radius: 8px;
+      font-size: 0.73rem; font-weight: 600; border: 1px solid transparent;
+    }
+    .cp-ai-banner.is-ok { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    .cp-ai-banner.is-empty { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
     /* Preset Warna */
     .swatch-row { display: flex; gap: 6px; flex-wrap: wrap; }
     .swatch-btn {
@@ -394,9 +427,23 @@
               <label class="f-field f-col-full">Materi Pokok / Topik Utama *
                 <input type="text" id="inMateriPokok" placeholder="Misal: Sistem Persamaan Linear Dua Variabel (SPLDV)">
               </label>
-              <label class="f-field f-col-full">Capaian Pembelajaran (CP) / Elemen <small style="font-weight:400;">(opsional — memperkuat akurasi AI)</small>
-                <textarea id="inCp" rows="2" placeholder="Tempelkan ringkasan CP/elemen resmi bila ada..."></textarea>
-              </label>
+              <div class="f-col-full cp-box" id="cpPanelBox">
+                <div class="cp-box-head">
+                  <span class="cp-status is-empty" id="cpStatusBadge">CP: Menunggu data Supabase...</span>
+                  <div class="cp-actions">
+                    <button type="button" class="btn btn-sm btn-ghost" id="cpSelectAllBtn" style="padding:3px 7px; font-size:0.69rem;">Semua Elemen</button>
+                    <button type="button" class="btn btn-sm btn-ghost" id="cpApplyAutoBtn" style="padding:3px 7px; font-size:0.69rem;">Terapkan Ulang</button>
+                    <button type="button" class="btn btn-sm btn-ghost" id="cpReloadBtn" style="padding:3px 7px; font-size:0.69rem;">↻ Muat DB</button>
+                  </div>
+                </div>
+                <div class="cp-elemen-grid hidden" id="cpElemenMount"></div>
+                <div class="cp-note" id="cpHelperNote">
+                  Saat mata pelajaran/jenjang/kelas dipilih, CP dari tabel <code>cp_referensi</code> langsung aktif otomatis. Hapus centang elemen yang tidak dipakai agar AI fokus pada materi pokok.
+                </div>
+                <label class="f-field">Capaian Pembelajaran (CP) / Elemen Aktif <small style="font-weight:400;">(otomatis masuk ke prompt AI &amp; pratinjau dokumen)</small>
+                  <textarea id="inCp" rows="4" placeholder="Otomatis terisi saat mata pelajaran dipilih (bila tersedia di Supabase), atau isi/edit manual di sini..."></textarea>
+                </label>
+              </div>
               <label class="f-field f-col-full">Landasan Regulasi
                 <input type="text" id="inRegulasi">
               </label>
@@ -614,6 +661,7 @@
               <h3>3. Jalankan Generasi AI</h3>
               <span class="muted" id="aiLastMetaLabel" style="font-size:0.71rem;">Belum ada output AI</span>
             </div>
+            <div class="cp-ai-banner is-empty" id="aiCpBanner">CP belum aktif — AI menyusun RPM berdasarkan Judul Materi &amp; Panduan Rumpun.</div>
             <button type="button" class="btn btn-ai" id="btnGenFullAi" style="width:100%; padding:10px; font-size:0.89rem;">
               ✨ Generate RPM Lengkap (Semua Bagian)
             </button>
@@ -921,6 +969,12 @@
         rememberKey: false,
         isGenerating: false,
         undoSnapshot: null,
+        // Referensi CP otomatis dari Supabase
+        cpOptions: [],
+        selectedCpIds: [],
+        cpAutoFilled: false,
+        cpStatus: 'idle',
+        cpMessage: '',
 
         // Print assets (logo + TTD)
         assets: { logoPemda: '', logoSekolah: '', ttdKepsek: '', ttdGuru: '' },
@@ -931,6 +985,9 @@
 
       let previewTimer = null;
       let tpSuggestions = [];
+      const cpFaseCache = new Map();
+      let cpReqSeq = 0;
+      let manualMapelCpTimer = null;
 
       function normalizeJenjang(raw) {
         const j = String(raw || 'SMP').toUpperCase();
@@ -1188,6 +1245,7 @@
           mapelManual: inList ? '' : mapelDef,
           judulMateri: '',
           capaianPembelajaran: '',
+          cpMeta: { source: '', regulasi: '', elemenAktif: [], ids: [] },
           landasanRegulasi: 'BSKAP Nomor 46 Tahun 2025 (Pedoman Penyusunan Perencanaan Pembelajaran Mendalam, Capaian Pembelajaran, & Karakter Lulusan)',
           tempatTanggal: todayPlaceDate(),
           tujuanPembelajaran: '',
@@ -1228,7 +1286,241 @@
           ? (state.form.mapelManual.trim() || 'Mata Pelajaran')
           : state.form.mapelSelect;
       }
+function normalizeMapelMatchKey(name) {
+        return String(name || '')
+          .toLowerCase()
+          .replace(/\([^)]*\)/g, ' ')
+          .replace(/&/g, ' dan ')
+          .replace(/[^a-z0-9]+/g, ' ')
+          .trim();
+      }
 
+      function getSchoolIdForCp() {
+        return window.AppAuth?.school?.id || window.AppAuth?.profile?.school_id || null;
+      }
+
+      async function fetchCpRowsForFase(jenjang, fase, forceRefresh = false) {
+        const cacheKey = `${jenjang}|${fase}`;
+        if (!forceRefresh && cpFaseCache.has(cacheKey)) {
+          return cpFaseCache.get(cacheKey);
+        }
+        if (!window.sb) throw new Error('Koneksi Supabase belum siap.');
+
+        const { data, error } = await window.sb
+          .from('cp_referensi')
+          .select('id, school_id, regulasi, jenjang, fase, mapel, elemen, kode_cp, deskripsi_cp, urutan')
+          .eq('jenjang', jenjang)
+          .eq('fase', fase)
+          .eq('is_active', true)
+          .order('urutan', { ascending: true })
+          .order('elemen', { ascending: true });
+
+        if (error) throw error;
+
+        // Jika ada versi khusus sekolah (muatan lokal/override), prioritaskan dibanding master nasional
+        const activeSchoolId = getSchoolIdForCp();
+        const merged = new Map();
+        for (const r of (data || [])) {
+          if (r.school_id && (!activeSchoolId || r.school_id !== activeSchoolId)) continue;
+          const k = `${String(r.mapel || '').trim().toLowerCase()}|${String(r.elemen || '').trim().toLowerCase()}`;
+          if (!merged.has(k) || r.school_id) merged.set(k, r);
+        }
+        const cleanRows = [...merged.values()].sort(
+          (a, b) => (a.urutan || 0) - (b.urutan || 0) || String(a.elemen || '').localeCompare(String(b.elemen || ''))
+        );
+        cpFaseCache.set(cacheKey, cleanRows);
+        return cleanRows;
+      }
+
+      function formatCpText(rows) {
+        if (!rows.length) return '';
+        const fase = getFaseLetter(state.form.kelasLabel);
+        const regList = [...new Set(rows.map((r) => String(r.regulasi || 'BSKAP 46/2025').trim()).filter(Boolean))];
+        const header = `[${regList.join(' / ')} · Fase ${fase}]`;
+        const lines = rows.map((r) => {
+          const kode = r.kode_cp ? ` (${r.kode_cp})` : '';
+          return `• ${r.elemen}${kode}: ${String(r.deskripsi_cp || '').trim()}`;
+        });
+        return `${header}\n${lines.join('\n')}`;
+      }
+
+      function updateAiCpBanner() {
+        const banner = document.getElementById('aiCpBanner');
+        if (!banner) return;
+        const cpText = state.form.capaianPembelajaran.trim();
+        const mapel = getActiveMapel();
+        const fase = getFaseLetter(state.form.kelasLabel);
+        if (cpText) {
+          banner.className = 'cp-ai-banner is-ok';
+          const elList = state.form.cpMeta?.elemenAktif || [];
+          banner.textContent = elList.length
+            ? `CP Aktif: ${mapel} Fase ${fase} (${elList.join(', ')}) — AI akan menurunkan TP, materi, LKPD, soal & KKTP sesuai CP ini.`
+            : `CP Manual Aktif: ${mapel} Fase ${fase} — AI akan mengacu pada teks CP yang tertulis di Tab 1.`;
+        } else {
+          banner.className = 'cp-ai-banner is-empty';
+          banner.textContent = `CP belum aktif untuk ${mapel} Fase ${fase} — AI menyusun RPM berdasarkan Judul Materi & Panduan Rumpun.`;
+        }
+      }
+
+      function renderCpPanel() {
+        const badge = document.getElementById('cpStatusBadge');
+        const mount = document.getElementById('cpElemenMount');
+        const note = document.getElementById('cpHelperNote');
+        if (!badge || !mount || !note) return;
+
+        const locked = isLocked();
+        const clsMap = {
+          ok: 'is-ok',
+          loading: 'is-loading',
+          empty: 'is-empty',
+          error: 'is-err',
+          idle: 'is-empty',
+        };
+        badge.className = `cp-status ${clsMap[state.cpStatus] || 'is-empty'}`;
+        badge.textContent = state.cpMessage || 'CP: Siap memuat dari Supabase';
+
+        if (state.cpOptions.length) {
+          mount.classList.remove('hidden');
+          mount.innerHTML = state.cpOptions.map((r) => {
+            const checked = state.selectedCpIds.includes(r.id);
+            return `
+              <label class="cp-elemen-chip ${checked ? 'is-checked' : ''}" title="${esc(r.deskripsi_cp || '')}">
+                <input type="checkbox" class="cb-cp-elemen" value="${esc(r.id)}" ${checked ? 'checked' : ''} ${locked ? 'disabled' : ''}>
+                <span>${esc(r.elemen)}</span>
+              </label>`;
+          }).join('');
+          note.textContent = state.cpOptions.length > 1
+            ? `Tersedia ${state.cpOptions.length} elemen (semua aktif otomatis). Hilangkan centang elemen yang tidak relevan dengan materi pokok agar AI lebih fokus.`
+            : `1 elemen CP terhubung otomatis. Anda tetap bisa mengedit teks CP di bawah jika diperlukan.`;
+        } else {
+          mount.classList.add('hidden');
+          mount.innerHTML = '';
+          note.textContent = state.cpStatus === 'error'
+            ? 'Pastikan tabel cp_referensi & kebijakan RLS SELECT sudah dibuat di Supabase. Anda tetap bisa menempelkan CP secara manual.'
+            : 'Belum ada baris CP yang cocok di tabel cp_referensi. Tambahkan di Supabase atau ketik/tempel CP secara manual di bawah.';
+        }
+
+        const selAllBtn = document.getElementById('cpSelectAllBtn');
+        const applyBtn = document.getElementById('cpApplyAutoBtn');
+        const reloadBtn = document.getElementById('cpReloadBtn');
+        if (selAllBtn) selAllBtn.disabled = locked || !state.cpOptions.length;
+        if (applyBtn) applyBtn.disabled = locked || !state.cpOptions.length;
+        if (reloadBtn) reloadBtn.disabled = locked;
+
+        updateAiCpBanner();
+      }
+
+      function applySelectedCpToForm({ skipDirty = false } = {}) {
+        const chosen = state.cpOptions.filter((r) => state.selectedCpIds.includes(r.id));
+        if (!chosen.length) {
+          state.form.capaianPembelajaran = '';
+          state.form.cpMeta = { source: '', regulasi: '', elemenAktif: [], ids: [] };
+          state.cpAutoFilled = false;
+        } else {
+          state.form.capaianPembelajaran = formatCpText(chosen);
+          state.form.cpMeta = {
+            source: 'supabase_cp_referensi',
+            regulasi: [...new Set(chosen.map((r) => r.regulasi || 'BSKAP 46/2025'))].join(' / '),
+            elemenAktif: chosen.map((r) => r.elemen),
+            ids: chosen.map((r) => r.id),
+          };
+          state.cpAutoFilled = true;
+        }
+        const cpEl = document.getElementById('inCp');
+        if (cpEl) cpEl.value = state.form.capaianPembelajaran;
+        renderCpPanel();
+        if (!skipDirty) markDirty();
+        schedulePreview();
+      }
+
+      async function loadAndSyncCp({ autoApply = true, forceRefresh = false, silent = false, skipDirty = false } = {}) {
+        const seq = ++cpReqSeq;
+        const canAuto = autoApply && !isLocked();
+        const jenjang = state.form.jenjang;
+        const fase = getFaseLetter(state.form.kelasLabel);
+        const isBlankManual = state.form.mapelSelect === 'LAINNYA' && !state.form.mapelManual.trim();
+
+        if (isBlankManual) {
+          state.cpOptions = [];
+          state.selectedCpIds = [];
+          state.cpStatus = 'empty';
+          state.cpMessage = 'Tulis nama mata pelajaran kustom terlebih dahulu';
+          if (canAuto && state.cpAutoFilled) {
+            state.form.capaianPembelajaran = '';
+            state.form.cpMeta = { source: '', regulasi: '', elemenAktif: [], ids: [] };
+            state.cpAutoFilled = false;
+            document.getElementById('inCp').value = '';
+            if (!skipDirty) markDirty();
+            schedulePreview();
+          }
+          renderCpPanel();
+          return;
+        }
+
+        const mapel = getActiveMapel();
+        state.cpStatus = 'loading';
+        state.cpMessage = `Memuat CP ${mapel} (Fase ${fase})...`;
+        renderCpPanel();
+
+        try {
+          const faseRows = await fetchCpRowsForFase(jenjang, fase, forceRefresh);
+          if (seq !== cpReqSeq) return; // abaikan respons lama jika guru cepat mengganti mapel
+
+          const targetLower = mapel.trim().toLowerCase();
+          let matched = faseRows.filter((r) => String(r.mapel || '').trim().toLowerCase() === targetLower);
+          if (!matched.length) {
+            const targetKey = normalizeMapelMatchKey(mapel);
+            matched = faseRows.filter((r) => normalizeMapelMatchKey(r.mapel) === targetKey);
+          }
+
+          state.cpOptions = matched;
+
+          if (matched.length) {
+            if (canAuto) {
+              state.selectedCpIds = matched.map((r) => r.id);
+              state.cpStatus = 'ok';
+              state.cpMessage = `CP Aktif: ${mapel} · Fase ${fase} (${matched.length} elemen)`;
+              applySelectedCpToForm({ skipDirty });
+              if (!silent) {
+                window.AppSuite.toast(`CP ${mapel} (Fase ${fase}) otomatis aktif (${matched.length} elemen).`, 'success');
+              }
+            } else {
+              // Pertahankan CP tersimpan saat membuka dokumen lama / berstatus Fix
+              const savedIds = Array.isArray(state.form.cpMeta?.ids) ? state.form.cpMeta.ids : [];
+              const savedEls = Array.isArray(state.form.cpMeta?.elemenAktif) ? state.form.cpMeta.elemenAktif : [];
+              state.selectedCpIds = matched
+                .filter((r) => savedIds.includes(r.id) || savedEls.includes(r.elemen))
+                .map((r) => r.id);
+              state.cpStatus = 'ok';
+              state.cpMessage = `DB tersedia: ${matched.length} elemen (${mapel} · Fase ${fase})`;
+              renderCpPanel();
+            }
+          } else {
+            state.selectedCpIds = [];
+            state.cpStatus = 'empty';
+            state.cpMessage = `CP ${mapel} (Fase ${fase}) belum tersedia di cp_referensi`;
+            if (canAuto && state.cpAutoFilled) {
+              state.form.capaianPembelajaran = '';
+              state.form.cpMeta = { source: '', regulasi: '', elemenAktif: [], ids: [] };
+              state.cpAutoFilled = false;
+              document.getElementById('inCp').value = '';
+              if (!skipDirty) markDirty();
+              schedulePreview();
+            }
+            renderCpPanel();
+            if (!silent && canAuto) {
+              window.AppSuite.toast(`CP ${mapel} (Fase ${fase}) belum ada di database. Silakan isi manual bila perlu.`, 'info');
+            }
+          }
+        } catch (err) {
+          if (seq !== cpReqSeq) return;
+          state.cpOptions = [];
+          state.selectedCpIds = [];
+          state.cpStatus = 'error';
+          state.cpMessage = `Gagal memuat cp_referensi: ${err?.message || 'periksa tabel/RLS'}`;
+          renderCpPanel();
+        }
+      }
       function isLocked() {
         return state.docStatus === 'final';
       }
@@ -1402,7 +1694,16 @@
           `Tahun Ajaran / Semester: ${f.tahunAjaran} / Semester ${f.semester === 2 ? 'II (Genap)' : 'I (Ganjil)'}`,
           `Mata Pelajaran: ${mapel} (${rumpun.label})`,
           `Materi Pokok: ${f.judulMateri || '(isi judul materi)'}`,
-          f.capaianPembelajaran.trim() ? `Capaian Pembelajaran / Elemen Acuan: ${f.capaianPembelajaran.trim()}` : '',
+         f.capaianPembelajaran.trim()
+            ? [
+                'Capaian Pembelajaran (CP) / Elemen Acuan Aktif:',
+                f.capaianPembelajaran.trim(),
+                'INSTRUKSI KETERKAITAN CP (WAJIB):',
+                '- Seluruh Tujuan Pembelajaran (TP), sub-materi, aktivitas pertemuan, LKPD, soal asesmen, dan rubrik KKTP WAJIB diturunkan dari CP/Elemen di atas.',
+                `- Jika lebih dari satu elemen tercantum, fokuskan pada elemen yang paling relevan dengan Materi Pokok "${f.judulMateri || '-'}".`,
+                `- Jangan melampaui cakupan atau menyimpang dari kompetensi Fase ${fase}.`,
+              ].join('\n')
+            : '',
           `Target Kognitif Bloom: ${f.targetKognitif}`,
           `Kedalaman Keluaran: ${f.kedalamanOutput}`,
           `Gaya Asesmen: ${f.gayaAsesmen}`,
@@ -1872,6 +2173,7 @@
           mapelManual: inList ? '' : (data.mapel || ''),
           judulMateri: data.judul_materi || '',
           capaianPembelajaran: p.capaianPembelajaran || '',
+          cpMeta: p.cpMeta && typeof p.cpMeta === 'object' ? { ...fresh.cpMeta, ...p.cpMeta } : fresh.cpMeta,
           landasanRegulasi: p.landasanRegulasi || fresh.landasanRegulasi,
           tempatTanggal: cfg.tempatTanggal || fresh.tempatTanggal,
           tujuanPembelajaran: p.tujuanPembelajaran || '',
@@ -1903,6 +2205,8 @@
         updateTopBadges();
         renderDocsList();
         renderPreview();
+        state.cpAutoFilled = p.cpMeta?.source === 'supabase_cp_referensi';
+     loadAndSyncCp({ autoApply: false, silent: true, skipDirty: true });
         window.AppSuite.setSaveStatus('idle', 'Tersinkron');
         document.getElementById('docsPanel').classList.add('hidden');
       }
@@ -1920,6 +2224,7 @@
           payload: {
             landasanRegulasi: f.landasanRegulasi.trim(),
             capaianPembelajaran: f.capaianPembelajaran.trim(),
+            cpMeta: { ...f.cpMeta },
             ekspektasi: f.ekspektasi.trim(),
             konteksLokal: f.konteksLokal.trim(),
             instruksiKhusus: f.instruksiKhusus.trim(),
@@ -2433,7 +2738,7 @@
           if (['inServerUrl', 'inServerModel', 'inDirectApiKey', 'inDirectModelPreset', 'inDirectModelCustom', 'inRememberKey', 'promptPreviewArea'].includes(el.id)) return;
           el.disabled = locked;
         });
-        ['addPertemuanBtn', 'autoMetodeBtn', 'toggleBulkSubBtn', 'toggleAllDimensiBtn', 'toggleAllIndikatorBtn', 'toggleTpSuggestionsBtn', 'resetThemeBtn', 'syncKktpFromTpBtn', 'addSoalBtn', 'addLkpdBtn', 'addGlosBtn', 'btnClearAiMeta', 'btnApplyPastedJson'].forEach((id) => {
+       ['addPertemuanBtn', 'autoMetodeBtn', 'toggleBulkSubBtn', 'toggleAllDimensiBtn', 'toggleAllIndikatorBtn', 'toggleTpSuggestionsBtn', 'resetThemeBtn', 'syncKktpFromTpBtn', 'addSoalBtn', 'addLkpdBtn', 'addGlosBtn', 'btnClearAiMeta', 'btnApplyPastedJson', 'cpSelectAllBtn', 'cpApplyAutoBtn', 'cpReloadBtn'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.disabled = locked;
         });
@@ -2450,6 +2755,7 @@
         document.getElementById('inMapelManual').value = f.mapelManual;
         document.getElementById('inMateriPokok').value = f.judulMateri;
         document.getElementById('inCp').value = f.capaianPembelajaran;
+        updateAiCpBanner();
         document.getElementById('inRegulasi').value = f.landasanRegulasi;
         document.getElementById('inTempatTanggal').value = f.tempatTanggal;
         document.getElementById('inTujuan').value = f.tujuanPembelajaran;
@@ -3654,6 +3960,8 @@ table {
           syncDomFromState();
           updateTopBadges();
           renderPreview();
+          state.cpAutoFilled = false;
+       loadAndSyncCp({ autoApply: true, silent: true, skipDirty: true });
           window.AppSuite.toast('Formulir RPM baru siap diisi.', 'info');
         });
         document.getElementById('toggleDocsPanelBtn').addEventListener('click', () => {
@@ -3721,11 +4029,26 @@ table {
         bindSimple('inTahunAjaran', 'tahunAjaran');
         bindSimple('inSemester', 'semester');
         bindSimple('inMapelManual', 'mapelManual', () => {
-          document.getElementById('rumpunChip').textContent = detectRumpunProfile(getActiveMapel()).label;
-          renderTpSuggestions();
-        });
+     document.getElementById('rumpunChip').textContent = detectRumpunProfile(getActiveMapel()).label;
+     renderTpSuggestions();
+     clearTimeout(manualMapelCpTimer);
+     manualMapelCpTimer = setTimeout(() => {
+       loadAndSyncCp({ autoApply: true, silent: true });
+     }, 450);
+   });
         bindSimple('inMateriPokok', 'judulMateri', renderTpSuggestions);
-        bindSimple('inCp', 'capaianPembelajaran');
+        document.getElementById('inCp').addEventListener('input', (ev) => {
+     state.form.capaianPembelajaran = ev.target.value;
+     state.cpAutoFilled = false;
+     state.form.cpMeta = {
+       ...state.form.cpMeta,
+       source: ev.target.value.trim() ? 'manual_edit' : '',
+       elemenAktif: ev.target.value.trim() ? (state.form.cpMeta?.elemenAktif || []) : [],
+     };
+     updateAiCpBanner();
+     markDirty();
+     schedulePreview();
+   });
         bindSimple('inRegulasi', 'landasanRegulasi');
         bindSimple('inTempatTanggal', 'tempatTanggal');
         bindSimple('inTujuan', 'tujuanPembelajaran');
@@ -3736,25 +4059,56 @@ table {
         bindSimple('inWarnaGelap', 'warnaGelap', renderColorPresets);
 
         document.getElementById('inJenjang').addEventListener('change', (ev) => {
-          state.form.jenjang = ev.target.value;
-          renderKelasOptions();
-          markDirty();
-          schedulePreview();
-        });
-        document.getElementById('inKelas').addEventListener('change', (ev) => {
-          state.form.kelasLabel = ev.target.value;
-          document.getElementById('faseLabelInfo').textContent = `Fase ${getFaseLetter(state.form.kelasLabel)}`;
-          markDirty();
-          schedulePreview();
-        });
-        document.getElementById('inMapel').addEventListener('change', (ev) => {
-          state.form.mapelSelect = ev.target.value;
-          document.getElementById('mapelManualWrap').classList.toggle('hidden', state.form.mapelSelect !== 'LAINNYA');
-          document.getElementById('rumpunChip').textContent = detectRumpunProfile(getActiveMapel()).label;
-          renderTpSuggestions();
-          markDirty();
-          schedulePreview();
-        });
+     state.form.jenjang = ev.target.value;
+     renderKelasOptions();
+     loadAndSyncCp({ autoApply: true, silent: false });
+     markDirty();
+     schedulePreview();
+   });
+   document.getElementById('inKelas').addEventListener('change', (ev) => {
+     const prevFase = getFaseLetter(state.form.kelasLabel);
+     state.form.kelasLabel = ev.target.value;
+     const nextFase = getFaseLetter(state.form.kelasLabel);
+     document.getElementById('faseLabelInfo').textContent = `Fase ${nextFase}`;
+     if (nextFase !== prevFase) {
+       loadAndSyncCp({ autoApply: true, silent: false });
+     } else {
+       updateAiCpBanner();
+     }
+     markDirty();
+     schedulePreview();
+   });
+   document.getElementById('inMapel').addEventListener('change', (ev) => {
+     state.form.mapelSelect = ev.target.value;
+     document.getElementById('mapelManualWrap').classList.toggle('hidden', state.form.mapelSelect !== 'LAINNYA');
+     document.getElementById('rumpunChip').textContent = detectRumpunProfile(getActiveMapel()).label;
+     renderTpSuggestions();
+     loadAndSyncCp({ autoApply: true, silent: false });
+     markDirty();
+     schedulePreview();
+   });
+
+   // Kontrol panel CP otomatis
+   document.getElementById('cpElemenMount').addEventListener('change', () => {
+     if (isLocked()) return;
+     state.selectedCpIds = [...document.querySelectorAll('.cb-cp-elemen:checked')].map((c) => c.value);
+     applySelectedCpToForm();
+   });
+   document.getElementById('cpSelectAllBtn').addEventListener('click', () => {
+     if (isLocked() || !state.cpOptions.length) return;
+     state.selectedCpIds = state.cpOptions.map((r) => r.id);
+     applySelectedCpToForm();
+   });
+   document.getElementById('cpApplyAutoBtn').addEventListener('click', () => {
+     if (isLocked() || !state.cpOptions.length) return;
+     state.selectedCpIds = state.cpOptions.map((r) => r.id);
+     applySelectedCpToForm();
+     window.AppSuite.toast('CP otomatis dari database diterapkan ulang.', 'info');
+   });
+   document.getElementById('cpReloadBtn').addEventListener('click', () => {
+     if (isLocked()) return;
+     loadAndSyncCp({ autoApply: true, forceRefresh: true, silent: false });
+   });
 
         document.getElementById('toggleTpSuggestionsBtn').addEventListener('click', () => {
           renderTpSuggestions();
@@ -4086,6 +4440,7 @@ table {
         syncDomFromState();
         updateTopBadges();
         renderPreview();
+        await loadAndSyncCp({ autoApply: true, silent: true, skipDirty: true });
         await loadMyDocs();
       }
 
