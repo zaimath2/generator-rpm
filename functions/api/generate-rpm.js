@@ -12,7 +12,7 @@ const CORS_HEADERS = {
 };
 
 const ALLOWED_MODELS = new Set([
-  'gemini-2.5-flash',
+  'gemini-3.5-flash-lite',
   'gemini-2.5-pro',
   'gemini-2.5-flash-lite',
   'gemini-3-flash-preview',
@@ -66,7 +66,7 @@ export async function onRequestOptions() {
 
 // Cek cepat di browser: https://perangkatsmp.pages.dev/api/generate-rpm
 export async function onRequestGet({ env }) {
-  const rawDefault = cleanModelName(env.GEMINI_MODEL) || 'gemini-2.5-flash';
+  const rawDefault = cleanModelName(env.GEMINI_MODEL) || 'gemini-3.5-flash-lite';
   return jsonResponse({
     ok: true,
     endpoint: '/api/generate-rpm',
@@ -107,7 +107,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     const requestedModel = cleanModelName(body.model);
-    const defaultModel = cleanModelName(env.GEMINI_MODEL) || 'gemini-2.5-flash';
+    const defaultModel = cleanModelName(env.GEMINI_MODEL) || 'gemini-3.5-flash-lite';
     const model = ALLOWED_MODELS.has(requestedModel) ? requestedModel : defaultModel;
 
     const systemPrompt = String(
