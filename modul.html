@@ -1064,25 +1064,84 @@
         return '#' + [r, g, bl].map((v) => v.toString(16).padStart(2, '0')).join('');
       }
 
-      function contrastText(hex) {
-        const c = normalizeHex(hex, '#065f46').slice(1);
-        const lum = (0.299 * parseInt(c.slice(0, 2), 16) + 0.587 * parseInt(c.slice(2, 4), 16) + 0.114 * parseInt(c.slice(4, 6), 16)) / 255;
-        return lum > 0.62 ? '#0f172a' : '#ffffff';
+      const DEFAULT_COLORS = {
+        primary: '#065f46',
+        accent: '#1d4ed8',
+        dark: '#0b162c',
+      };
+
+      function hexToRgb(hex) {
+        const clean = normalizeHex(hex, '#000000').slice(1);
+        return {
+          r: parseInt(clean.slice(0, 2), 16),
+          g: parseInt(clean.slice(2, 4), 16),
+          b: parseInt(clean.slice(4, 6), 16),
+        };
+      }
+
+      function getLuminance(hex) {
+        const { r, g, b } = hexToRgb(hex);
+        const linear = (v) => {
+          const s = v / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        };
+        return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+      }
+
+      function contrastText(bgHex) {
+        return getLuminance(bgHex) > 0.42 ? '#0f172a' : '#ffffff';
+      }
+
+      function ensureContrastOnLight(hex) {
+        let current = normalizeHex(hex, '#0f172a');
+        let guard = 0;
+        while (getLuminance(current) > 0.26 && guard < 8) {
+          current = mixColor(current, '#000000', 0.18);
+          guard++;
+        }
+        return current;
       }
 
       function buildTheme() {
-        const primary = normalizeHex(state.form.warnaUtama, '#065f46');
-        const accent = normalizeHex(state.form.warnaAksen, '#1d4ed8');
-        const dark = normalizeHex(state.form.warnaGelap, '#0b162c');
+        const primary = normalizeHex(state.form.warnaUtama, DEFAULT_COLORS.primary);
+        const accent = normalizeHex(state.form.warnaAksen, DEFAULT_COLORS.accent);
+        const dark = normalizeHex(state.form.warnaGelap, DEFAULT_COLORS.dark);
+
+        const isDefPrimary = primary === DEFAULT_COLORS.primary;
+        const isDefAccent = accent === DEFAULT_COLORS.accent;
+        const isDefDark = dark === DEFAULT_COLORS.dark;
+
+        const primaryBanner = isDefPrimary
+          ? '#046c43'
+          : (getLuminance(primary) > 0.35
+            ? mixColor(primary, '#000000', 0.12)
+            : mixColor(primary, '#ffffff', 0.06));
+        const primaryTextOnLight = isDefPrimary ? '#065f46' : ensureContrastOnLight(primary);
+        const accentMain = isDefAccent ? '#1d4ed8' : accent;
+        const accentText = isDefAccent ? '#1d4ed8' : ensureContrastOnLight(accent);
+
         return {
-          primary, accent, dark,
-          primaryText: contrastText(primary),
+          primaryMain: primary,
+          primaryBanner,
+          primaryHeaderText: contrastText(primary),
+          primaryBannerText: contrastText(primaryBanner),
+          primarySub: isDefPrimary ? '#047857' : ensureContrastOnLight(mixColor(primary, '#ffffff', 0.10)),
+          primarySubheadBg: isDefPrimary ? '#e6f4ea' : mixColor(primary, '#ffffff', 0.87),
+          primarySubheadText: isDefPrimary ? '#06553a' : ensureContrastOnLight(mixColor(primary, '#000000', 0.22)),
+          primarySoftBg: isDefPrimary ? '#f0fdf4' : mixColor(primary, '#ffffff', 0.93),
+          primarySoftBorder: isDefPrimary ? '#a7f3d0' : mixColor(primary, '#ffffff', 0.65),
+          primaryStripBorder: isDefPrimary ? '#059669' : primary,
+          primaryTextOnLight,
+          accentMain,
+          accentText,
+          accentStrongText: isDefAccent ? '#0b44c9' : ensureContrastOnLight(mixColor(accent, '#000000', 0.18)),
+          accentSoftBg: isDefAccent ? '#eff6ff' : mixColor(accent, '#ffffff', 0.92),
+          dark,
           darkText: contrastText(dark),
-          softBg: mixColor(primary, '#ffffff', 0.92),
-          subBg: mixColor(primary, '#ffffff', 0.85),
-          accentSoftBg: mixColor(accent, '#ffffff', 0.92),
+          darkTextOnLight: isDefDark ? '#0b162c' : ensureContrastOnLight(dark),
         };
       }
+
 
       // -----------------------------------------------------------
       // PREFERENSI AI LOKAL (TERPISAH DARI DATABASE)
@@ -2216,6 +2275,254 @@
         return esc(String(s || '')).replace(/\r?\n/g, '<br>');
       }
 
+      // -----------------------------------------------------------
+      // HELPER OUTPUT FORMAT GENERATOR (10)
+      // -----------------------------------------------------------
+      function parseDurationInfo(durasiStr) {
+        const raw = String(durasiStr || '').toLowerCase();
+        const multMatch = raw.match(/(\d+)\s*(?:jp\s*)?[×x*]\s*(\d+)/);
+        if (multMatch) {
+          const jp = Math.max(1, parseInt(multMatch[1], 10) || 2);
+          const menitPerJp = Math.max(10, parseInt(multMatch[2], 10) || 40);
+          return { jp, totalMenit: jp * menitPerJp };
+        }
+        const menitMatch = raw.match(/(\d+)\s*(?:menit|mnt)/);
+        if (menitMatch) {
+          const totalMenit = Math.max(15, parseInt(menitMatch[1], 10) || 80);
+          return { jp: Math.max(1, Math.round(totalMenit / 40)), totalMenit };
+        }
+        const jpMatch = raw.match(/(\d+)\s*jp/);
+        if (jpMatch) {
+          const jp = Math.max(1, parseInt(jpMatch[1], 10) || 2);
+          return { jp, totalMenit: jp * 40 };
+        }
+        return { jp: 2, totalMenit: 80 };
+      }
+
+      function round5(value) {
+        return Math.max(5, Math.round((Number(value) || 0) / 5) * 5);
+      }
+
+      const STOPWORDS_ID = new Set([
+        'dan', 'yang', 'untuk', 'pada', 'dengan', 'dari', 'dalam', 'ke', 'di', 'atau',
+        'serta', 'agar', 'secara', 'mampu', 'dapat', 'peserta', 'didik', 'siswa', 'adalah',
+        'yaitu', 'sebagai', 'oleh', 'itu', 'ini', 'juga', 'akan', 'telah', 'tidak', 'bisa',
+        'lebih', 'sangat', 'bahwa', 'antara', 'sehingga', 'saat', 'ketika', 'tentang', 'terkait',
+        'berkaitan', 'berdasarkan', 'melalui', 'menjadi', 'maupun', 'namun', 'karena', 'jika',
+        'bila', 'maka', 'atas', 'bawah', 'hadap', 'setiap', 'semua', 'berbagai', 'lain', 'nya',
+        'hal', 'cara', 'hasil', 'proses', 'suatu', 'sebanyak', 'seperti', 'tepat', 'baik', 'benar',
+      ]);
+
+      const BLOOM_RULES = [
+        { stage: 'kreasi', level: 'C6 Mencipta', verbs: ['merancang', 'membuat', 'menyusun', 'menciptakan', 'menyajikan', 'mengomunikasikan', 'mempresentasikan', 'mendesain', 'menghasilkan', 'mengembangkan', 'membangun', 'menulis', 'memproduksi'] },
+        { stage: 'evaluasi', level: 'C5 Mengevaluasi', verbs: ['mengevaluasi', 'menyimpulkan', 'menguji', 'menilai', 'mengkritisi', 'memvalidasi', 'merefleksikan', 'memutuskan', 'mereview', 'memeriksa'] },
+        { stage: 'analisis', level: 'C4 Menganalisis', verbs: ['menganalisis', 'membandingkan', 'membuktikan', 'memecahkan', 'menelaah', 'mengaitkan', 'menguraikan', 'mendeteksi', 'menyelidiki', 'menghubungkan'] },
+        { stage: 'aplikasi', level: 'C3 Menerapkan', verbs: ['menentukan', 'menghitung', 'menerapkan', 'menggunakan', 'memodelkan', 'menyelesaikan', 'mengaplikasikan', 'mempraktikkan', 'mengukur', 'menggambar', 'mengoperasikan', 'menemukan'] },
+        { stage: 'dasar', level: 'C1-C2 Memahami', verbs: ['mengidentifikasi', 'mengenal', 'menyebutkan', 'menjelaskan', 'memahami', 'mendeskripsikan', 'membedakan', 'mengklasifikasikan', 'mengamati', 'menceritakan', 'merangkum'] },
+      ];
+
+      function extractKeywordsFromText(text) {
+        const clean = String(text || '').toLowerCase().replace(/[^a-z0-9\s-]/g, ' ');
+        return Array.from(new Set(clean.split(/\s+/).filter((w) => w.length >= 4 && !STOPWORDS_ID.has(w))));
+      }
+
+      function detectBloomStage(text) {
+        const low = String(text || '').toLowerCase();
+        for (const rule of BLOOM_RULES) {
+          for (const verb of rule.verbs) {
+            if (new RegExp(`\\b${verb}\\b`, 'i').test(low)) {
+              return { stage: rule.stage, bloomLevel: rule.level };
+            }
+          }
+        }
+        return { stage: 'aplikasi', bloomLevel: 'C3 Menerapkan' };
+      }
+
+      function parseTujuanPembelajaran(tpText, materiFallback = 'materi pembelajaran') {
+        const raw = String(tpText || '').trim();
+        if (!raw) {
+          const defText = `Peserta didik mampu memahami dan menerapkan konsep ${materiFallback} secara kontekstual dan bermakna.`;
+          const b = detectBloomStage(defText);
+          return [{ index: 0, label: 'TP 1', text: defText, bloomLevel: b.bloomLevel, stage: b.stage, keywords: extractKeywordsFromText(defText) }];
+        }
+        let parts = raw
+          .split(/\r?\n/)
+          .map((l) => l.replace(/^\s*(?:\d+[\.\)]|[-*•])\s*/, '').trim())
+          .filter((l) => l.length > 0);
+        if (parts.length === 1 && parts[0].length > 90) {
+          const bySemi = parts[0].split(/\s*;\s*/).map((s) => s.trim()).filter(Boolean);
+          if (bySemi.length > 1) {
+            parts = bySemi;
+          } else {
+            const bySentence = parts[0].split(/(?<=\.)\s+(?=[A-Z]|Peserta\s+didik)/).map((s) => s.trim()).filter((s) => s.length > 15);
+            if (bySentence.length > 1) parts = bySentence;
+          }
+        }
+        return parts.map((text, idx) => {
+          const b = detectBloomStage(text);
+          return {
+            index: idx,
+            label: `TP ${idx + 1}`,
+            text: text.replace(/\.+$/, '') + '.',
+            bloomLevel: b.bloomLevel,
+            stage: b.stage,
+            keywords: extractKeywordsFromText(text),
+          };
+        });
+      }
+
+      function assignTpToUnits(units, tpList) {
+        if (!tpList || tpList.length === 0) return units;
+        const stageOrder = { dasar: 0, aplikasi: 1, analisis: 2, kreasi: 3, evaluasi: 4 };
+        const assigned = units.map((unit, uIdx) => {
+          const hay = `${unit.title} ${unit.focus} ${(unit.istilahKunci || []).join(' ')}`.toLowerCase();
+          let bestTp = tpList[0];
+          let bestScore = -1;
+          tpList.forEach((tp) => {
+            let score = 0;
+            (tp.keywords || []).forEach((kw) => { if (hay.includes(kw)) score += 3; });
+            const diff = Math.abs((stageOrder[tp.stage] ?? 1) - (stageOrder[unit.phase] ?? 1));
+            score += Math.max(0, 4 - diff);
+            const relUnit = uIdx / Math.max(1, units.length - 1);
+            const relTp = tp.index / Math.max(1, tpList.length - 1 || 1);
+            score += Math.max(0, 2 - Math.abs(relUnit - relTp) * 2);
+            if (score > bestScore) { bestScore = score; bestTp = tp; }
+          });
+          return { ...unit, tp: bestTp };
+        });
+        const usedLabels = new Set(assigned.map((u) => u.tp.label));
+        tpList.forEach((tp, tIdx) => {
+          if (!usedLabels.has(tp.label) && assigned.length >= tpList.length) {
+            const targetIdx = Math.min(assigned.length - 1, Math.round((tIdx * (assigned.length - 1)) / Math.max(1, tpList.length - 1)));
+            assigned[targetIdx].tp = tp;
+            usedLabels.add(tp.label);
+          }
+        });
+        return assigned;
+      }
+
+      function getDimensiAksiSiswa(dim, topic) {
+        const t = String(topic || 'materi');
+        const map = {
+          'Keimanan & Ketakwaan': { tahap: 'pendahuluan', aksi: `Mengawali belajar ${t} dengan doa, rasa syukur, dan kejujuran akademik.` },
+          'Kesehatan': { tahap: 'pendahuluan', aksi: `Menjaga fokus, sikap duduk ergonomis, dan kesiapan emosional saat belajar ${t}.` },
+          'Penalaran Kritis': { tahap: 'memahami', aksi: `Menganalisis pola, informasi kunci, dan alasan logis terkait ${t}.` },
+          'Kreativitas': { tahap: 'mengaplikasikan', aksi: `Mengembangkan gagasan atau alternatif solusi kreatif pada ${t}.` },
+          'Kolaborasi': { tahap: 'mengaplikasikan', aksi: `Bekerja sama, berbagi peran, dan saling membantu saat menuntaskan tugas ${t}.` },
+          'Kemandirian': { tahap: 'merefleksikan', aksi: `Mengevaluasi kemajuan belajar pribadi secara bertanggung jawab atas ${t}.` },
+          'Komunikasi': { tahap: 'merefleksikan', aksi: `Menyampaikan argumen, temuan, dan tanggapan secara jelas serta santun.` },
+          'Kewargaan': { tahap: 'penutup', aksi: `Menerapkan kesepakatan kelas dan saling menghargai kontribusi teman.` },
+        };
+        return map[dim] || { tahap: 'memahami', aksi: `Menunjukkan sikap positif saat mempelajari ${t}.` };
+      }
+
+      function getSintaksMetode(metode, topic, mapel) {
+        const key = String(metode || '').toLowerCase();
+        const t = esc(topic || 'materi');
+        const m = esc(mapel || 'mata pelajaran');
+        if (key.includes('berbasis masalah') || key.includes('pbl')) {
+          return {
+            memahami: `<b>[Orientasi &amp; Organisasi Masalah]</b> Mengamati kasus nyata seputar <b>${t}</b> dan merumuskan pertanyaan masalah.`,
+            mengaplikasikan: `<b>[Penyelidikan &amp; Solusi]</b> Mengumpulkan data, berdiskusi kelompok, dan menyusun pemecahan masalah <b>${t}</b>.`,
+            merefleksikan: `<b>[Presentasi &amp; Evaluasi]</b> Menyajikan hasil pemecahan masalah dan meninjau ketepatan proses berpikir.`,
+          };
+        }
+        if (key.includes('proyek') || key.includes('pjbl')) {
+          return {
+            memahami: `<b>[Pertanyaan Mendasar &amp; Perencanaan]</b> Menetapkan tujuan karya, peran tim, dan rancangan awal proyek <b>${t}</b>.`,
+            mengaplikasikan: `<b>[Pembuatan Karya]</b> Mengembangkan produk kreatif terkait <b>${t}</b> secara kolaboratif dengan pemantauan kemajuan.`,
+            merefleksikan: `<b>[Uji Hasil &amp; Evaluasi Pengalaman]</b> Memamerkan karya, menerima umpan balik, dan merefleksikan proses proyek.`,
+          };
+        }
+        if (key.includes('discovery')) {
+          return {
+            memahami: `<b>[Stimulasi &amp; Identifikasi Masalah]</b> Mengamati fenomena/contoh konkret <b>${t}</b> lalu merumuskan dugaan awal.`,
+            mengaplikasikan: `<b>[Pengolahan Data &amp; Pembuktian]</b> Menguji contoh serta menyusun pola untuk menemukan konsep inti <b>${t}</b>.`,
+            merefleksikan: `<b>[Generalisasi]</b> Merumuskan kesimpulan bersama berdasarkan hasil penemuan sendiri.`,
+          };
+        }
+        if (key.includes('inquiry')) {
+          return {
+            memahami: `<b>[Rumusan Pertanyaan &amp; Hipotesis]</b> Menyusun pertanyaan penyelidikan dan dugaan sementara tentang <b>${t}</b>.`,
+            mengaplikasikan: `<b>[Eksplorasi &amp; Uji Bukti]</b> Menelusuri bukti dari berbagai contoh/sumber untuk memvalidasi konsep <b>${t}</b>.`,
+            merefleksikan: `<b>[Simpulan Berbasis Bukti]</b> Mengomunikasikan temuan dan merevisi pemahaman awal berdasarkan data.`,
+          };
+        }
+        if (key.includes('kooperatif') || key.includes('jigsaw')) {
+          return {
+            memahami: `<b>[Kelompok Asal &amp; Pembagian Peran]</b> Memahami sub-bagian tanggung jawab pada topik <b>${t}</b> bersama tim.`,
+            mengaplikasikan: `<b>[Diskusi Ahli &amp; Saling Mengajar]</b> Mendalami bagian masing-masing lalu menjelaskan kembali ke anggota kelompok asal.`,
+            merefleksikan: `<b>[Integrasi &amp; Umpan Balik]</b> Memeriksa pemahaman utuh kelompok dan menguatkan poin kunci.`,
+          };
+        }
+        if (key.includes('berdiferensiasi')) {
+          return {
+            memahami: `<b>[Pemetaan Kesiapan]</b> Memilih sumber belajar (visual, teks, atau konkret) sesuai kebutuhan untuk memahami <b>${t}</b>.`,
+            mengaplikasikan: `<b>[Tugas Bertingkat &amp; Pilihan Produk]</b> Menyelesaikan tantangan <b>${t}</b> sesuai tingkat kesiapan dengan pendampingan adaptif.`,
+            merefleksikan: `<b>[Umpan Balik Personal]</b> Menilai ketercapaian target masing-masing dan menetapkan langkah tindak lanjut.`,
+          };
+        }
+        if (key.includes('flipped')) {
+          return {
+            memahami: `<b>[Cek Konsep Pra-Kelas]</b> Mengulas ringkasan/video singkat <b>${t}</b> dan mengklarifikasi pertanyaan yang muncul.`,
+            mengaplikasikan: `<b>[Pendalaman Aktif di Kelas]</b> Berlatih menerapkan <b>${t}</b> pada kasus nyata bersama teman dan guru.`,
+            merefleksikan: `<b>[Konfirmasi &amp; Penguatan]</b> Mengulas miskonsepsi utama dan merangkum intisari belajar.`,
+          };
+        }
+        if (key.includes('gamifikasi')) {
+          return {
+            memahami: `<b>[Briefing Misi &amp; Aturan]</b> Mengulas tantangan level belajar <b>${t}</b> serta konsep dasar sebagai bekal bermain.`,
+            mengaplikasikan: `<b>[Tantangan Bertingkat]</b> Menyelesaikan misi/kuis kolaboratif seputar <b>${t}</b> untuk mengumpulkan poin dan lencana pemahaman.`,
+            merefleksikan: `<b>[Apresiasi &amp; Debriefing]</b> Membahas strategi terbaik yang berhasil dan meluruskan miskonsepsi dari tiap level tantangan.`,
+          };
+        }
+        if (key.includes('praktikum') || key.includes('eksperimen')) {
+          return {
+            memahami: `<b>[Persiapan Prosedur]</b> Memeriksa alat/bahan, aturan keselamatan, serta langkah kerja praktik <b>${t}</b>.`,
+            mengaplikasikan: `<b>[Pelaksanaan &amp; Pencatatan]</b> Melaksanakan percobaan/pengukuran langsung terkait <b>${t}</b> dan mencatat data secara teliti.`,
+            merefleksikan: `<b>[Analisis &amp; Laporan]</b> Mengolah data hasil praktik menjadi kesimpulan logis serta mempresentasikan temuan.`,
+          };
+        }
+        return {
+          memahami: `<b>[Eksplorasi Interaktif]</b> Menyimak pemaparan singkat dan tanya jawab interaktif seputar konsep inti <b>${t}</b> dalam ${m}.`,
+          mengaplikasikan: `<b>[Diskusi Terbimbing]</b> Berdiskusi dalam pasangan/kelompok untuk menerapkan konsep <b>${t}</b> pada kasus sederhana.`,
+          merefleksikan: `<b>[Klarifikasi &amp; Simpulan]</b> Merangkum poin esensial dan mengonfirmasi pemahaman akhir bersama guru.`,
+        };
+      }
+
+      function getAksiGuruFromRhkIndikator(indikator, topic) {
+        const raw = String(indikator || '').trim().replace(/\.+$/, '');
+        if (!raw) {
+          return `Memfasilitasi proses belajar aktif dan memberi umpan balik positif (konteks: ${topic || 'pembelajaran'}).`;
+        }
+        return `${raw} (konteks: ${topic || 'pembelajaran'}).`;
+      }
+
+      function selectFallbackGlossary(safeUnits, materi, mapel, limit = 8) {
+        const terms = [];
+        const seen = new Set();
+        const add = (term, definition) => {
+          const clean = String(term || '').trim();
+          const key = clean.toLowerCase();
+          if (!clean || seen.has(key)) return;
+          seen.add(key);
+          terms.push({ term: clean, definition });
+        };
+        safeUnits.forEach((u) => {
+          (u.istilahKunci || []).forEach((k) => {
+            add(k, `Istilah kunci pada pembahasan ${u.shortTitle || materi}.`);
+          });
+        });
+        add(materi, `Topik utama yang dipelajari pada mata pelajaran ${mapel}.`);
+        add('Pembelajaran Mendalam', 'Pendekatan belajar yang menekankan prinsip berkesadaran, bermakna, dan menggembirakan.');
+        add('KKTP', 'Kriteria Ketercapaian Tujuan Pembelajaran sebagai acuan ketuntasan dan tindak lanjut belajar.');
+        add('Asesmen Formatif', 'Penilaian selama proses belajar untuk memantau perkembangan dan memberi umpan balik.');
+        return terms.slice(0, limit).sort((a, b) => a.term.localeCompare(b.term, 'id'));
+      }
+
+      // -----------------------------------------------------------
+      // BUILD DOKUMEN RESMI (FORMAT GENERATOR (10) — PRATINJAU, PDF & WORD)
+      // -----------------------------------------------------------
       function buildRpmDocumentHtml(forWord = false) {
         const f = state.form;
         const s = window.AppAuth?.school || {};
@@ -2223,269 +2530,752 @@
         const mapel = getActiveMapel();
         const fase = `Fase ${getFaseLetter(f.kelasLabel)}`;
         const materi = f.judulMateri.trim() || '(Judul Materi Belum Diisi)';
-        const theme = buildTheme();
+        const semesterLabel = f.semester === 2 ? 'Semester II (Genap)' : 'Semester I (Ganjil)';
+        const satuanPendidikan = s.nama_sekolah || 'Satuan Pendidikan';
+        const namaGuru = window.AppAuth.formatGuruName(p) || '-';
+        const nipGuru = p.nip_nuptk || '-';
+        const namaKepsek = s.nama_kepsek || '................................';
+        const nipKepsek = s.nip_kepsek || '-';
+        const tempatTanggal = f.tempatTanggal || todayPlaceDate();
         const rhk = RHK_DATA.find((r) => r.id === f.rhkId) || RHK_DATA[0];
-        const fs = forWord ? '9pt' : '11px';
-        const fss = forWord ? '8pt' : '9.8px';
-        const bCell = '1px solid #cbd5e1;';
-        const tpLines = f.tujuanPembelajaran.split('\n').map((l) => l.trim()).filter(Boolean);
-        const totalAllMin = f.pertemuan.reduce((acc, item) => acc + parseTotalMenit(item.durasi), 0);
 
-        const units = f.pertemuan.map((item, idx) => {
-          const sub = item.subMateri || (idx === 0 ? `Pengenalan Konsep Dasar ${materi}` : idx === f.pertemuan.length - 1 ? `Sintesis, Presentasi & Refleksi ${materi}` : `Pendalaman & Aplikasi Tahap ${idx + 1} ${materi}`);
+        const theme = buildTheme();
+        const fsBase = forWord ? '9.5pt' : '11.5px';
+        const fsSmall = forWord ? '8.5pt' : '10.5px';
+        const fsHead = forWord ? '10pt' : '12px';
+        const borderOuter = forWord ? `1.5pt solid ${theme.primaryMain};` : `1.5px solid ${theme.primaryMain};`;
+        const borderCell = forWord ? '0.75pt solid #94a3b8;' : '1px solid #cbd5e1;';
+        const noPara = 'margin:0; margin-top:0pt; margin-bottom:0pt; mso-margin-top-alt:0pt; mso-margin-bottom-alt:0pt; mso-para-margin-top:0gd; mso-para-margin-bottom:0gd; line-height:1.15;';
+
+        const tableSpacer = (ptHeight = 8) => {
+          if (!forWord) return '';
+          return `<p class="MsoNormal" style="${noPara} font-size:${ptHeight}pt; line-height:${ptHeight}pt; mso-line-height-rule:exactly;"><span style="font-size:${ptHeight}pt;">&nbsp;</span></p>`;
+        };
+
+        const tpList = parseTujuanPembelajaran(f.tujuanPembelajaran, materi);
+        const fallbackTp = tpList[0] || {
+          index: 0,
+          label: 'TP 1',
+          text: `Peserta didik mampu memahami konsep ${materi}.`,
+          bloomLevel: 'C2 Memahami',
+          stage: 'dasar',
+          keywords: [],
+        };
+
+        const rawUnits = f.pertemuan.map((item, idx) => {
+          const totalP = f.pertemuan.length;
+          const phase = idx < Math.ceil(totalP * 0.25) ? 'dasar'
+            : idx < Math.ceil(totalP * 0.65) ? 'aplikasi'
+            : idx === totalP - 1 ? 'evaluasi'
+            : 'analisis';
+          const defaultSub = idx === 0
+            ? `Konsep Dasar ${materi}`
+            : idx === totalP - 1
+              ? `Refleksi & Evaluasi ${materi}`
+              : `Pendalaman ${materi} #${idx + 1}`;
+          const shortTitle = (item.subMateri || '').trim() || defaultSub;
           return {
-            ...item,
             no: idx + 1,
-            sub,
-            judul: item.judulLengkap || sub,
-            fokus: item.fokus || `Memahami dan menerapkan fokus "${sub}" dalam cakupan ${materi}.`,
-            pemantik: item.pemantik || `Pengalaman nyata apa yang berkaitan dengan "${sub}"?`,
-            apersepsi: item.apersepsi || 'Apersepsi & cek pemahaman prasyarat secara singkat.',
-            eksplorasi: item.eksplorasi || `Peserta didik mengamati stimulus/fenomena konkret tentang ${sub} lalu merumuskan konsep inti.`,
-            aplikasi: item.aplikasi || `Peserta didik berkolaborasi menuntaskan LKPD atau studi kasus kontekstual terkait ${sub}.`,
-            refleksi: item.refleksi || `Pemaparan temuan kelompok, umpan balik sejawat, dan refleksi proses belajar.`,
-            asesmenFormatif: item.asesmenFormatif || `Observasi keterlibatan & pemeriksaan hasil kerja ${sub}.`,
-            penutup: item.penutup || 'Simpulan bersama, apresiasi positif, doa, dan tindak lanjut pertemuan berikutnya.',
-            produkBukti: item.produkBukti || `LKPD / Ringkasan Temuan ${sub}.`,
-            diferensiasiSingkat: item.diferensiasiSingkat || '',
+            durasi: item.durasi || f.defaultDurasi || '2 × 40 menit',
+            metode: item.metode || METODE_OPTIONS[0],
+            shortTitle,
+            title: (item.judulLengkap || '').trim() || shortTitle,
+            phase,
+            focus: (item.fokus || '').trim() || `Mendalami dan menerapkan konsep "${shortTitle}" secara bermakna.`,
+            pemantik: (item.pemantik || '').trim() || `Bagaimana penerapan "${shortTitle}" dapat kita temukan dalam kehidupan sehari-hari?`,
+            apersepsi: (item.apersepsi || '').trim(),
+            aktivitasEksplorasi: (item.eksplorasi || '').trim() || `Mengamati contoh kontekstual terkait "${shortTitle}" dan mendiskusikannya bersama kelompok.`,
+            aktivitasAplikasi: (item.aplikasi || '').trim() || `Menyelesaikan aktivitas eksplorasi/LKPD mengenai "${shortTitle}".`,
+            refleksi: (item.refleksi || '').trim(),
+            asesmenFormatif: (item.asesmenFormatif || '').trim(),
+            penutup: (item.penutup || '').trim(),
+            produkBukti: (item.produkBukti || '').trim() || `Lembar kerja peserta didik & ringkasan Pertemuan ${idx + 1}.`,
+            diferensiasiSingkat: (item.diferensiasiSingkat || '').trim(),
+            istilahKunci: Array.isArray(item.istilahKunci) ? item.istilahKunci.filter(Boolean) : [],
           };
         });
+        const safeUnits = assignTpToUnits(rawUnits, tpList);
 
-        const kopHtml = `
-          <table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-collapse:collapse; border-bottom:2.5px solid ${theme.primary}; margin-bottom:9px;">
+        let totalJp = 0;
+        let totalMenitAll = 0;
+        const alokasiDetailHtml = safeUnits.map((u) => {
+          const info = parseDurationInfo(u.durasi);
+          totalJp += info.jp;
+          totalMenitAll += info.totalMenit;
+          return `<div style="${noPara} font-size:${fsSmall};"><span style="color:${theme.primarySub}; font-weight:bold;">Pertemuan ${u.no}:</span> ${esc(u.durasi)} &mdash; ${esc(u.shortTitle)} <span style="color:#475569;">(${esc(u.metode)})</span></div>`;
+        }).join('');
+
+        // Lencana Dimensi Profil Lulusan (Bagian 2)
+        const dimensiBadgesHtml = f.dimensiProfilLulusan.length > 0
+          ? f.dimensiProfilLulusan.map((d) =>
+            forWord
+              ? `<span style="color:${theme.primaryTextOnLight}; font-weight:bold; font-size:${fsSmall};">&#10003; ${esc(d)}</span>`
+              : `<span style="display:inline-block; background:${theme.primarySoftBg}; border:1px solid ${theme.primarySoftBorder}; color:${theme.primaryTextOnLight}; padding:2px 7px; border-radius:4px; margin:2px 4px 2px 0; font-size:10.5px; font-weight:600;">&#10003; ${esc(d)}</span>`
+          ).join(forWord ? ' &nbsp;&bull;&nbsp; ' : ' ')
+          : `<span style="color:#64748b; font-style:italic;">Belum ada dimensi profil lulusan yang dipilih.</span>`;
+
+        // Distribusi pertemuan per TP (Bagian 2)
+        const tpMeetingsMap = new Map();
+        tpList.forEach((tp) => tpMeetingsMap.set(tp.label, []));
+        safeUnits.forEach((u, idx) => {
+          const lbl = u.tp?.label || fallbackTp.label;
+          if (!tpMeetingsMap.has(lbl)) tpMeetingsMap.set(lbl, []);
+          tpMeetingsMap.get(lbl).push(idx + 1);
+        });
+
+        const formatMeetingNums = (nums) => {
+          if (!nums || nums.length === 0) return '-';
+          const ranges = [];
+          let start = nums[0];
+          let prev = nums[0];
+          for (let i = 1; i < nums.length; i++) {
+            if (nums[i] === prev + 1) {
+              prev = nums[i];
+            } else {
+              ranges.push(start === prev ? `${start}` : `${start}–${prev}`);
+              start = nums[i];
+              prev = nums[i];
+            }
+          }
+          ranges.push(start === prev ? `${start}` : `${start}–${prev}`);
+          return `Pertemuan ${ranges.join(', ')}`;
+        };
+
+        const tpDistributionRowsHtml = tpList.map((tp) => {
+          const assignedNums = tpMeetingsMap.get(tp.label) || [];
+          return `
             <tr>
-              <td style="width:62px; text-align:left; vertical-align:middle; padding-bottom:5px;">
-                ${state.assets.logoPemda ? `<img src="${esc(state.assets.logoPemda)}" style="height:48px; max-width:56px; object-fit:contain;">` : ''}
-              </td>
-              <td style="text-align:center; vertical-align:middle; padding-bottom:5px;">
-                ${s.instansi_induk ? `<div style="font-size:${forWord ? '8.5pt' : '10.5px'}; font-weight:bold; text-transform:uppercase;">${esc(s.instansi_induk)}</div>` : ''}
-                <div style="font-size:${forWord ? '12.5pt' : '15.5px'}; font-weight:800; color:${theme.primary};">${esc(s.nama_sekolah || 'Satuan Pendidikan')}</div>
-                <div style="font-size:${fss}; color:#475569;">${esc(s.alamat || '')}${s.npsn ? ` • NPSN: ${esc(s.npsn)}` : ''}</div>
-              </td>
-              <td style="width:62px; text-align:right; vertical-align:middle; padding-bottom:5px;">
-                ${state.assets.logoSekolah ? `<img src="${esc(state.assets.logoSekolah)}" style="height:48px; max-width:56px; object-fit:contain;">` : ''}
-              </td>
-            </tr>
-          </table>`;
+              <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:4px 6px; text-align:center; font-weight:bold; color:${theme.accentStrongText}; vertical-align:top;">${esc(tp.label)}</td>
+              <td style="border:${borderCell} padding:4px 8px; vertical-align:top;">${esc(tp.text)}</td>
+              <td style="border:${borderCell} padding:4px 6px; text-align:center; vertical-align:top;">${esc(tp.bloomLevel)}</td>
+              <td style="border:${borderCell} padding:4px 6px; text-align:center; font-weight:bold; color:${theme.primaryTextOnLight}; vertical-align:top;">${esc(formatMeetingNums(assignedNums))}</td>
+            </tr>`;
+        }).join('');
 
-        const dimRows = f.dimensiProfilLulusan.length
-          ? f.dimensiProfilLulusan.map((dim, i) => `
+        // Baris Peta Jalan (Bagian 3)
+        const petaJalanRowsHtml = safeUnits.map((u, idx) => {
+          const tpObj = u.tp || fallbackTp;
+          const rowBg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
+          return `
+            <tr bgcolor="${rowBg}" style="background-color:${rowBg};">
+              <td style="border:${borderCell} padding:4px 6px; text-align:center; font-weight:bold; vertical-align:top;">${u.no}</td>
+              <td style="border:${borderCell} padding:4px 8px; vertical-align:top;">
+                <div style="${noPara} font-weight:bold; color:#0f172a;">${esc(u.shortTitle)}</div>
+                <div style="${noPara} color:#475569;">${esc(u.focus)}</div>
+              </td>
+              <td style="border:${borderCell} padding:4px 6px; text-align:center; font-weight:bold; color:${theme.accentStrongText}; vertical-align:top;">${esc(tpObj.label)}</td>
+              <td style="border:${borderCell} padding:4px 6px; text-align:center; vertical-align:top;">${esc(u.durasi)}</td>
+              <td style="border:${borderCell} padding:4px 8px; vertical-align:top;">${esc(u.metode)}</td>
+              <td style="border:${borderCell} padding:4px 8px; vertical-align:top;">${esc(u.produkBukti)}</td>
+            </tr>`;
+        }).join('');
+
+        // Bagian 4: Langkah Pembelajaran Mendalam per Pertemuan
+        const pengalamanBelajarHtml = safeUnits.map((u, idx) => {
+          const tpObj = u.tp || fallbackTp;
+          const tMenit = parseDurationInfo(u.durasi).totalMenit;
+          const wPend = round5(tMenit * 0.15);
+          const wPenutup = round5(tMenit * 0.15);
+          const wInti = Math.max(15, tMenit - wPend - wPenutup);
+          const wMemahami = round5(wInti * 0.30);
+          const wAplikasikan = round5(wInti * 0.45);
+          const wRefleksi = Math.max(5, wInti - wMemahami - wAplikasikan);
+
+          const apersepsiText = u.apersepsi
+            ? nl2br(u.apersepsi)
+            : (idx === 0
+              ? `Guru melakukan apersepsi kontekstual sebagai asesmen diagnostik awal untuk memetakan kesiapan belajar <b>${esc(materi)}</b>.`
+              : `Menghubungkan kembali temuan pertemuan sebelumnya (<b>${esc(safeUnits[idx - 1].shortTitle)}</b>) menuju topik baru hari ini.`);
+
+          const jembatanBerikutnya = idx < safeUnits.length - 1
+            ? `Guru memberi gambaran singkat materi pertemuan berikutnya: <b>${esc(safeUnits[idx + 1].shortTitle)}</b>.`
+            : `Guru menginformasikan tindak lanjut hasil asesmen sumatif (pengayaan/remedial) serta apresiasi penuntasan unit <b>${esc(materi)}</b>.`;
+
+          const dimensiStageTags = {
+            pendahuluan: [],
+            memahami: [],
+            mengaplikasikan: [],
+            merefleksikan: [],
+            penutup: [],
+          };
+          f.dimensiProfilLulusan.forEach((dim) => {
+            const mapped = getDimensiAksiSiswa(dim, u.shortTitle);
+            const tahapKey = dimensiStageTags[mapped.tahap] ? mapped.tahap : 'memahami';
+            dimensiStageTags[tahapKey].push(
+              forWord
+                ? `<div style="${noPara} padding-top:2px; font-size:${fsSmall}; color:${theme.primaryTextOnLight};"><b>&#10003; [${esc(dim)}]:</b> ${esc(mapped.aksi)}</div>`
+                : `<div style="margin:3px 0 0 0; background:${theme.primarySoftBg}; border-left:2.5px solid ${theme.primaryStripBorder}; padding:2px 6px; font-size:${fsSmall}; color:${theme.primaryTextOnLight}; line-height:1.3;"><b>&#10003; ${esc(dim)}:</b> ${esc(mapped.aksi)}</div>`
+            );
+          });
+
+          const getGuruStageHtml = (indIdx, fallbackText) => {
+            const baseActionHtml = `<div style="${noPara} font-size:${fsSmall}; color:#0f172a;">${esc(fallbackText)}</div>`;
+            if (f.indikatorKinerja.length > 0) {
+              const picked = f.indikatorKinerja[indIdx % f.indikatorKinerja.length];
+              const aksiGuru = getAksiGuruFromRhkIndikator(picked, u.shortTitle);
+              if (forWord) {
+                return `${baseActionHtml}`
+                  + `<p class="MsoNormal" style="${noPara} font-size:3pt; line-height:3pt; mso-line-height-rule:exactly;"><span style="font-size:3pt;">&nbsp;</span></p>`
+                  + `<table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border:none; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt;">`
+                  + `<tr><td bgcolor="${theme.accentSoftBg}" style="background-color:${theme.accentSoftBg}; border-top:none; border-right:none; border-bottom:none; border-left:2.5pt solid ${theme.accentMain}; mso-border-left-alt:solid ${theme.accentMain} 2.25pt; padding:4px 7px; font-size:${fsSmall}; color:${theme.accentText};">`
+                  + `<div style="${noPara} color:${theme.accentText}; font-size:${fsSmall};"><b>&#9733; RHK PMM:</b> ${esc(aksiGuru)}</div>`
+                  + `</td></tr></table>`;
+              }
+              return `${baseActionHtml}`
+                + `<div style="margin:5px 0 0 0; background-color:${theme.accentSoftBg}; border-left:3px solid ${theme.accentMain}; padding:5px 7px; color:${theme.accentText}; font-size:${fsSmall}; line-height:1.35;">`
+                + `<b>&#9733; RHK PMM:</b> ${esc(aksiGuru)}`
+                + `</div>`;
+            }
+            return baseActionHtml;
+          };
+
+          const sintaks = getSintaksMetode(u.metode, u.shortTitle, mapel);
+          const istilahInline = u.istilahKunci.map((k) => `<b>${esc(k)}</b>`).join(', ');
+          const refleksiBody = u.refleksi
+            ? nl2br(u.refleksi)
+            : `Peserta didik merefleksikan pemahaman kunci atas <b>${esc(u.shortTitle)}</b> dan kesulitan yang berhasil diatasi.`;
+          const penutupBody = u.penutup
+            ? `<b>[Menggembirakan]</b> ${nl2br(u.penutup)}`
+            : `<b>[Menggembirakan]</b> Merangkum istilah kunci (${istilahInline || esc(u.shortTitle)}), mengapresiasi usaha belajar, serta menyimak penutup. ${jembatanBerikutnya} Doa &amp; salam.`;
+
+          return `
+            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall}; page-break-inside:avoid;">
               <tr>
-                <td style="border:${bCell} padding:3px 6px; width:30%; font-weight:bold; background:#f8fafc; color:${theme.primary};">${i + 1}. ${esc(dim)}</td>
-                <td style="border:${bCell} padding:3px 6px;">Terintegrasi pada aktivitas eksplorasi, kolaborasi, dan refleksi materi ${esc(materi)}.</td>
-              </tr>`).join('')
-          : `<tr><td colspan="2" style="border:${bCell} padding:3px 6px; font-style:italic; color:#64748b;">Belum ada dimensi dipilih.</td></tr>`;
-
-        const kktpSource = f.rubrikKktp.length
-          ? f.rubrikKktp
-          : tpLines.map((t) => ({
-              tp: t.replace(/^\d+[\.\)]\s*/, ''),
-              perluBimbingan: 'Belum memahami konsep; butuh bimbingan penuh.',
-              cukup: 'Memahami sebagian indikator dengan bantuan.',
-              baik: 'Mencapai TP secara tepat & mandiri.',
-              sangatBaik: 'Menguasai mendalam & mentransfer ke konteks HOTS.',
-            }));
-
-        const glossSource = f.glosarium.length
-          ? f.glosarium
-          : [
-              { istilah: 'Pembelajaran Mendalam', definisi: 'Pendekatan belajar yang menekankan prinsip berkesadaran (mindful), bermakna (meaningful), dan menggembirakan (joyful).' },
-              { istilah: materi, definisi: `Konsep utama yang dipelajari pada mata pelajaran ${mapel} (${f.kelasLabel}).` },
-              { istilah: 'KKTP', definisi: 'Kriteria Ketercapaian Tujuan Pembelajaran sebagai acuan ketuntasan dan tindak lanjut.' },
-            ];
-
-        const difHtml = (f.diferensiasi.konten || f.diferensiasi.proses || f.diferensiasi.produk || f.diferensiasi.remedial || f.diferensiasi.pengayaan)
-          ? `
-            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-collapse:collapse; border:1.25px solid ${theme.dark}; margin-bottom:10px; font-size:${fss};" class="rpm-no-break">
-              <tr><td colspan="2" bgcolor="${theme.dark}" style="background:${theme.dark}; color:${theme.darkText}; padding:5px 8px; font-weight:bold;">5. DIFERENSIASI, REMEDIAL, PENGAYAAN &amp; SUMBER BELAJAR</td></tr>
-              ${f.diferensiasi.konten ? `<tr><td bgcolor="#f8fafc" style="border:${bCell} padding:4px 7px; width:24%; font-weight:bold;">Diferensiasi Konten</td><td style="border:${bCell} padding:4px 7px;">${nl2br(f.diferensiasi.konten)}</td></tr>` : ''}
-              ${f.diferensiasi.proses ? `<tr><td bgcolor="#f8fafc" style="border:${bCell} padding:4px 7px; font-weight:bold;">Diferensiasi Proses</td><td style="border:${bCell} padding:4px 7px;">${nl2br(f.diferensiasi.proses)}</td></tr>` : ''}
-              ${f.diferensiasi.produk ? `<tr><td bgcolor="#f8fafc" style="border:${bCell} padding:4px 7px; font-weight:bold;">Diferensiasi Produk</td><td style="border:${bCell} padding:4px 7px;">${nl2br(f.diferensiasi.produk)}</td></tr>` : ''}
-              ${f.diferensiasi.remedial ? `<tr><td bgcolor="#f8fafc" style="border:${bCell} padding:4px 7px; font-weight:bold;">Program Remedial</td><td style="border:${bCell} padding:4px 7px;">${nl2br(f.diferensiasi.remedial)}</td></tr>` : ''}
-              ${f.diferensiasi.pengayaan ? `<tr><td bgcolor="#f8fafc" style="border:${bCell} padding:4px 7px; font-weight:bold;">Program Pengayaan</td><td style="border:${bCell} padding:4px 7px;">${nl2br(f.diferensiasi.pengayaan)}</td></tr>` : ''}
-              <tr><td bgcolor="#f8fafc" style="border:${bCell} padding:4px 7px; font-weight:bold;">Media / Alat / Sumber</td><td style="border:${bCell} padding:4px 7px;"><b>Media:</b> ${esc(f.mediaAlatSumber.media || '-')} | <b>Alat:</b> ${esc(f.mediaAlatSumber.alatBahan || '-')} | <b>Sumber:</b> ${esc(f.mediaAlatSumber.sumberBelajar || '-')}</td></tr>
-            </table>`
-          : `
-            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-collapse:collapse; border:1.25px solid ${theme.dark}; margin-bottom:10px; font-size:${fss};" class="rpm-no-break">
-              <tr><td colspan="2" bgcolor="${theme.dark}" style="background:${theme.dark}; color:${theme.darkText}; padding:5px 8px; font-weight:bold;">5. MEDIA, ALAT &amp; SUMBER BELAJAR</td></tr>
-              <tr><td bgcolor="#f8fafc" style="border:${bCell} padding:4px 7px; width:24%; font-weight:bold;">Media Pembelajaran</td><td style="border:${bCell} padding:4px 7px;">${esc(f.mediaAlatSumber.media || '-')}</td></tr>
-              <tr><td bgcolor="#f8fafc" style="border:${bCell} padding:4px 7px; font-weight:bold;">Alat &amp; Bahan</td><td style="border:${bCell} padding:4px 7px;">${esc(f.mediaAlatSumber.alatBahan || '-')}</td></tr>
-              <tr><td bgcolor="#f8fafc" style="border:${bCell} padding:4px 7px; font-weight:bold;">Sumber Belajar</td><td style="border:${bCell} padding:4px 7px;">${esc(f.mediaAlatSumber.sumberBelajar || '-')}</td></tr>
+                <td colspan="3" bgcolor="${theme.dark}" style="background-color:${theme.dark}; color:${theme.darkText}; padding:6px 10px; font-weight:bold; font-size:${fsBase};">
+                  <div style="${noPara}">Pertemuan ${u.no} &mdash; ${esc(u.title)}</div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="3" bgcolor="${theme.primarySoftBg}" style="background-color:${theme.primarySoftBg}; border:${borderCell} padding:5px 10px; font-size:${fsSmall};">
+                  <div style="${noPara}">
+                    <b>Target TP:</b> <span style="color:${theme.accentStrongText}; font-weight:bold;">${esc(tpObj.label)} (${esc(tpObj.bloomLevel)})</span>
+                    &nbsp;|&nbsp; <b>Alokasi:</b> ${esc(u.durasi)} (${tMenit} mnt)
+                    &nbsp;|&nbsp; <b>Metode:</b> ${esc(u.metode)}
+                  </div>
+                  <div style="${noPara}"><b>Fokus Konsep:</b> ${esc(u.focus)}</div>
+                  <div style="${noPara}"><b>Pertanyaan Pemantik:</b> <i>&ldquo;${esc(u.pemantik)}&rdquo;</i></div>
+                  <div style="${noPara}"><b>Bukti Belajar / Tagihan:</b> ${esc(u.produkBukti)}</div>
+                  ${u.diferensiasiSingkat ? `<div style="${noPara}"><b>Diferensiasi:</b> ${esc(u.diferensiasiSingkat)}</div>` : ''}
+                </td>
+              </tr>
+              <tr bgcolor="${theme.primarySubheadBg}" style="background-color:${theme.primarySubheadBg}; color:${theme.primarySubheadText};">
+                <th style="border:${borderCell} padding:4px 6px; width:18%; text-align:left;">Tahap &amp; Waktu</th>
+                <th style="border:${borderCell} padding:4px 8px; width:52%; text-align:left;">Aktivitas Pembelajaran Mendalam &amp; Cerminan Dimensi Lulusan</th>
+                <th style="border:${borderCell} padding:4px 8px; width:30%; text-align:left;">Peran Guru (RHK &amp; Indikator PMM)</th>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:5px 6px; vertical-align:top;">
+                  <div style="${noPara} font-weight:bold; color:${theme.primarySub};">Pendahuluan</div>
+                  <div style="${noPara} font-weight:bold; color:#0f172a;">(${wPend} menit)</div>
+                </td>
+                <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
+                  <div style="${noPara}"><b>[Berkesadaran]</b> Salam, doa, cek kesiapan. ${apersepsiText} Menjawab pertanyaan pemantik dan menyimak target ${esc(tpObj.label)}.</div>
+                  ${dimensiStageTags.pendahuluan.join('')}
+                </td>
+                <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
+                  ${getGuruStageHtml(0, `Membangun suasana positif dan mengaitkan fokus awal ke sub-materi ${u.shortTitle}.`)}
+                </td>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:5px 6px; vertical-align:top;">
+                  <div style="${noPara} font-weight:bold; color:${theme.primarySub};">Inti &ndash; Memahami</div>
+                  <div style="${noPara} font-weight:bold; color:#0f172a;">(${wMemahami} menit)</div>
+                </td>
+                <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
+                  <div style="${noPara}">${sintaks.memahami} <b>Aktivitas Spesifik:</b> ${nl2br(u.aktivitasEksplorasi)}${istilahInline ? ` <span style="color:#475569;">(Istilah kunci: ${istilahInline}).</span>` : ''}</div>
+                  ${dimensiStageTags.memahami.join('')}
+                </td>
+                <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
+                  ${getGuruStageHtml(1, `Membimbing eksplorasi konsep ${u.shortTitle} dan meluruskan pemahaman awal.`)}
+                </td>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:5px 6px; vertical-align:top;">
+                  <div style="${noPara} font-weight:bold; color:${theme.primarySub};">Inti &ndash; Mengaplikasikan</div>
+                  <div style="${noPara} font-weight:bold; color:#0f172a;">(${wAplikasikan} menit)</div>
+                </td>
+                <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
+                  <div style="${noPara}">${sintaks.mengaplikasikan} <b>Aktivitas Spesifik:</b> ${nl2br(u.aktivitasAplikasi)} <b>Tagihan:</b> ${esc(u.produkBukti)}</div>
+                  ${dimensiStageTags.mengaplikasikan.join('')}
+                </td>
+                <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
+                  ${getGuruStageHtml(2, `Mendampingi kelompok secara adaptif selama aktivitas ${u.shortTitle}.`)}
+                </td>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:5px 6px; vertical-align:top;">
+                  <div style="${noPara} font-weight:bold; color:${theme.primarySub};">Inti &ndash; Merefleksikan</div>
+                  <div style="${noPara} font-weight:bold; color:#0f172a;">(${wRefleksi} menit)</div>
+                </td>
+                <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
+                  <div style="${noPara}">${sintaks.merefleksikan} ${refleksiBody}${u.asesmenFormatif ? ` <b>Cek Formatif:</b> ${esc(u.asesmenFormatif)}` : ''}</div>
+                  ${dimensiStageTags.merefleksikan.join('')}
+                </td>
+                <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
+                  ${getGuruStageHtml(3, `Memfasilitasi umpan balik konstruktif dan penguatan konsep ${u.shortTitle}.`)}
+                </td>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:5px 6px; vertical-align:top;">
+                  <div style="${noPara} font-weight:bold; color:${theme.primarySub};">Penutup</div>
+                  <div style="${noPara} font-weight:bold; color:#0f172a;">(${wPenutup} menit)</div>
+                </td>
+                <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
+                  <div style="${noPara}">${penutupBody}</div>
+                  ${dimensiStageTags.penutup.join('')}
+                </td>
+                <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
+                  ${getGuruStageHtml(0, 'Memberi apresiasi usaha (growth mindset), menyimpulkan materi, dan menutup dengan doa.')}
+                </td>
+              </tr>
             </table>`;
+        }).join(tableSpacer(9));
 
-        const soalHtml = f.bankSoalAsesmen.length
+        // Ragam bukti belajar unik (Bagian 5)
+        const uniqueBuktiList = Array.from(new Set(safeUnits.map((u) => u.produkBukti).filter(Boolean)));
+        const buktiSummaryText = uniqueBuktiList.length > 4
+          ? `${uniqueBuktiList.slice(0, 4).join('; ')}; dll. (${uniqueBuktiList.length} ragam bukti belajar)`
+          : (uniqueBuktiList.join('; ') || 'Lembar kerja peserta didik & catatan observasi');
+
+        // Rubrik KKTP 4 Skala (Bagian 5)
+        const normTp = (str) => String(str || '').replace(/^\s*\d+[\.\)]\s*/, '').replace(/\.+$/, '').trim().toLowerCase();
+        const kktpTpRowsHtml = f.rubrikKktp.length > 0
+          ? f.rubrikKktp.map((r, i) => {
+            const bloom = detectBloomStage(r.tp).bloomLevel;
+            const sameAsTpList = tpList[i] && normTp(tpList[i].text) === normTp(r.tp);
+            return `
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:4px 6px; vertical-align:top;">
+                  <div style="${noPara} font-weight:bold; color:${theme.accentStrongText};">TP ${i + 1}</div>
+                  <div style="${noPara} font-size:${fsSmall}; color:#475569;">${esc(bloom)}</div>
+                  ${sameAsTpList ? '' : `<div style="${noPara} font-size:${forWord ? '7.5pt' : '9px'}; color:#64748b;">${esc(r.tp)}</div>`}
+                </td>
+                <td style="border:${borderCell} padding:4px 6px; vertical-align:top;">${esc(r.perluBimbingan)}</td>
+                <td style="border:${borderCell} padding:4px 6px; vertical-align:top;">${esc(r.cukup)}</td>
+                <td style="border:${borderCell} padding:4px 6px; vertical-align:top;">${esc(r.baik)}</td>
+                <td style="border:${borderCell} padding:4px 6px; vertical-align:top;">${esc(r.sangatBaik)}</td>
+              </tr>`;
+          }).join('')
+          : tpList.map((tp) => {
+            const ringkas = String(tp.text || '').replace(/^Peserta\s+didik\s+mampu\s+/i, '').replace(/\.+$/, '');
+            return `
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:4px 6px; vertical-align:top;">
+                  <div style="${noPara} font-weight:bold; color:${theme.accentStrongText};">${esc(tp.label)}</div>
+                  <div style="${noPara} font-size:${fsSmall}; color:#475569;">${esc(tp.bloomLevel)}</div>
+                </td>
+                <td style="border:${borderCell} padding:4px 6px; vertical-align:top;">Belum mampu ${esc(ringkas)} tanpa pendampingan intensif.</td>
+                <td style="border:${borderCell} padding:4px 6px; vertical-align:top;">Mampu sebagian ${esc(ringkas)} dengan bimbingan guru/rekan.</td>
+                <td style="border:${borderCell} padding:4px 6px; vertical-align:top;">Mampu ${esc(ringkas)} secara tepat sesuai kriteria.</td>
+                <td style="border:${borderCell} padding:4px 6px; vertical-align:top;">Mampu ${esc(ringkas)} secara mandiri, kreatif, dan membantu rekan.</td>
+              </tr>`;
+          }).join('');
+
+        // Checklist Observasi Dimensi & RHK PMM (Bagian 5)
+        const checklistRowsHtml = [
+          ...f.dimensiProfilLulusan.map((d) => ({ kat: 'Dimensi Lulusan', teks: d })),
+          ...f.indikatorKinerja.map((ind) => ({ kat: 'RHK PMM', teks: ind })),
+        ].map((item, idx) => `
+          <tr>
+            <td style="border:${borderCell} padding:4px 6px; text-align:center; font-weight:bold; width:6%;" bgcolor="#f8fafc">${idx + 1}</td>
+            <td style="border:${borderCell} padding:4px 6px; width:18%; font-weight:bold; color:${item.kat === 'RHK PMM' ? theme.accentStrongText : theme.primaryTextOnLight};">${item.kat}</td>
+            <td style="border:${borderCell} padding:4px 8px; width:46%;">${esc(item.teks)}</td>
+            <td style="border:${borderCell} padding:4px 6px; width:12%; text-align:center;">&#9744; Ya / &#9744; Belum</td>
+            <td style="border:${borderCell} padding:4px 8px; width:18%;"></td>
+          </tr>`).join('');
+
+        // Glosarium (Bagian 6)
+        const topGlosariumTerms = f.glosarium.length > 0
+          ? f.glosarium.map((g) => ({ term: g.istilah, definition: g.definisi })).sort((a, b) => a.term.localeCompare(b.term, 'id'))
+          : selectFallbackGlossary(safeUnits, materi, mapel, 8);
+        const glosariumMid = Math.ceil(topGlosariumTerms.length / 2);
+        const colLeftTerms = topGlosariumTerms.slice(0, glosariumMid)
+          .map((item) => `<div style="${noPara}"><b>&bull; ${esc(item.term)}:</b> ${esc(item.definition)}</div>`).join('');
+        const colRightTerms = topGlosariumTerms.slice(glosariumMid)
+          .map((item) => `<div style="${noPara}"><b>&bull; ${esc(item.term)}:</b> ${esc(item.definition)}</div>`).join('');
+
+        // Daftar Indikator RHK PMM (Bagian 7)
+        const indikatorListHtml = f.indikatorKinerja.length > 0
+          ? `<ol style="${noPara} margin-left:18pt; padding:0;">` + f.indikatorKinerja.map((ind) => `<li style="${noPara}">${esc(ind)}</li>`).join('') + `</ol>`
+          : `<div style="${noPara} color:#64748b; font-style:italic;">Tidak ada indikator kinerja guru yang dicentang.</div>`;
+
+        // Kerangka LKPD (Bagian 6)
+        const lkpdSeqText = safeUnits.slice(0, 6).map((u, i) => `P${i + 1}: ${esc(u.shortTitle)}`).join(' &rarr; ')
+          + (safeUnits.length > 6 ? ` &rarr; ... &rarr; P${safeUnits.length}: ${esc(safeUnits[safeUnits.length - 1].shortTitle)}` : '');
+
+        const pengayaanText = (f.diferensiasi.pengayaan || '').trim()
+          ? nl2br(f.diferensiasi.pengayaan)
+          : `Peserta didik yang melampaui KKTP diberikan tantangan eksplorasi lanjutan atau menjadi tutor sebaya pada sub-materi <b>${esc(safeUnits[Math.max(0, safeUnits.length - 3)]?.shortTitle || materi)}</b>.`;
+        const remedialText = (f.diferensiasi.remedial || '').trim()
+          ? nl2br(f.diferensiasi.remedial)
+          : `Peserta didik yang memerlukan bimbingan diberikan pendampingan ulang visual/konkret dan latihan bertahap pada konsep esensial <b>${esc(safeUnits[0]?.shortTitle || materi)}</b>.`;
+
+        const hasDifDetail = Boolean((f.diferensiasi.konten || '').trim() || (f.diferensiasi.proses || '').trim() || (f.diferensiasi.produk || '').trim());
+        const hasMedia = Boolean((f.mediaAlatSumber.media || '').trim() || (f.mediaAlatSumber.alatBahan || '').trim() || (f.mediaAlatSumber.sumberBelajar || '').trim());
+
+        // Lampiran Opsional (hanya tampil jika diisi / di-generate di Tab 4 atau Studio AI)
+        const lampiranSoalHtml = f.bankSoalAsesmen.length > 0
           ? `
-            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-collapse:collapse; border:1.25px solid ${theme.dark}; margin-bottom:10px; font-size:${fss};" class="rpm-no-break">
-              <tr><td colspan="4" bgcolor="${theme.dark}" style="background:${theme.dark}; color:${theme.darkText}; padding:5px 8px; font-weight:bold;">LAMPIRAN A: INSTRUMEN / BANK SOAL ASESMEN &amp; PEDOMAN PENSKORAN</td></tr>
-              <tr bgcolor="${theme.subBg}" style="background:${theme.subBg}; font-weight:bold;">
-                <td style="border:${bCell} padding:4px; width:5%; text-align:center;">No</td>
-                <td style="border:${bCell} padding:4px; width:15%; text-align:center;">Jenis / Level</td>
-                <td style="border:${bCell} padding:4px 6px; width:44%;">Pertanyaan / Tugas</td>
-                <td style="border:${bCell} padding:4px 6px; width:36%;">Kunci / Pedoman Skor</td>
+            ${tableSpacer(10)}
+            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-top:${forWord ? '0' : '12px'}; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall}; page-break-inside:avoid;">
+              <tr>
+                <td colspan="4" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
+                  <div style="${noPara}">LAMPIRAN A: INSTRUMEN / BANK SOAL ASESMEN &amp; PEDOMAN PENSKORAN</div>
+                </td>
+              </tr>
+              <tr bgcolor="${theme.primarySubheadBg}" style="background-color:${theme.primarySubheadBg}; color:${theme.primarySubheadText};">
+                <th style="border:${borderCell} padding:4px; width:6%;">No</th>
+                <th style="border:${borderCell} padding:4px 6px; width:15%;">Jenis / Level</th>
+                <th style="border:${borderCell} padding:4px 8px; width:43%; text-align:left;">Pertanyaan / Tugas</th>
+                <th style="border:${borderCell} padding:4px 8px; width:36%; text-align:left;">Kunci / Pedoman Skor</th>
               </tr>
               ${f.bankSoalAsesmen.map((item, i) => `
-                <tr style="background:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};">
-                  <td style="border:${bCell} padding:4px; text-align:center; font-weight:bold;">${i + 1}</td>
-                  <td style="border:${bCell} padding:4px; text-align:center;">${esc(item.jenis)}<br><b>${esc(item.level)}</b></td>
-                  <td style="border:${bCell} padding:4px 6px;">${nl2br(item.pertanyaan)}</td>
-                  <td style="border:${bCell} padding:4px 6px;">${nl2br(item.jawabanAtauKunci)}</td>
+                <tr bgcolor="${i % 2 === 1 ? '#f8fafc' : '#ffffff'}" style="background-color:${i % 2 === 1 ? '#f8fafc' : '#ffffff'};">
+                  <td style="border:${borderCell} padding:4px 6px; text-align:center; font-weight:bold; vertical-align:top;">${i + 1}</td>
+                  <td style="border:${borderCell} padding:4px 6px; text-align:center; vertical-align:top;">${esc(item.jenis)}<br><b>${esc(item.level)}</b></td>
+                  <td style="border:${borderCell} padding:4px 8px; vertical-align:top;">${nl2br(item.pertanyaan)}</td>
+                  <td style="border:${borderCell} padding:4px 8px; vertical-align:top;">${nl2br(item.jawabanAtauKunci)}</td>
                 </tr>`).join('')}
             </table>`
           : '';
 
-        const lkpdHtml = f.lkpd.length
+        const lampiranLkpdHtml = f.lkpd.length > 0
           ? `
-            <div style="background:${theme.dark}; color:${theme.darkText}; padding:5px 8px; font-weight:bold; font-size:${fss}; margin-bottom:6px;">LAMPIRAN B: GARIS BESAR LKPD</div>
+            ${tableSpacer(10)}
+            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-top:${forWord ? '0' : '12px'}; margin-bottom:${forWord ? '0' : '6px'};">
+              <tr>
+                <td bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
+                  <div style="${noPara}">LAMPIRAN B: GARIS BESAR LKPD</div>
+                </td>
+              </tr>
+            </table>
+            ${tableSpacer(5)}
             ${f.lkpd.map((l) => `
-              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-collapse:collapse; border:1px solid ${theme.primary}; margin-bottom:8px; font-size:${fss};" class="rpm-no-break">
-                <tr><td colspan="2" bgcolor="${theme.softBg}" style="background:${theme.softBg}; color:${theme.primary}; padding:4px 8px; font-weight:bold;">P${esc(l.pertemuanNo)} — ${esc(l.judul)}</td></tr>
-                ${l.tujuanSingkat ? `<tr><td style="border:${bCell} padding:3px 7px; width:22%; font-weight:bold;">Tujuan</td><td style="border:${bCell} padding:3px 7px;">${esc(l.tujuanSingkat)}</td></tr>` : ''}
-                ${l.alatBahan ? `<tr><td style="border:${bCell} padding:3px 7px; font-weight:bold;">Alat/Bahan</td><td style="border:${bCell} padding:3px 7px;">${esc(l.alatBahan)}</td></tr>` : ''}
-                <tr><td style="border:${bCell} padding:3px 7px; font-weight:bold; vertical-align:top;">Langkah Kerja</td><td style="border:${bCell} padding:3px 7px;">${nl2br(l.langkahKerja)}</td></tr>
-                ${l.pertanyaanPanduan ? `<tr><td style="border:${bCell} padding:3px 7px; font-weight:bold; vertical-align:top;">Pertanyaan Panduan</td><td style="border:${bCell} padding:3px 7px;">${nl2br(l.pertanyaanPanduan)}</td></tr>` : ''}
-              </table>`).join('')}`
+              <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '8px'}; border:${borderOuter} font-size:${fsSmall}; page-break-inside:avoid;">
+                <tr><td colspan="2" bgcolor="${theme.dark}" style="background-color:${theme.dark}; color:${theme.darkText}; padding:4px 8px; font-weight:bold;">P${esc(l.pertemuanNo)} &mdash; ${esc(l.judul)}</td></tr>
+                ${l.tujuanSingkat ? `<tr><td width="22%" bgcolor="#f8fafc" style="width:22%; background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold;">Tujuan</td><td style="border:${borderCell} padding:4px 8px;">${esc(l.tujuanSingkat)}</td></tr>` : ''}
+                ${l.alatBahan ? `<tr><td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold;">Alat/Bahan</td><td style="border:${borderCell} padding:4px 8px;">${esc(l.alatBahan)}</td></tr>` : ''}
+                <tr><td width="22%" bgcolor="#f8fafc" style="width:22%; background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold; vertical-align:top;">Langkah Kerja</td><td style="border:${borderCell} padding:4px 8px;">${nl2br(l.langkahKerja)}</td></tr>
+                ${l.pertanyaanPanduan ? `<tr><td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold; vertical-align:top;">Pertanyaan Panduan</td><td style="border:${borderCell} padding:4px 8px;">${nl2br(l.pertanyaanPanduan)}</td></tr>` : ''}
+              </table>`).join(tableSpacer(6))}`
           : '';
 
+        const ttdSpace = (imgUrl) => imgUrl
+          ? `<div style="${noPara} height:48px; padding:4px 0;"><img src="${esc(imgUrl)}" style="max-height:44px; object-fit:contain;"></div>`
+          : `<div style="${noPara}">&nbsp;</div><div style="${noPara}">&nbsp;</div><div style="${noPara}">&nbsp;</div>`;
+
         return `
-        <div style="font-family:Calibri, Arial, sans-serif; color:#0f172a; line-height:1.35; font-size:${fs};">
-          ${kopHtml}
-          <div style="text-align:center; margin-bottom:9px;">
-            <div style="font-size:${forWord ? '13pt' : '16.5px'}; font-weight:800; color:${theme.dark};">RENCANA PEMBELAJARAN MENDALAM (RPM)</div>
-            <div style="font-size:${fss}; color:#475569; font-style:italic;">Berkesadaran (Mindful), Bermakna (Meaningful), &amp; Menggembirakan (Joyful) • ${esc(mapel)} — ${esc(materi)}</div>
-          </div>
+          <div style="font-family: Calibri, Arial, sans-serif; color:#0f172a; line-height:1.15; font-size:${fsBase}; ${noPara}">
+            <!-- HEADER JUDUL -->
+            <div style="text-align:center; padding-bottom:${forWord ? '0' : '10px'}; ${noPara}">
+              <h1 style="${noPara} font-size:${forWord ? '16pt' : '19px'}; font-weight:bold; color:#0f172a; text-transform:uppercase; letter-spacing:0.4px;">
+                RENCANA PEMBELAJARAN MENDALAM (RPM)
+              </h1>
+              <p style="${noPara} padding-top:2px; font-size:${forWord ? '10pt' : '12px'}; color:#475569;">
+                Metode Belajar Berkesadaran, Bermakna, &amp; Menggembirakan
+              </p>
+            </div>
+            ${tableSpacer(8)}
 
-          <table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-collapse:collapse; border:1.5px solid ${theme.primary}; margin-bottom:10px;">
-            <tr><td colspan="2" bgcolor="${theme.primary}" style="background:${theme.primary}; color:${theme.primaryText}; padding:5px 9px; font-weight:bold;">1. IDENTITAS DOKUMEN</td></tr>
-            <tr><td bgcolor="#f8fafc" style="border:${bCell} padding:4px 7px; width:29%; font-weight:bold;">Satuan Pendidikan</td><td style="border:${bCell} padding:4px 7px;">${esc(s.nama_sekolah || '-')}</td></tr>
-            <tr><td bgcolor="#f8fafc" style="border:${bCell} padding:4px 7px; font-weight:bold;">Mata Pelajaran / Materi</td><td style="border:${bCell} padding:4px 7px;"><b>${esc(mapel)}</b> — ${esc(materi)}</td></tr>
-            <tr><td bgcolor="#f8fafc" style="border:${bCell} padding:4px 7px; font-weight:bold;">Kelas / Fase / Semester</td><td style="border:${bCell} padding:4px 7px;">${esc(f.kelasLabel)} (${esc(f.jenjang)}) / <b>${esc(fase)}</b> / Semester ${f.semester === 2 ? 'II (Genap)' : 'I (Ganjil)'} • TA ${esc(f.tahunAjaran)}</td></tr>
-            <tr><td bgcolor="#f8fafc" style="border:${bCell} padding:4px 7px; font-weight:bold;">Alokasi Waktu Total</td><td style="border:${bCell} padding:4px 7px;">${f.pertemuan.length} pertemuan (estimasi ${totalAllMin} menit)</td></tr>
-            ${f.capaianPembelajaran.trim() ? `<tr><td bgcolor="#f8fafc" style="border:${bCell} padding:4px 7px; font-weight:bold; vertical-align:top;">Capaian Pembelajaran</td><td style="border:${bCell} padding:4px 7px;">${nl2br(f.capaianPembelajaran)}</td></tr>` : ''}
-            <tr><td bgcolor="#f8fafc" style="border:${bCell} padding:4px 7px; font-weight:bold;">Landasan Regulasi</td><td style="border:${bCell} padding:4px 7px; color:${theme.accent}; font-weight:bold;">${esc(f.landasanRegulasi)}</td></tr>
-            <tr><td bgcolor="#f8fafc" style="border:${bCell} padding:4px 7px; font-weight:bold; vertical-align:top;">Ekspektasi &amp; RHK PMM</td><td style="border:${bCell} padding:4px 7px;">${esc(f.ekspektasi)}<div style="margin-top:3px; background:${theme.softBg}; border-left:3px solid ${theme.primary}; padding:3px 6px; font-size:${fss};"><b>RHK:</b> ${esc(rhk.title)}</div></td></tr>
-          </table>
-
-          <table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-collapse:collapse; border:1.5px solid ${theme.primary}; margin-bottom:10px;">
-            <tr><td colspan="2" bgcolor="${theme.primary}" style="background:${theme.primary}; color:${theme.primaryText}; padding:5px 9px; font-weight:bold;">2. PROFIL LULUSAN, INDIKATOR KINERJA &amp; TUJUAN PEMBELAJARAN</td></tr>
-            <tr><td bgcolor="#f8fafc" style="border:${bCell} padding:4px 7px; width:29%; font-weight:bold; vertical-align:top;">Dimensi Profil Lulusan</td><td style="border:${bCell} padding:4px;"><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; font-size:${fss};">${dimRows}</table></td></tr>
-            <tr><td bgcolor="#f8fafc" style="border:${bCell} padding:4px 7px; font-weight:bold; vertical-align:top;">Indikator Kinerja Guru</td><td style="border:${bCell} padding:4px 7px; font-size:${fss};">${f.indikatorKinerja.length ? `<ul style="margin:2px 0 2px 16px; padding:0;">${f.indikatorKinerja.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<i style="color:#64748b;">Tidak ada indikator dipilih.</i>'}</td></tr>
-            <tr><td bgcolor="#f8fafc" style="border:${bCell} padding:4px 7px; font-weight:bold; vertical-align:top;">Tujuan Pembelajaran</td><td style="border:${bCell} padding:4px 7px;">${tpLines.length ? tpLines.map((t) => `<div style="margin-bottom:2px;">${esc(t)}</div>`).join('') : '<i style="color:#64748b;">Belum diisi.</i>'}</td></tr>
-          </table>
-
-          <table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-collapse:collapse; border:1.25px solid ${theme.dark}; margin-bottom:10px; font-size:${fss};" class="rpm-no-break">
-            <tr><td colspan="5" bgcolor="${theme.dark}" style="background:${theme.dark}; color:${theme.darkText}; padding:5px 8px; font-weight:bold;">3. PETA JALAN PERTEMUAN (${units.length} PERTEMUAN)</td></tr>
-            <tr bgcolor="${theme.subBg}" style="background:${theme.subBg}; font-weight:bold;">
-              <td style="border:${bCell} padding:4px; width:6%; text-align:center;">No</td>
-              <td style="border:${bCell} padding:4px 6px; width:39%;">Sub-Materi &amp; Fokus</td>
-              <td style="border:${bCell} padding:4px 6px; width:22%;">Metode</td>
-              <td style="border:${bCell} padding:4px; width:13%; text-align:center;">Durasi</td>
-              <td style="border:${bCell} padding:4px 6px; width:20%;">Bukti Belajar</td>
-            </tr>
-            ${units.map((u, i) => `
-              <tr style="background:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};">
-                <td style="border:${bCell} padding:4px; text-align:center; font-weight:bold;">P${u.no}</td>
-                <td style="border:${bCell} padding:4px 6px;"><b>${esc(u.sub)}</b><br><span style="color:#475569;">${esc(u.fokus)}</span></td>
-                <td style="border:${bCell} padding:4px 6px;">${esc(u.metode)}</td>
-                <td style="border:${bCell} padding:4px; text-align:center;">${esc(u.durasi)}</td>
-                <td style="border:${bCell} padding:4px 6px;">${esc(u.produkBukti)}</td>
-              </tr>`).join('')}
-          </table>
-
-          <div style="background:${theme.primary}; color:${theme.primaryText}; padding:5px 9px; font-weight:bold; margin-bottom:6px;">4. LANGKAH-LANGKAH PEMBELAJARAN MENDALAM</div>
-          ${units.map((u) => {
-            const total = parseTotalMenit(u.durasi);
-            const mAwal = Math.max(10, Math.round(total * 0.15));
-            const mAkhir = Math.max(10, Math.round(total * 0.15));
-            const mInti = Math.max(20, total - mAwal - mAkhir);
-            return `
-            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-collapse:collapse; margin-bottom:9px; border:1.25px solid ${theme.dark}; font-size:${fs};" class="rpm-no-break">
-              <tr><td colspan="3" bgcolor="${theme.dark}" style="background:${theme.dark}; color:${theme.darkText}; padding:4px 8px; font-weight:bold;">
-                PERTEMUAN ${u.no}: ${esc(u.judul)} <span style="font-weight:normal; font-size:${fss};"> | ${esc(u.durasi)} (${total} mnt) | ${esc(u.metode)}</span>
-              </td></tr>
-              <tr bgcolor="${theme.subBg}" style="background:${theme.subBg}; font-size:${fss}; font-weight:bold;">
-                <td style="border:${bCell} padding:3px 6px; width:21%;">Tahap &amp; Prinsip</td>
-                <td style="border:${bCell} padding:3px 6px; width:68%;">Rincian Aktivitas Pembelajaran</td>
-                <td style="border:${bCell} padding:3px 5px; width:11%; text-align:center;">Waktu</td>
-              </tr>
+            <!-- BAGIAN 1: IDENTITAS -->
+            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsBase};">
               <tr>
-                <td bgcolor="#f8fafc" style="border:${bCell} padding:5px 6px; vertical-align:top;"><b>a. Awal</b><br><i style="font-size:${fss}; color:#475569;">(Berkesadaran)</i></td>
-                <td style="border:${bCell} padding:5px 6px;">Salam, doa, cek kesiapan. ${esc(u.apersepsi)}<br><b>Pemantik:</b> <i>&ldquo;${esc(u.pemantik)}&rdquo;</i></td>
-                <td style="border:${bCell} padding:5px; text-align:center; font-weight:bold;">${mAwal} mnt</td>
-              </tr>
-              <tr>
-                <td bgcolor="#f8fafc" style="border:${bCell} padding:5px 6px; vertical-align:top;"><b>b. Inti</b><br><i style="font-size:${fss}; color:#475569;">(Bermakna &amp; Menggembirakan)</i></td>
-                <td style="border:${bCell} padding:5px 6px;">
-                  <b>1) Memahami:</b> ${nl2br(u.eksplorasi)}<br>
-                  <b>2) Mengaplikasikan:</b> ${nl2br(u.aplikasi)}<br>
-                  <b>3) Merefleksikan:</b> ${nl2br(u.refleksi)}<br>
-                  <b>Bukti Belajar:</b> ${esc(u.produkBukti)} • <b>Cek Formatif:</b> ${esc(u.asesmenFormatif)}
-                  ${u.diferensiasiSingkat ? `<div style="margin-top:3px; background:${theme.accentSoftBg}; border-left:2.5px solid ${theme.accent}; padding:2px 6px; font-size:${fss};"><b>Diferensiasi:</b> ${esc(u.diferensiasiSingkat)}</div>` : ''}
+                <td colspan="2" bgcolor="${theme.primaryBanner}" style="background-color:${theme.primaryBanner}; padding:10px 12px;">
+                  <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse;">
+                    <tr>
+                      <td bgcolor="${theme.dark}" style="background-color:${theme.dark}; color:${theme.darkText}; text-align:center; font-weight:bold; font-size:${forWord ? '11pt' : '12px'}; padding:5px 10px; letter-spacing:1px;">
+                        <div style="${noPara}">DOKUMEN PERENCANAAN PEMBELAJARAN</div>
+                      </td>
+                    </tr>
+                  </table>
                 </td>
-                <td style="border:${bCell} padding:5px; text-align:center; font-weight:bold;">${mInti} mnt</td>
               </tr>
               <tr>
-                <td bgcolor="#f8fafc" style="border:${bCell} padding:5px 6px; vertical-align:top;"><b>c. Penutup</b><br><i style="font-size:${fss}; color:#475569;">(Refleksi)</i></td>
-                <td style="border:${bCell} padding:5px 6px;">${nl2br(u.penutup)}</td>
-                <td style="border:${bCell} padding:5px; text-align:center; font-weight:bold;">${mAkhir} mnt</td>
+                <td colspan="2" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px; letter-spacing:0.4px;">
+                  <div style="${noPara}">1. IDENTITAS</div>
+                </td>
               </tr>
-            </table>`;
-          }).join('')}
+              <tr>
+                <td width="30%" bgcolor="#f8fafc" style="width:30%; background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Nama Satuan Pendidikan</td>
+                <td width="70%" style="width:70%; border:${borderCell} padding:6px 10px;">${esc(satuanPendidikan)}</td>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Mata Pelajaran</td>
+                <td style="border:${borderCell} padding:6px 10px;">${esc(mapel)}</td>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Kelas / Fase / Semester</td>
+                <td style="border:${borderCell} padding:6px 10px;">${esc(f.kelasLabel)} (${esc(f.jenjang)} &ndash; ${esc(fase)}) / ${esc(semesterLabel)}${f.tahunAjaran ? ` &bull; TA ${esc(f.tahunAjaran)}` : ''}</td>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Materi Pokok</td>
+                <td style="border:${borderCell} padding:6px 10px; font-weight:bold; color:${theme.primaryTextOnLight};">${esc(materi)}</td>
+              </tr>
+              ${f.capaianPembelajaran.trim() ? `
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Capaian Pembelajaran</td>
+                <td style="border:${borderCell} padding:6px 10px;">${nl2br(f.capaianPembelajaran)}</td>
+              </tr>` : ''}
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Alokasi Pertemuan &amp; Durasi</td>
+                <td style="border:${borderCell} padding:6px 10px; vertical-align:top;">
+                  <div style="${noPara} text-align:justify; font-weight:bold; color:#0f172a; padding-bottom:2px;">${safeUnits.length} Pertemuan (Total ${totalJp} JP / ~${totalMenitAll} menit)</div>
+                  ${alokasiDetailHtml}
+                </td>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Landasan Regulasi / Konsep</td>
+                <td style="border:${borderCell} padding:6px 10px; color:${theme.accentText}; font-weight:bold;">${esc(f.landasanRegulasi)}</td>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Rencana Hasil</td>
+                <td style="border:${borderCell} padding:6px 10px;">
+                  <div style="${noPara} color:${theme.primarySub}; font-weight:bold;">Ekspektasi pada Peserta Didik</div>
+                  <div style="${noPara}">${esc(f.ekspektasi)}</div>
+                </td>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Guru &amp; Kepala Sekolah</td>
+                <td style="border:${borderCell} padding:6px 10px; font-size:${fsSmall};">
+                  <div style="${noPara}"><b>Guru:</b> ${esc(namaGuru)} (NIP/NUPTK. ${esc(nipGuru)})</div>
+                  <div style="${noPara}"><b>Kepala Sekolah:</b> ${esc(namaKepsek)} (NIP. ${esc(nipKepsek)})</div>
+                </td>
+              </tr>
+            </table>
+            ${tableSpacer(9)}
 
-          ${difHtml}
+            <!-- BAGIAN 2: IDENTIFIKASI & PEMETAAN TUJUAN PEMBELAJARAN -->
+            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall};">
+              <tr>
+                <td colspan="4" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
+                  <div style="${noPara}">2. IDENTIFIKASI &amp; PEMETAAN TUJUAN PEMBELAJARAN</div>
+                </td>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:5px 10px; font-weight:bold; width:26%;">Dimensi Profil Lulusan</td>
+                <td colspan="3" style="border:${borderCell} padding:5px 10px;">${dimensiBadgesHtml}</td>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:5px 10px; font-weight:bold;">Rencana Integrasi RHK PMM</td>
+                <td colspan="3" style="border:${borderCell} padding:5px 10px; color:${theme.accentStrongText}; font-weight:bold;">${esc(rhk.title)}</td>
+              </tr>
+              <tr bgcolor="${theme.primarySubheadBg}" style="background-color:${theme.primarySubheadBg}; color:${theme.primarySubheadText};">
+                <th style="border:${borderCell} padding:4px 6px; width:10%;">TP</th>
+                <th style="border:${borderCell} padding:4px 8px; width:48%; text-align:left;">Bunyi Tujuan Pembelajaran</th>
+                <th style="border:${borderCell} padding:4px 6px; width:18%;">Level Kognitif</th>
+                <th style="border:${borderCell} padding:4px 6px; width:24%;">Distribusi Pertemuan</th>
+              </tr>
+              ${tpDistributionRowsHtml}
+            </table>
+            ${tableSpacer(9)}
 
-          <table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-collapse:collapse; border:1.25px solid ${theme.dark}; margin-bottom:10px; font-size:${fss};" class="rpm-no-break">
-            <tr><td colspan="5" bgcolor="${theme.dark}" style="background:${theme.dark}; color:${theme.darkText}; padding:5px 8px; font-weight:bold;">6. ASESMEN &amp; RUBRIK KKTP 4 SKALA</td></tr>
-            <tr bgcolor="${theme.subBg}" style="background:${theme.subBg}; font-weight:bold;">
-              <td style="border:${bCell} padding:4px 6px; width:28%;">Tujuan Pembelajaran</td>
-              <td style="border:${bCell} padding:4px 6px; width:18%;">Perlu Bimbingan (1)</td>
-              <td style="border:${bCell} padding:4px 6px; width:18%;">Cukup (2)</td>
-              <td style="border:${bCell} padding:4px 6px; width:18%;">Baik (3 - Tuntas)</td>
-              <td style="border:${bCell} padding:4px 6px; width:18%;">Sangat Baik (4)</td>
-            </tr>
-            ${kktpSource.length
-              ? kktpSource.map((r, i) => `
-                  <tr style="background:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};">
-                    <td style="border:${bCell} padding:4px 6px;"><b>TP ${i + 1}:</b> ${esc(r.tp)}</td>
-                    <td style="border:${bCell} padding:4px 6px;">${esc(r.perluBimbingan)}</td>
-                    <td style="border:${bCell} padding:4px 6px;">${esc(r.cukup)}</td>
-                    <td style="border:${bCell} padding:4px 6px;">${esc(r.baik)}</td>
-                    <td style="border:${bCell} padding:4px 6px;">${esc(r.sangatBaik)}</td>
-                  </tr>`).join('')
-              : `<tr><td colspan="5" style="border:${bCell} padding:5px; text-align:center; color:#64748b;">Tambahkan TP agar rubrik KKTP terbentuk otomatis.</td></tr>`}
-          </table>
+            <!-- BAGIAN 3: PETA JALAN PEMBAGIAN SUB-MATERI & STRATEGI -->
+            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall};">
+              <tr>
+                <td colspan="6" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
+                  <div style="${noPara}">3. PETA JALAN PEMBAGIAN SUB-MATERI &amp; STRATEGI (PERTEMUAN 1&ndash;${safeUnits.length})</div>
+                </td>
+              </tr>
+              <tr bgcolor="${theme.primarySubheadBg}" style="background-color:${theme.primarySubheadBg}; color:${theme.primarySubheadText};">
+                <th style="border:${borderCell} padding:4px 6px; width:7%;">Ke-</th>
+                <th style="border:${borderCell} padding:4px 8px; width:27%; text-align:left;">Sub-Materi Spesifik</th>
+                <th style="border:${borderCell} padding:4px 6px; width:10%;">TP</th>
+                <th style="border:${borderCell} padding:4px 6px; width:13%;">Durasi</th>
+                <th style="border:${borderCell} padding:4px 8px; width:20%; text-align:left;">Metode Pedagogis</th>
+                <th style="border:${borderCell} padding:4px 8px; width:23%; text-align:left;">Bukti Belajar / Tagihan</th>
+              </tr>
+              ${petaJalanRowsHtml}
+            </table>
+            ${tableSpacer(9)}
 
-          ${soalHtml}
-          ${lkpdHtml}
+            <!-- BAGIAN 4: LANGKAH-LANGKAH PEMBELAJARAN MENDALAM (PER PERTEMUAN) -->
+            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; margin-bottom:${forWord ? '0' : '6px'};">
+              <tr>
+                <td bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
+                  <div style="${noPara}">4. LANGKAH-LANGKAH PEMBELAJARAN MENDALAM (PER PERTEMUAN)</div>
+                </td>
+              </tr>
+            </table>
+            ${tableSpacer(5)}
+            ${pengalamanBelajarHtml}
+            ${tableSpacer(9)}
 
-          <table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-collapse:collapse; border:1.25px solid ${theme.dark}; margin-bottom:10px; font-size:${fss};" class="rpm-no-break">
-            <tr><td colspan="2" bgcolor="${theme.dark}" style="background:${theme.dark}; color:${theme.darkText}; padding:5px 8px; font-weight:bold;">7. GLOSARIUM ISTILAH KUNCI</td></tr>
-            ${glossSource.map((g, i) => `
-              <tr style="background:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};">
-                <td style="border:${bCell} padding:3px 7px; width:28%; font-weight:bold; color:${theme.primary};">${esc(g.istilah)}</td>
-                <td style="border:${bCell} padding:3px 7px;">${esc(g.definisi)}</td>
-              </tr>`).join('')}
-          </table>
+            <!-- BAGIAN 5: ASESMEN PEMBELAJARAN & RUBRIK KKTP -->
+            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '8px'}; border:${borderOuter} font-size:${fsSmall};">
+              <tr>
+                <td colspan="3" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
+                  <div style="${noPara}">5. ASESMEN PEMBELAJARAN &amp; RUBRIK KKTP</div>
+                </td>
+              </tr>
+              <tr bgcolor="${theme.primarySubheadBg}" style="background-color:${theme.primarySubheadBg}; color:${theme.primarySubheadText};">
+                <th style="border:${borderCell} padding:4px 6px; width:20%; text-align:left;">Jenis Asesmen</th>
+                <th style="border:${borderCell} padding:4px 8px; width:40%; text-align:left;">Teknik &amp; Ragam Bukti Belajar</th>
+                <th style="border:${borderCell} padding:4px 8px; width:40%; text-align:left;">Fokus Pengukuran</th>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:4px 6px; font-weight:bold;">Diagnostik (Awal)</td>
+                <td style="border:${borderCell} padding:4px 8px;">Tanya jawab pemantik &amp; pemetaan kesiapan prasyarat pada Pertemuan 1.</td>
+                <td style="border:${borderCell} padding:4px 8px;">Mengetahui kesiapan awal dan kebutuhan belajar peserta didik.</td>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:4px 6px; font-weight:bold;">Formatif (Proses)</td>
+                <td style="border:${borderCell} padding:4px 8px;">Observasi diskusi &amp; tagihan unik tiap pertemuan: ${esc(buktiSummaryText)}.</td>
+                <td style="border:${borderCell} padding:4px 8px;">Memantau perkembangan TP dan Dimensi Profil Lulusan secara berkelanjutan.</td>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:4px 6px; font-weight:bold;">Sumatif (Akhir)</td>
+                <td style="border:${borderCell} padding:4px 8px;">Unjuk kerja / proyek / portofolio / penilaian komprehensif akhir unit.</td>
+                <td style="border:${borderCell} padding:4px 8px;">Mengukur ketercapaian menyeluruh seluruh Tujuan Pembelajaran.</td>
+              </tr>
+            </table>
+            ${tableSpacer(6)}
 
-          <div style="background:${theme.primary}; color:${theme.primaryText}; padding:4px 9px; font-weight:bold; font-size:${fss};">8. PENGESAHAN</div>
-          <table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-collapse:collapse; margin-top:14px; font-size:${fss};" class="rpm-no-break">
-            <tr>
-              <td style="width:50%; text-align:center; vertical-align:top;">
-                <div>Mengetahui,</div>
-                <div><b>Kepala Sekolah</b></div>
-                <div style="height:50px;">${state.assets.ttdKepsek ? `<img src="${esc(state.assets.ttdKepsek)}" style="max-height:46px; object-fit:contain;">` : ''}</div>
-                <div><b><u>${esc(s.nama_kepsek || '................................')}</u></b></div>
-                <div>NIP. ${esc(s.nip_kepsek || '-')}</div>
-              </td>
-              <td style="width:50%; text-align:center; vertical-align:top;">
-                <div>${esc(f.tempatTanggal || todayPlaceDate())}</div>
-                <div><b>Guru Mata Pelajaran</b></div>
-                <div style="height:50px;">${state.assets.ttdGuru ? `<img src="${esc(state.assets.ttdGuru)}" style="max-height:46px; object-fit:contain;">` : ''}</div>
-                <div><b><u>${esc(window.AppAuth.formatGuruName(p))}</u></b></div>
-                <div>NIP/NUPTK. ${esc(p.nip_nuptk || '-')}</div>
-              </td>
-            </tr>
-          </table>
-        </div>`;
+            <!-- Rubrik KKTP 4 Skala -->
+            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '8px'}; border:${borderCell} font-size:${fsSmall};">
+              <tr bgcolor="${theme.dark}" style="background-color:${theme.dark}; color:${theme.darkText};">
+                <th colspan="5" style="padding:4px 8px; text-align:left;">Rubrik KKTP 4 Skala ${f.rubrikKktp.length > 0 ? '' : '(Otomatis Turunan TP)'}</th>
+              </tr>
+              <tr bgcolor="${theme.primarySubheadBg}" style="background-color:${theme.primarySubheadBg}; color:${theme.primarySubheadText};">
+                <th style="border:${borderCell} padding:4px 6px; width:16%; text-align:left;">Kode TP</th>
+                <th style="border:${borderCell} padding:4px 6px; width:21%;">Perlu Bimbingan (1)</th>
+                <th style="border:${borderCell} padding:4px 6px; width:21%;">Cukup (2)</th>
+                <th style="border:${borderCell} padding:4px 6px; width:21%;">Baik (3)</th>
+                <th style="border:${borderCell} padding:4px 6px; width:21%;">Sangat Baik (4)</th>
+              </tr>
+              ${kktpTpRowsHtml}
+            </table>
+            ${tableSpacer(6)}
+
+            <!-- Checklist Observasi Dimensi & RHK PMM -->
+            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderCell} font-size:${fsSmall};">
+              <tr bgcolor="${theme.dark}" style="background-color:${theme.dark}; color:${theme.darkText};">
+                <th colspan="5" style="padding:4px 8px; text-align:left;">Checklist Observasi Ketercapaian Dimensi Profil Lulusan &amp; RHK PMM</th>
+              </tr>
+              <tr bgcolor="${theme.primarySubheadBg}" style="background-color:${theme.primarySubheadBg}; color:${theme.primarySubheadText};">
+                <th style="border:${borderCell} padding:4px; width:6%;">No</th>
+                <th style="border:${borderCell} padding:4px 6px; width:18%; text-align:left;">Kategori</th>
+                <th style="border:${borderCell} padding:4px 8px; width:46%; text-align:left;">Aspek / Indikator</th>
+                <th style="border:${borderCell} padding:4px 6px; width:12%;">Status</th>
+                <th style="border:${borderCell} padding:4px 8px; width:18%; text-align:left;">Catatan</th>
+              </tr>
+              ${checklistRowsHtml || `<tr><td colspan="5" style="border:${borderCell} padding:6px; text-align:center; font-style:italic; color:#64748b;">Belum ada dimensi atau indikator PMM yang dipilih.</td></tr>`}
+            </table>
+            ${tableSpacer(9)}
+
+            <!-- BAGIAN 6: TINDAK LANJUT, REFLEKSI, KERANGKA LKPD & GLOSARIUM -->
+            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '8px'}; border:${borderOuter} font-size:${fsSmall};">
+              <tr>
+                <td colspan="2" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
+                  <div style="${noPara}">6. TINDAK LANJUT, REFLEKSI, KERANGKA LKPD &amp; GLOSARIUM</div>
+                </td>
+              </tr>
+              <tr>
+                <td width="50%" style="width:50%; border:${borderCell} padding:6px 10px; vertical-align:top;">
+                  <div style="${noPara} font-weight:bold; color:${theme.primarySub};">Pengayaan</div>
+                  <div style="${noPara}">${pengayaanText}</div>
+                </td>
+                <td width="50%" style="width:50%; border:${borderCell} padding:6px 10px; vertical-align:top;">
+                  <div style="${noPara} font-weight:bold; color:${theme.primarySub};">Remedial</div>
+                  <div style="${noPara}">${remedialText}</div>
+                </td>
+              </tr>
+              ${hasDifDetail ? `
+              <tr>
+                <td colspan="2" style="border:${borderCell} padding:6px 10px;">
+                  <div style="${noPara} font-weight:bold; color:${theme.primarySub};">Strategi Diferensiasi</div>
+                  ${f.diferensiasi.konten ? `<div style="${noPara}"><b>Konten:</b> ${nl2br(f.diferensiasi.konten)}</div>` : ''}
+                  ${f.diferensiasi.proses ? `<div style="${noPara}"><b>Proses:</b> ${nl2br(f.diferensiasi.proses)}</div>` : ''}
+                  ${f.diferensiasi.produk ? `<div style="${noPara}"><b>Produk:</b> ${nl2br(f.diferensiasi.produk)}</div>` : ''}
+                </td>
+              </tr>` : ''}
+              <tr bgcolor="#f8fafc" style="background-color:#f8fafc;">
+                <td style="border:${borderCell} padding:6px 10px; vertical-align:top;">
+                  <div style="${noPara} font-weight:bold; color:${theme.darkTextOnLight};">Refleksi Guru</div>
+                  <div style="${noPara}">1. Apakah seluruh pembagian sub-materi berjalan sesuai waktu?</div>
+                  <div style="${noPara}">2. Sub-materi mana yang membutuhkan penguatan tambahan?</div>
+                  <div style="${noPara}">3. Bagaimana keterlaksanaan indikator RHK PMM hari ini?</div>
+                </td>
+                <td style="border:${borderCell} padding:6px 10px; vertical-align:top;">
+                  <div style="${noPara} font-weight:bold; color:${theme.darkTextOnLight};">Refleksi Peserta Didik</div>
+                  <div style="${noPara}">1. Sub-materi mana yang paling menarik dan mudah dipahami?</div>
+                  <div style="${noPara}">2. Bagian mana yang masih terasa menantang?</div>
+                  <div style="${noPara}">3. Apa target belajarmu untuk pertemuan berikutnya?</div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="2" style="border:${borderCell} padding:6px 10px;">
+                  <div style="${noPara} font-weight:bold; color:${theme.primaryTextOnLight};">Kerangka LKPD Terstruktur</div>
+                  <div style="${noPara}">Alur LKPD mengikuti urutan sub-materi inti: ${lkpdSeqText}. Setiap LKPD memuat: (1) Identitas kelompok &amp; tujuan pertemuan, (2) Stimulus &amp; pertanyaan pemantik, (3) Ruang eksplorasi kelompok, (4) Ruang simpulan &amp; refleksi.</div>
+                </td>
+              </tr>
+              ${hasMedia ? `
+              <tr>
+                <td colspan="2" style="border:${borderCell} padding:6px 10px;">
+                  <div style="${noPara} font-weight:bold; color:${theme.primaryTextOnLight};">Media, Alat &amp; Sumber Belajar</div>
+                  <div style="${noPara}"><b>Media:</b> ${esc(f.mediaAlatSumber.media || '-')} &nbsp;|&nbsp; <b>Alat/Bahan:</b> ${esc(f.mediaAlatSumber.alatBahan || '-')} &nbsp;|&nbsp; <b>Sumber:</b> ${esc(f.mediaAlatSumber.sumberBelajar || '-')}</div>
+                </td>
+              </tr>` : ''}
+            </table>
+            ${tableSpacer(6)}
+
+            <!-- Glosarium -->
+            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderCell} font-size:${fsSmall};">
+              <tr bgcolor="${theme.dark}" style="background-color:${theme.dark}; color:${theme.darkText};">
+                <th colspan="2" style="border:${borderCell} padding:4px 8px; text-align:left;">Glosarium ${f.glosarium.length > 0 ? `(${topGlosariumTerms.length} Istilah Kunci)` : `Otomatis (${topGlosariumTerms.length} Istilah Kunci Terpenting)`}</th>
+              </tr>
+              <tr>
+                <td width="50%" style="width:50%; border:${borderCell} padding:5px 8px; vertical-align:top;">${colLeftTerms || '-'}</td>
+                <td width="50%" style="width:50%; border:${borderCell} padding:5px 8px; vertical-align:top;">${colRightTerms || '-'}</td>
+              </tr>
+            </table>
+            ${tableSpacer(9)}
+
+            <!-- BAGIAN 7: INTEGRASI KINERJA PMM & PENGESAHAN -->
+            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall};">
+              <tr>
+                <td colspan="2" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
+                  <div style="${noPara}">7. INTEGRASI KINERJA PMM &amp; PENGESAHAN</div>
+                </td>
+              </tr>
+              <tr>
+                <td width="28%" bgcolor="#f8fafc" style="width:28%; background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">RHK Prioritas di PMM</td>
+                <td width="72%" style="width:72%; border:${borderCell} padding:6px 10px; font-weight:bold; color:${theme.accentStrongText};">${esc(rhk.title)}</td>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Indikator Kinerja Guru</td>
+                <td style="border:${borderCell} padding:6px 10px;">${indikatorListHtml}</td>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Bukti Dukung Praktik</td>
+                <td style="border:${borderCell} padding:6px 10px;">Dokumen RPM ini, lembar observasi keterlaksanaan RHK, dokumentasi aktivitas kelompok, serta kumpulan bukti belajar peserta didik.</td>
+              </tr>
+            </table>
+            ${tableSpacer(10)}
+
+            <div style="page-break-inside: avoid; ${noPara}">
+              <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border:none; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; font-size:${fsBase};">
+                <tr>
+                  <td width="50%" style="width:50%; border:none; text-align:left; vertical-align:top; padding:6px 16px 0 8px;">
+                    <div style="${noPara}">Mengetahui,</div>
+                    <div style="${noPara} font-weight:bold;">Kepala Sekolah</div>
+                    ${ttdSpace(state.assets.ttdKepsek)}
+                    <div style="${noPara} font-weight:bold; text-decoration:underline;">${esc(namaKepsek)}</div>
+                    <div style="${noPara}">NIP. ${esc(nipKepsek)}</div>
+                  </td>
+                  <td width="50%" style="width:50%; border:none; text-align:left; vertical-align:top; padding:6px 8px 0 24px;">
+                    <div style="${noPara}">${esc(tempatTanggal)}</div>
+                    <div style="${noPara} font-weight:bold;">Guru Mata Pelajaran</div>
+                    ${ttdSpace(state.assets.ttdGuru)}
+                    <div style="${noPara} font-weight:bold; text-decoration:underline;">${esc(namaGuru)}</div>
+                    <div style="${noPara}">NIP/NUPTK. ${esc(nipGuru)}</div>
+                  </td>
+                </tr>
+              </table>
+            </div>
+
+            ${lampiranSoalHtml}
+            ${lampiranLkpdHtml}
+          </div>`;
       }
 
       function renderPreview() {
@@ -2504,18 +3294,95 @@
       }
 
       function exportWord() {
-        const sizeCss = state.form.ukuranKertas === 'F4'
-          ? '21.5cm 33cm; mso-page-orientation: portrait;'
-          : '21cm 29.7cm; mso-page-orientation: portrait;';
-        const body = buildRpmDocumentHtml(true);
-        const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>@page Section1 { size: ${sizeCss} margin: 1cm 1.1cm; } div.Section1 { page: Section1; }</style></head><body><div class="Section1">${body}</div></body></html>`;
-        const slug = String(`RPM_${getActiveMapel()}_${state.form.judulMateri || 'Draft'}`).replace(/[^\w\-]+/g, '_').slice(0, 64);
-        const blob = new Blob(['\uFEFF', html], { type: 'application/msword;charset=utf-8' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `${slug}.doc`;
-        a.click();
-        URL.revokeObjectURL(a.href);
+        try {
+          const mapel = getActiveMapel();
+          const kelas = state.form.kelasLabel || 'Kelas';
+          const docBody = buildRpmDocumentHtml(true);
+          const isF4 = state.form.ukuranKertas === 'F4';
+          const pageSizeCss = isF4 ? '21.5cm 33cm' : '21cm 29.7cm';
+          const pageLabel = isF4 ? 'F4' : 'A4';
+
+          const preHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head>
+<meta charset='utf-8'>
+<title>RPM - ${esc(mapel)} - ${esc(kelas)}</title>
+<!--[if gte mso 9]>
+<xml>
+<w:WordDocument>
+<w:View>Print</w:View>
+<w:Zoom>100</w:Zoom>
+<w:DoNotOptimizeForBrowser/>
+</w:WordDocument>
+</xml>
+<![endif]-->
+<style>
+@page WordSection1 {
+    size: ${pageSizeCss};
+    mso-page-orientation: portrait;
+    margin: 1in 1in 1in 1in;
+}
+div.WordSection1 {
+    page: WordSection1;
+}
+body {
+    font-family: Calibri, Arial, sans-serif;
+    font-size: 9.5pt;
+    color: #0f172a;
+    margin: 0pt;
+}
+p, h1, h2, h3, div, ul, ol, li {
+    margin-top: 0pt;
+    margin-bottom: 0pt;
+    mso-margin-top-alt: 0pt;
+    mso-margin-bottom-alt: 0pt;
+    mso-para-margin-top: 0gd;
+    mso-para-margin-bottom: 0gd;
+    line-height: 1.15;
+}
+p.MsoNormal, li.MsoNormal, div.MsoNormal {
+    margin: 0cm;
+    margin-bottom: .0001pt;
+    mso-para-margin-top: 0gd;
+    mso-para-margin-bottom: 0gd;
+    line-height: 1.15;
+}
+ul, ol {
+    margin-left: 16pt;
+    padding-top: 0pt;
+    padding-bottom: 0pt;
+}
+table {
+    border-collapse: collapse;
+    mso-table-lspace: 0pt;
+    mso-table-rspace: 0pt;
+}
+</style>
+</head>
+<body>
+<div class="WordSection1">`;
+
+          const postHtml = `</div></body></html>`;
+          const fullHtml = preHtml + docBody + postHtml;
+          const blob = new Blob(['\ufeff', fullHtml], { type: 'application/msword;charset=utf-8' });
+
+          const safeMapel = String(mapel).replace(/[^a-zA-Z0-9]/g, '_');
+          const safeKelas = String(kelas).replace(/[^a-zA-Z0-9]/g, '_');
+          const filename = `RPM_${safeMapel}_${safeKelas}.doc`;
+
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+
+          window.AppSuite?.toast?.(`File "${filename}" (${pageLabel}) berhasil diunduh!`, 'success');
+        } catch (err) {
+          console.error('Error exportWord:', err);
+          window.AppSuite?.toast?.('Gagal mengunduh dokumen Word.', 'error');
+        }
       }
 
       async function loadAssets() {
