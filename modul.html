@@ -1086,7 +1086,7 @@
         serverUrl: '/api/generate-rpm',
         serverModel: '',
         directApiKey: '',
-        directModelPreset: 'gemini-3.5-flash-lite',
+        directModelPreset: 'gemini-3-flash-preview',
         directModelCustom: '',
         rememberKey: false,
         isGenerating: false,
@@ -2356,13 +2356,7 @@ function normalizeMapelMatchKey(name) {
         }
       }
 
-       } finally {
-          state.atpParsing = false;
-          renderAtpPanel();
-        }
-      }
-
-      async function extractTextFromAtpFile(file) {
+       async function extractTextFromAtpFile(file) {
         const ext = String(file.name || '').split('.').pop().toLowerCase();
         if (ext === 'xlsx' || ext === 'xls') return readXlsxAtp(file);
         if (ext === 'docx') return readDocxAtp(file);
@@ -2851,9 +2845,9 @@ function normalizeMapelMatchKey(name) {
 
       function getDirectModelName() {
         if (state.directModelPreset === 'CUSTOM') {
-          return state.directModelCustom.trim() || 'gemini-3.5-flash-lite';
+          return state.directModelCustom.trim() || 'gemini-3-flash-preview';
         }
-        return state.directModelPreset || 'gemini-3.5-flash-lite';
+        return state.directModelPreset || 'gemini-3-flash-preview';
       }
 
       // -----------------------------------------------------------
