@@ -1937,12 +1937,14 @@ const atpBlock = buildAtpContextBlock();
           `Materi Pokok: ${f.judulMateri || '(isi judul materi)'}`,
          f.capaianPembelajaran.trim()
             ? [
-                'Capaian Pembelajaran (CP) / Elemen Acuan Aktif:',
+                'Capaian Pembelajaran (CP) / Elemen Acuan (HANYA PAYUNG KOMPETENSI):',
                 f.capaianPembelajaran.trim(),
-                'INSTRUKSI KETERKAITAN CP (WAJIB):',
-                '- Seluruh Tujuan Pembelajaran (TP), sub-materi, aktivitas pertemuan, LKPD, soal asesmen, dan rubrik KKTP WAJIB diturunkan dari CP/Elemen di atas.',
-                `- Jika lebih dari satu elemen tercantum, fokuskan pada elemen yang paling relevan dengan Materi Pokok "${f.judulMateri || '-'}".`,
-                `- Jangan melampaui cakupan atau menyimpang dari kompetensi Fase ${fase}.`,
+                'BATASAN CAKUPAN & FOKUS TOPIK (WAJIB DIPATUHI):',
+                `- Materi Pokok "${f.judulMateri || '-'}" adalah SATU-SATUNYA fokus utama RPM ini.`,
+                '- CP di atas HANYA dipakai sebagai acuan batas kompetensi fase dan arah capaian, BUKAN daftar materi yang wajib diambil semuanya.',
+                `- ABAIKAN semua topik/materi lain di dalam teks CP yang bukan bagian langsung dari "${f.judulMateri || '-'}". Jangan mencampur atau menarik materi lain meski tertulis dalam paragraf/elemen CP yang sama.`,
+                `- Utamakan KEDALAMAN daripada keluasan: pecah "${f.judulMateri || '-'}" menjadi ${f.pertemuan.length} kelompok/sub-topik yang saling berurutan, spesifik, dan khusus membahas "${f.judulMateri || '-'}" saja dari konsep dasar hingga aplikasi/evaluasi.`,
+                `- Seluruh TP, sub-materi, aktivitas pertemuan, LKPD, soal asesmen, dan rubrik KKTP WAJIB tetap berpusat pada "${f.judulMateri || '-'}" serta tidak melampaui kompetensi Fase ${fase}.`,
               ].join('\n')
             : '',
           `Target Kognitif Bloom: ${f.targetKognitif}`,
