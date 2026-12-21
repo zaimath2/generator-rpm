@@ -115,16 +115,33 @@ export async function onRequestPost({ request, env }) {
       'Berperanlah sebagai ahli kurikulum Indonesia yang menguasai Pembelajaran Mendalam BSKAP Nomor 46 Tahun 2025. Balas HANYA JSON valid.'
     );
 
+    const isAtpParse = body.task === 'parse_atp';
+    const userParts = [];
+    const useInlinePdf = isAtpParse && body.pdfBase64 && typeof body.pdfBase64 === 'string';
+    if (useInlinePdf) {
+      userParts.push({
+        inlineData: {
+          mimeType: body.pdfMime || 'application/pdf',
+          data: body.pdfBase64,
+        },
+      });
+    }
+    userParts.push({ text: body.prompt });
+
+    const reqTemp = typeof body.temperature === 'number'
+      ? Math.max(0, Math.min(1.5, body.temperature))
+      : (isAtpParse ? 0.1 : 0.65);
+
     const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
     const gemResp = await fetch(apiUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: 'user', parts: [{ text: body.prompt }] }],
+        contents: [{ role: 'user', parts: userParts }],
         generationConfig: {
           responseMimeType: 'application/json',
-          temperature: 0.65,
+          temperature: reqTemp,
           maxOutputTokens: 16384,
         },
       }),
@@ -158,7 +175,13 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    return jsonResponse({ ok: true, model, task: body.task || 'full', data: parsed }, 200);
+    return jsonResponse({
+      ok: true,
+      model,
+      task: body.task || 'full',
+      usedInlinePdf: Boolean(useInlinePdf),
+      data: parsed,
+    }, 200);
   } catch (err) {
     return jsonResponse({ error: err?.message || 'Terjadi kesalahan internal pada server AI.' }, 500);
   }
