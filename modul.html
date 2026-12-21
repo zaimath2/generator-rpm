@@ -4673,6 +4673,31 @@ const atpBlock = buildAtpContextBlock();
 
         return `
           <div style="font-family: Calibri, Arial, sans-serif; color:#0f172a; line-height:1.15; font-size:${fsBase}; ${noPara}">
+            <!-- KOP SURAT & LOGO -->
+            ${(() => {
+              const sKop = window.AppAuth?.school || {};
+              const logoL = state.assets.logoPemda
+                ? `<img src="${esc(state.assets.logoPemda)}" alt="Logo Daerah" height="52" style="height:52px; max-width:60px; object-fit:contain; border:0;">`
+                : '';
+              const logoR = state.assets.logoSekolah
+                ? `<img src="${esc(state.assets.logoSekolah)}" alt="Logo Sekolah" height="52" style="height:52px; max-width:60px; object-fit:contain; border:0;">`
+                : '';
+              if (!logoL && !logoR && !sKop.instansi_induk && !sKop.alamat && !sKop.npsn) return '';
+              return `
+                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; border-bottom:2.5px solid ${theme.primaryMain};">
+                  <tr>
+                    <td width="68" style="width:68px; text-align:left; vertical-align:middle; padding-bottom:6px;">${logoL}</td>
+                    <td style="text-align:center; vertical-align:middle; padding-bottom:6px;">
+                      ${sKop.instansi_induk ? `<div style="${noPara} font-size:${forWord ? '9pt' : '11px'}; font-weight:bold; text-transform:uppercase;">${esc(sKop.instansi_induk)}</div>` : ''}
+                      <div style="${noPara} font-size:${forWord ? '13pt' : '16px'}; font-weight:bold; color:${theme.primaryMain};">${esc(satuanPendidikan || sKop.nama_sekolah || 'Satuan Pendidikan')}</div>
+                      ${(sKop.alamat || sKop.npsn) ? `<div style="${noPara} font-size:${fsSmall}; color:#475569;">${esc(sKop.alamat || '')}${sKop.alamat && sKop.npsn ? ' &bull; ' : ''}${sKop.npsn ? `NPSN: ${esc(sKop.npsn)}` : ''}</div>` : ''}
+                    </td>
+                    <td width="68" style="width:68px; text-align:right; vertical-align:middle; padding-bottom:6px;">${logoR}</td>
+                  </tr>
+                </table>
+                ${tableSpacer(8)}`;
+            })()}
+
             <!-- HEADER JUDUL -->
             <div style="text-align:center; padding-bottom:${forWord ? '0' : '10px'}; ${noPara}">
               <h1 style="${noPara} font-size:${forWord ? '16pt' : '19px'}; font-weight:bold; color:#0f172a; text-transform:uppercase; letter-spacing:0.4px;">
