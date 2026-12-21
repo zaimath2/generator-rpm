@@ -223,11 +223,15 @@
           <div class="sec-box">
             <div class="sec-box-head">
               <h3>Tujuan Pembelajaran (TP)</h3>
-              <button type="button" class="btn btn-sm btn-secondary" id="toggleTpSuggestionsBtn">+ Saran Cepat</button>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm btn-ai" id="btnSuggestTpAi">✨ Sarankan TP (AI)</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="toggleTpSuggestionsBtn">+ Saran Cepat</button>
+              </div>
             </div>
             <label class="f-field">Satu baris per TP (urut C2 → C6)
               <textarea id="inTujuan" rows="4" placeholder="1. Peserta didik mampu memahami..."></textarea>
             </label>
+            <div id="tpAiStatusMount" style="margin-top:6px;"></div>
             <div class="tp-chip-list hidden" id="tpSuggestionsBox"></div>
           </div>
 
