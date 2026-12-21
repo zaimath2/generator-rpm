@@ -1155,6 +1155,7 @@ function normalizeMapelMatchKey(name) {
            '- Jangan memaksakan 1 TP kompleks ke 1 pertemuan (pecah ke beberapa pertemuan), dan gabungkan TP ringan/terkait dalam 1 pertemuan agar alokasi JP proporsional.',
             '- Jangan memaksakan pembagian materi dengan scaffolding harus sama antara pertemuan awal, tengah dan akhir.',
           '- Dilarang keluar dari Materi Pokok yang dituliskan.',
+            '- Sesuaikan materi dan submateri dengan fase siswa. Dilarang memberikan submateri yang lebih kompleks dari yang seharusnya.',
             '- Dilarang mengulang sub-materi antar-pertemuan dalam satu bab. Jumlah item pada array "subMateri" wajib sama dengan "estimasiPertemuan".',
           '',
           'Balas HANYA JSON valid dengan struktur:',
