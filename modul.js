@@ -1145,12 +1145,14 @@ function normalizeMapelMatchKey(name) {
           useVisual
             ? 'TUGAS: Baca seluruh halaman PDF ATP yang dilampirkan secara visual (termasuk tabel landscape, sel merge, dan hasil scan), lalu ekstrak menjadi daftar unit/bab materi pokok yang berurutan.'
             : 'TUGAS: Baca data ATP/Silabus guru di bawah ini dengan sangat teliti (baris sudah berlabel nama kolom), lalu ekstrak menjadi daftar unit/bab materi pokok yang berurutan.',
-          'Aturan akurasi:',
+          'Aturan akurasi & pembagian materi:',
           '- Pertahankan redaksi asli Tujuan Pembelajaran (TP), Kode TP, Elemen, dan Alokasi JP guru. Jangan mengarang TP baru.',
           '- Jika dokumen hanya memuat 1 bab, buat 1 item di "units". Jika memuat Semester 1 dan Semester 2, pisahkan dan isi field "semester" ("1" atau "2").',
           '- Bila JP ditulis per TP (bukan per Bab), jumlahkan total JP semua TP dalam bab tersebut (contoh: "8 JP").',
           '- Estimasi "estimasiPertemuan": jika tidak tertulis jelas, bagi total JP dengan 2 (mis. 8 JP → 4 pertemuan). Isi "durasiPertemuan" sesuai jenjang (SD: "2 × 35 menit", SMP: "2 × 40 menit", SMA/SMK: "2 × 45 menit") kecuali dokumen menuliskan lain.',
-          '- Jika subMateri tidak ditulis terpisah, pecah secara ringkas dari urutan TP / kolom Ruang Lingkup Materi pada dokumen.',
+          '- ATURAN WAJIB "subMateri": Pecah menjadi tepat sejumlah "estimasiPertemuan" dengan alur bertahap (scaffolding): pertemuan awal fokus konsep dasar & pemantik, pertemuan tengah eksplorasi/latihan/diskusi, pertemuan akhir penerapan/proyek & refleksi/asesmen.',
+          '- Jangan memaksakan 1 TP kompleks ke 1 pertemuan (pecah ke beberapa pertemuan), dan gabungkan TP ringan/terkait dalam 1 pertemuan agar alokasi JP proporsional.',
+          '- Dilarang mengulang sub-materi antar-pertemuan dalam satu bab. Jumlah item pada array "subMateri" wajib sama dengan "estimasiPertemuan".',
           '',
           'Balas HANYA JSON valid dengan struktur:',
           `{
@@ -1169,7 +1171,7 @@ function normalizeMapelMatchKey(name) {
       "alokasiJp": "mis. 8 JP",
       "estimasiPertemuan": 4,
       "durasiPertemuan": "2 × 40 menit",
-      "subMateri": ["Sub-materi P1 sesuai ATP", "Sub-materi P2 sesuai ATP"],
+      "subMateri": ["Sub-materi P1: konsep dasar & pemantik", "Sub-materi P2: eksplorasi/latihan", "Sub-materi P3: penerapan/proyek", "Sub-materi P4: refleksi & asesmen"],
       "asesmenRencana": "rencana asesmen/KKTP di ATP jika ada",
       "kataKunci": "kata kunci / istilah penting jika ada",
       "sumberBelajar": "buku/media/sumber di ATP jika ada",
