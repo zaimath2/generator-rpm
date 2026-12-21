@@ -1937,14 +1937,12 @@ const atpBlock = buildAtpContextBlock();
           `Materi Pokok: ${f.judulMateri || '(isi judul materi)'}`,
          f.capaianPembelajaran.trim()
             ? [
-                'Capaian Pembelajaran (CP) / Elemen Acuan (HANYA PAYUNG KOMPETENSI):',
+                'Capaian Pembelajaran (CP) / Elemen Acuan Aktif:',
                 f.capaianPembelajaran.trim(),
-                'BATASAN CAKUPAN & FOKUS TOPIK (WAJIB DIPATUHI):',
-                `- Materi Pokok "${f.judulMateri || '-'}" adalah SATU-SATUNYA fokus utama RPM ini.`,
-                '- CP di atas HANYA dipakai sebagai acuan batas kompetensi fase dan arah capaian, BUKAN daftar materi yang wajib diambil semuanya.',
-                `- ABAIKAN semua topik/materi lain di dalam teks CP yang bukan bagian langsung dari "${f.judulMateri || '-'}". Jangan mencampur atau menarik materi lain meski tertulis dalam paragraf/elemen CP yang sama.`,
-                `- Utamakan KEDALAMAN daripada keluasan: pecah "${f.judulMateri || '-'}" menjadi ${f.pertemuan.length} kelompok/sub-topik yang saling berurutan, spesifik, dan khusus membahas "${f.judulMateri || '-'}" saja dari konsep dasar hingga aplikasi/evaluasi.`,
-                `- Seluruh TP, sub-materi, aktivitas pertemuan, LKPD, soal asesmen, dan rubrik KKTP WAJIB tetap berpusat pada "${f.judulMateri || '-'}" serta tidak melampaui kompetensi Fase ${fase}.`,
+                'INSTRUKSI KETERKAITAN CP (WAJIB):',
+                '- Seluruh Tujuan Pembelajaran (TP), sub-materi, aktivitas pertemuan, LKPD, soal asesmen, dan rubrik KKTP WAJIB diturunkan dari CP/Elemen di atas.',
+                `- Jika lebih dari satu elemen tercantum, fokuskan pada elemen yang paling relevan dengan Materi Pokok "${f.judulMateri || '-'}".`,
+                `- Jangan melampaui cakupan atau menyimpang dari kompetensi Fase ${fase}.`,
               ].join('\n')
             : '',
           `Target Kognitif Bloom: ${f.targetKognitif}`,
@@ -1977,7 +1975,26 @@ const atpBlock = buildAtpContextBlock();
         const ctx = buildContextSummary();
 
         if (task === 'tp') {
-          return `${ctx}\n\nTUGAS: Susun 3 sampai 5 Tujuan Pembelajaran (TP) yang tajam, terukur (KKO operasional Bloom sesuai target ${f.targetKognitif}), berurutan dari pemahaman dasar ke aplikasi/analisis/karya, dan mencerminkan fokus khas ${rumpun.label} (${rumpun.fokus}).\nBalas HANYA JSON:\n{ "tujuanPembelajaran": ["...", "..."] }`;
+          const mapel = getActiveMapel();
+          const fase = getFaseLetter(f.kelasLabel);
+          const materi = f.judulMateri.trim();
+          return [
+            ctx,
+            '',
+            `TUGAS: Susun 3 sampai 5 Tujuan Pembelajaran (TP) yang spesifik, operasional, dan terukur untuk:`,
+            `- Mata Pelajaran: ${mapel} (${rumpun.label})`,
+            `- Jenjang / Kelas / Fase: ${f.jenjang} / ${f.kelasLabel} / Fase ${fase}`,
+            `- Materi Pokok: "${materi}"`,
+            `- Target Kognitif Bloom: ${f.targetKognitif}`,
+            '',
+            `Aturan:`,
+            `- Sesuaikan tingkat kesulitan bahasa dan kedalaman konsep dengan siswa ${f.kelasLabel} (Fase ${fase}).`,
+            `- Wajib merujuk langsung pada konsep nyata dalam materi "${materi}" dan fokus khas ${rumpun.label} (${rumpun.fokus}).`,
+            `- Jika Capaian Pembelajaran (CP) atau acuan ATP aktif di atas, pastikan setiap TP merupakan turunan langsung darinya.`,
+            `- Urutkan secara progresif dari pemahaman dasar menuju aplikasi/analisis/karya (C2 → C6 sesuai target ${f.targetKognitif}).`,
+            '',
+            `Balas HANYA JSON:\n{ "tujuanPembelajaran": ["Peserta didik mampu ...", "..."] }`,
+          ].join('\n');
         }
         if (task === 'pertemuan_single') {
           const p = f.pertemuan[singleIdx] || f.pertemuan[0];
@@ -2222,6 +2239,8 @@ const atpBlock = buildAtpContextBlock();
           </div>`;
         document.getElementById('aiTabStatusMount').innerHTML = html;
         document.getElementById('globalAiStatusMount').innerHTML = !message ? '' : `<div style="margin-bottom:10px;">${html}</div>`;
+        const tpStatusEl = document.getElementById('tpAiStatusMount');
+        if (tpStatusEl) tpStatusEl.innerHTML = html;
       }
 
       async function runAiGeneration(task = 'full', singleIdx = 0) {
@@ -2352,6 +2371,11 @@ const atpBlock = buildAtpContextBlock();
         document.getElementById('btnGenFullAi').textContent = disabled
           ? '⏳ Sedang menyusun dengan AI...'
           : '✨ Generate RPM Lengkap (Semua Bagian)';
+        const tpAiBtn = document.getElementById('btnSuggestTpAi');
+        if (tpAiBtn) {
+          tpAiBtn.disabled = disabled || lock;
+          tpAiBtn.textContent = disabled ? '⏳ Menyusun...' : '✨ Sarankan TP (AI)';
+        }
         document.querySelectorAll('[data-aitask]').forEach((b) => { b.disabled = disabled || lock; });
         document.querySelectorAll('[data-ai-single]').forEach((b) => { b.disabled = disabled || lock; });
       }
@@ -3002,7 +3026,7 @@ const atpBlock = buildAtpContextBlock();
           if (['inServerUrl', 'inServerModel', 'inDirectApiKey', 'inDirectModelPreset', 'inDirectModelCustom', 'inRememberKey', 'promptPreviewArea'].includes(el.id)) return;
           el.disabled = locked;
         });
-       ['addPertemuanBtn', 'autoMetodeBtn', 'toggleBulkSubBtn', 'toggleAllDimensiBtn', 'toggleAllIndikatorBtn', 'toggleTpSuggestionsBtn', 'resetThemeBtn', 'syncKktpFromTpBtn', 'addSoalBtn', 'addLkpdBtn', 'addGlosBtn', 'btnClearAiMeta', 'btnApplyPastedJson', 'cpSelectAllBtn', 'cpApplyAutoBtn', 'cpReloadBtn', 'atpParseBtn', 'atpCopyParsePromptBtn', 'atpClearBtn', 'atpApplyManualJsonBtn', 'atpDetachUnitBtn'].forEach((id) => {
+       ['addPertemuanBtn', 'autoMetodeBtn', 'toggleBulkSubBtn', 'toggleAllDimensiBtn', 'toggleAllIndikatorBtn', 'toggleTpSuggestionsBtn', 'btnSuggestTpAi', 'resetThemeBtn', 'syncKktpFromTpBtn', 'addSoalBtn', 'addLkpdBtn', 'addGlosBtn', 'btnClearAiMeta', 'btnApplyPastedJson', 'cpSelectAllBtn', 'cpApplyAutoBtn', 'cpReloadBtn', 'atpParseBtn', 'atpCopyParsePromptBtn', 'atpClearBtn', 'atpApplyManualJsonBtn', 'atpDetachUnitBtn'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.disabled = locked;
         });
@@ -4411,6 +4435,9 @@ table {
      loadAndSyncCp({ autoApply: true, forceRefresh: true, silent: false });
    });
 
+        document.getElementById('btnSuggestTpAi').addEventListener('click', () => {
+          runAiGeneration('tp');
+        });
         document.getElementById('toggleTpSuggestionsBtn').addEventListener('click', () => {
           renderTpSuggestions();
           document.getElementById('tpSuggestionsBox').classList.toggle('hidden');
