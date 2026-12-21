@@ -549,7 +549,7 @@
 
               <div id="atpParseStatus"></div>
 
-              <div id="atpManualWrap" class="hidden" style="display:flex; flex-direction:column; gap:6px; padding-top:6px; border-top:1px dashed #c7d2fe;">
+              <div id="atpManualWrap" class="hidden" style="flex-direction:column; gap:6px; padding-top:6px; border-top:1px dashed #c7d2fe;">
                 <label class="f-field">Prompt Ekstrak ATP (jalankan di AI pilihan Anda)
                   <textarea id="atpManualPromptArea" rows="4" readonly style="font-family:monospace; font-size:0.7rem;"></textarea>
                 </label>
@@ -924,7 +924,7 @@
   </main>
 
   <div id="appFooter"></div>
-
+  <div id="printRoot"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-client.js"></script>
   <script src="auth.js"></script>
@@ -2352,9 +2352,274 @@ function normalizeMapelMatchKey(name) {
           setAtpParseStatus('error', err?.message || 'Gagal menganalisis ATP dengan AI.');
         } finally {
           state.atpParsing = false;
-          Panel();
+          renderAtpPanel();
         }
       }
+
+       } finally {
+          state.atpParsing = false;
+          renderAtpPanel();
+        }
+      }
+
+      async function extractTextFromAtpFile(file) {
+        const ext = String(file.name || '').split('.').pop().toLowerCase();
+        if (ext === 'xlsx' || ext === 'xls') return readXlsxAtp(file);
+        if (ext === 'docx') return readDocxAtp(file);
+        if (ext === 'pdf') return readPdfAtp(file);
+        if (ext === 'txt' || ext === 'csv' || ext === 'md') {
+          return cleanExtractedText(await file.text());
+        }
+        if (ext === 'doc') {
+          throw new Error('Format .doc (Word lama) tidak didukung langsung di browser. Simpan ulang sebagai .docx/.pdf atau salin teks ATP.');
+        }
+        throw new Error(`Format file ".${ext || 'tidak dikenal'}" tidak didukung. Gunakan .xlsx, .xls, .docx, .pdf, .csv, atau .txt.`);
+      }
+
+      function setAtpParseStatus(kind, message) {
+        const el = document.getElementById('atpParseStatus');
+        if (!el) return;
+        if (!message) {
+          el.innerHTML = '';
+          return;
+        }
+        el.innerHTML = `
+          <div class="ai-status ${kind || 'loading'}">
+            ${kind === 'loading' ? '<span class="spinner"></span>' : `<strong>${kind === 'error' ? '!' : '✓'}</strong>`}
+            <span>${esc(message)}</span>
+          </div>`;
+      }
+
+      function updateAiAtpBanner() {
+        const banner = document.getElementById('aiAtpBanner');
+        if (!banner) return;
+        const meta = state.form.atpMeta || {};
+        const useAtp = meta.gunakanDalamAi !== false;
+        const unit = meta.selectedUnit;
+        const hasRaw = Boolean((state.atpRawText || meta.rawExcerpt || '').trim());
+
+        if (!useAtp || (!unit && !hasRaw)) {
+          banner.classList.add('hidden');
+          return;
+        }
+        banner.classList.remove('hidden');
+        banner.className = 'cp-ai-banner is-ok';
+        if (unit) {
+          banner.textContent = `Acuan ATP Aktif: "${unit.judulMateri}" (${unit.estimasiPertemuan} pertemuan · ${unit.tujuanPembelajaran?.length || 0} TP)${meta.namaFile ? ` dari ${meta.namaFile}` : ''} — AI akan menyelaraskan RPM ke bab ini.`;
+        } else {
+          banner.textContent = `Teks ATP Aktif${meta.namaFile ? ` (${meta.namaFile})` : ''} — AI akan menyelaraskan RPM ke bagian yang cocok dengan Materi Pokok.`;
+        }
+      }
+
+      function renderAtpPanel() {
+        const locked = isLocked();
+        const busy = state.atpParsing;
+        const meta = state.form.atpMeta || {};
+        const activeUnit = meta.selectedUnit || null;
+
+        const badge = document.getElementById('atpStatusBadge');
+        if (badge) {
+          const clsMap = { ok: 'is-ok', loading: 'is-loading', empty: 'is-empty', error: 'is-err', idle: 'is-empty' };
+          let statusKey = state.atpStatus || 'idle';
+          let msg = state.atpMessage || '';
+          if (busy) {
+            statusKey = 'loading';
+            msg = 'ATP: Sedang menganalisis...';
+          } else if (!msg) {
+            if (activeUnit) { statusKey = 'ok'; msg = `ATP Aktif: ${activeUnit.judulMateri}`; }
+            else if (state.atpUnits.length) { statusKey = 'ok'; msg = `ATP: ${state.atpUnits.length} bab terpetakan`; }
+            else if (state.atpPdfBase64) { statusKey = 'empty'; msg = 'ATP: PDF siap dianalisis'; }
+            else if ((state.atpRawText || '').trim()) { statusKey = 'empty'; msg = 'ATP: Teks siap dianalisis'; }
+            else { statusKey = 'empty'; msg = 'ATP: Belum ada'; }
+          }
+          badge.className = `cp-status ${clsMap[statusKey] || 'is-empty'}`;
+          badge.textContent = msg;
+        }
+
+        const dropzone = document.getElementById('atpDropzone');
+        if (dropzone) dropzone.classList.toggle('is-disabled', locked || busy);
+
+        const fileChip = document.getElementById('atpFileChip');
+        const fname = state.atpFileName || meta.namaFile || '';
+        if (fileChip) {
+          if (fname) {
+            fileChip.classList.remove('hidden');
+            fileChip.textContent = `📎 ${fname}`;
+          } else {
+            fileChip.classList.add('hidden');
+            fileChip.textContent = '';
+          }
+        }
+
+        const activeBanner = document.getElementById('atpActiveUnitBanner');
+        if (activeBanner) {
+          if (activeUnit) {
+            activeBanner.classList.remove('hidden');
+            activeBanner.innerHTML = `
+              <span><strong>Bab Aktif:</strong> ${esc(activeUnit.judulMateri)} (${esc(activeUnit.estimasiPertemuan)} pert. · ${activeUnit.tujuanPembelajaran?.length || 0} TP)</span>
+              <button type="button" class="btn btn-sm btn-ghost" id="atpDetachUnitBtn" style="padding:2px 7px; font-size:0.69rem;" ${locked || busy ? 'disabled' : ''}>Lepas Bab</button>`;
+          } else {
+            activeBanner.classList.add('hidden');
+            activeBanner.innerHTML = '';
+          }
+        }
+
+        const rawEl = document.getElementById('inAtpRawText');
+        if (rawEl) {
+          if (rawEl.value !== state.atpRawText) rawEl.value = state.atpRawText || '';
+          rawEl.disabled = locked || busy;
+        }
+
+        const useCb = document.getElementById('inUseAtpForAi');
+        if (useCb) {
+          useCb.checked = meta.gunakanDalamAi !== false;
+          useCb.disabled = locked || busy;
+        }
+
+        const owCb = document.getElementById('inAtpOverwriteCp');
+        if (owCb) owCb.disabled = locked || busy;
+
+        const fileInput = document.getElementById('inAtpFile');
+        if (fileInput) fileInput.disabled = locked || busy;
+
+        const parseBtn = document.getElementById('atpParseBtn');
+        if (parseBtn) {
+          parseBtn.disabled = locked || busy;
+          parseBtn.textContent = busy ? '⏳ Menganalisis ATP...' : '✨ Analisis & Petakan Bab (AI)';
+        }
+        ['atpCopyParsePromptBtn', 'atpClearBtn', 'atpApplyManualJsonBtn'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.disabled = locked || busy;
+        });
+
+        const unitsWrap = document.getElementById('atpUnitsWrap');
+        const detectedMeta = document.getElementById('atpDetectedMeta');
+        const unitsMount = document.getElementById('atpUnitsMount');
+        if (unitsWrap && unitsMount) {
+          if (state.atpUnits.length) {
+            unitsWrap.classList.remove('hidden');
+            if (detectedMeta) {
+              const info = state.atpDetectedInfo || {};
+              const parts = [
+                info.mapel ? `Mapel: ${info.mapel}` : '',
+                info.kelas ? `Kelas: ${info.kelas}` : '',
+                info.fase ? `Fase ${info.fase}` : '',
+              ].filter(Boolean);
+              if (parts.length) {
+                detectedMeta.classList.remove('hidden');
+                detectedMeta.textContent = `Terdeteksi dari ATP — ${parts.join(' · ')}`;
+              } else {
+                detectedMeta.classList.add('hidden');
+              }
+            }
+            unitsMount.innerHTML = state.atpUnits.map((u) => {
+              const isAct = activeUnit && (
+                (activeUnit.id && activeUnit.id === u.id) ||
+                (activeUnit.judulMateri === u.judulMateri && String(activeUnit.semester || '') === String(u.semester || ''))
+              );
+              const subsPreview = Array.isArray(u.subMateri) && u.subMateri.length
+                ? `<ul class="atp-unit-subs">${u.subMateri.slice(0, 4).map((s) => `<li>${esc(s)}</li>`).join('')}${u.subMateri.length > 4 ? `<li>+${u.subMateri.length - 4} sub-materi lainnya</li>` : ''}</ul>`
+                : '';
+              return `
+                <div class="atp-unit-card ${isAct ? 'is-active' : ''}">
+                  <div class="atp-unit-head">
+                    <div class="atp-unit-title">${esc(u.judulMateri)}</div>
+                    <button type="button" class="btn btn-sm ${isAct ? 'btn-emerald' : 'btn-ghost'}" data-use-atp-unit="${esc(u.id)}" style="padding:3px 8px; font-size:0.7rem; flex-shrink:0;" ${locked || busy ? 'disabled' : ''}>
+                      ${isAct ? '✓ Aktif' : 'Terapkan'}
+                    </button>
+                  </div>
+                  <div class="atp-unit-meta">
+                    ${u.semester ? `<span class="atp-unit-pill">Smt ${esc(u.semester)}</span>` : ''}
+                    ${u.elemen ? `<span class="atp-unit-pill">${esc(u.elemen)}</span>` : ''}
+                    ${u.alokasiJp ? `<span class="atp-unit-pill">${esc(u.alokasiJp)}</span>` : ''}
+                    <span class="atp-unit-pill">${esc(u.estimasiPertemuan)} pert. · ${esc(u.durasiPertemuan)}</span>
+                    <span class="atp-unit-pill">${u.tujuanPembelajaran?.length || 0} TP</span>
+                  </div>
+                  ${subsPreview}
+                </div>`;
+            }).join('');
+          } else {
+            unitsWrap.classList.add('hidden');
+            unitsMount.innerHTML = '';
+            if (detectedMeta) detectedMeta.classList.add('hidden');
+          }
+        }
+
+        updateAtpCharInfo();
+        updateAiAtpBanner();
+      }
+
+      function applyParsedAtpPayload(data, sourceLabel) {
+        const norm = normalizeParsedAtp(data);
+        if (!norm.ok) {
+          state.atpStatus = 'error';
+          state.atpMessage = 'ATP: Format belum cocok';
+          setAtpParseStatus('error', norm.error);
+          renderAtpPanel();
+          return false;
+        }
+        state.atpUnits = norm.units;
+        state.atpDetectedInfo = norm.detected;
+        state.atpStatus = 'ok';
+        state.atpMessage = `ATP: ${norm.units.length} bab terpetakan`;
+        const truncNote = state.atpTruncated
+          ? ' (Catatan: teks ATP sangat panjang sehingga sebagian halaman akhir mungkin terpotong).'
+          : '';
+        setAtpParseStatus(
+          'success',
+          `Berhasil memetakan ${norm.units.length} bab/unit via ${sourceLabel || 'AI'}. Pilih bab yang ingin diterapkan ke RPM di bawah.${truncNote}`
+        );
+        renderAtpPanel();
+        window.AppSuite.toast(`ATP berhasil dipetakan menjadi ${norm.units.length} bab!`, 'success');
+        return true;
+      }
+
+      function applyAtpUnitToForm(unitId) {
+        if (isLocked()) {
+          window.AppSuite.toast('Dokumen berstatus Fix. Klik "Buka Revisi" terlebih dahulu.', 'error');
+          return;
+        }
+        const unit = state.atpUnits.find((u) => u.id === unitId);
+        if (!unit) return;
+
+        if (unit.judulMateri) {
+          state.form.judulMateri = unit.judulMateri;
+        }
+        if (unit.semester === '1' || unit.semester === '2') {
+          state.form.semester = Number(unit.semester);
+        }
+        if (Array.isArray(unit.tujuanPembelajaran) && unit.tujuanPembelajaran.length) {
+          state.form.tujuanPembelajaran = unit.tujuanPembelajaran
+            .map((t, i) => `${i + 1}. ${String(t).replace(/^\s*(?:\d+[\.\)]|[-•*])\s*/, '').trim()}`)
+            .filter(Boolean)
+            .join('\n');
+        }
+
+        const durasi = normalizeAtpDurasi(unit.durasiPertemuan, state.form.jenjang, state.form.defaultDurasi);
+        state.form.defaultDurasi = durasi;
+        const count = Math.max(
+          1,
+          Math.min(36, parseInt(unit.estimasiPertemuan, 10) || (unit.subMateri?.length || 0) || state.form.pertemuan.length || 2)
+        );
+        const rumpunMetode = detectRumpunProfile(getActiveMapel()).metode;
+        const subs = Array.isArray(unit.subMateri) ? unit.subMateri : [];
+        state.form.pertemuan = Array.from({ length: count }, (_, idx) => {
+          const prev = state.form.pertemuan[idx];
+          return {
+            no: idx + 1,
+            durasi,
+            metode: prev?.metode || rumpunMetode[idx % rumpunMetode.length] || METODE_OPTIONS[idx % METODE_OPTIONS.length],
+            subMateri: subs[idx] || '',
+            isAi: false,
+          };
+        });
+
+        if (unit.sumberBelajar && unit.sumberBelajar.trim()) {
+          const curSrc = (state.form.mediaAlatSumber.sumberBelajar || '').trim();
+          state.form.mediaAlatSumber.sumberBelajar = curSrc && !curSrc.includes(unit.sumberBelajar)
+            ? `${unit.sumberBelajar}; ${curSrc}`
+            : unit.sumberBelajar;
+        }
 
         // Sinkronisasi CP secara aman (tidak menimpa CP resmi Supabase kecuali dicentang)
         const overwriteCp = Boolean(document.getElementById('inAtpOverwriteCp')?.checked);
@@ -3124,6 +3389,8 @@ const atpBlock = buildAtpContextBlock();
    state.atpTruncated = false;
    state.atpStatus = (state.form.atpMeta.selectedUnit || state.atpRawText) ? 'ok' : 'idle';
    state.atpMessage = state.form.atpMeta.selectedUnit ? `ATP Aktif: ${state.form.atpMeta.selectedUnit.judulMateri}` : '';
+        state.atpPdfBase64 = '';
+        state.atpPdfMime = '';
         syncDomFromState();
         updateTopBadges();
         renderDocsList();
@@ -3711,6 +3978,7 @@ const atpBlock = buildAtpContextBlock();
         renderLampiranEditors();
         syncAiModeUi();
         applyLockToInputs();
+        renderAtpPanel();
       }
 
       // -----------------------------------------------------------
@@ -4982,20 +5250,17 @@ table {
    });
         bindSimple('inMateriPokok', 'judulMateri', renderTpSuggestions);
         document.getElementById('inCp').addEventListener('input', (ev) => {
-     state.form.capaianPembelajaran = ev.target.value;
-     state.cpAutoFilled = false;
-     state.form.cpMeta = {
-       ...state.form.cpMeta,
-       source: ev.target.value.trim() ? 'manual_edit' : '',
-       elemenAktif: ev.target.value.trim() ? (state.form.cpMeta?.elemenAktif || []) : [],
-     };
-     updateAiCpBanner();
-          const atpRawEl = document.getElementById('inAtpRawText');
-     if (atpRawEl && atpRawEl.value !== state.atpRawText) atpRawEl.value = state.atpRawText;
-     renderAtpPanel();
-     markDirty();
-     schedulePreview();
-   });
+          state.form.capaianPembelajaran = ev.target.value;
+          state.cpAutoFilled = false;
+          state.form.cpMeta = {
+            ...state.form.cpMeta,
+            source: ev.target.value.trim() ? 'manual_edit' : '',
+            elemenAktif: ev.target.value.trim() ? (state.form.cpMeta?.elemenAktif || []) : [],
+          };
+          updateAiCpBanner();
+          markDirty();
+          schedulePreview();
+        });
         bindSimple('inRegulasi', 'landasanRegulasi');
         bindSimple('inTempatTanggal', 'tempatTanggal');
         bindSimple('inTujuan', 'tujuanPembelajaran');
@@ -5284,6 +5549,8 @@ table {
           if (!ok) return;
           state.atpRawText = '';
           state.atpFileName = '';
+          state.atpPdfBase64 = '';
+          state.atpPdfMime = '';
           state.atpUnits = [];
           state.atpDetectedInfo = null;
           state.atpTruncated = false;
@@ -5291,6 +5558,7 @@ table {
           state.atpMessage = '';
           state.form.atpMeta = { namaFile: '', gunakanDalamAi: true, selectedUnit: null, rawExcerpt: '' };
           document.getElementById('inAtpRawText').value = '';
+          document.getElementById('inAtpFile').value = '';
           document.getElementById('atpManualWrap').classList.add('hidden');
           document.getElementById('atpManualJsonArea').value = '';
           setAtpParseStatus('', '');
