@@ -43,6 +43,7 @@
         'Gamifikasi',
         'Ceramah Interaktif & Diskusi',
         'Praktikum / Eksperimen',
+          'Unjuk Kerja / Evaluasi',
       ];
       const DIMENSI_LIST = [
         'Keimanan & Ketakwaan',
@@ -233,7 +234,7 @@
           asesmen: 'Kombinasikan soal prosedural singkat dengan soal pemodelan/cerita kontekstual multi-langkah; minta siswa menuliskan proses bernalar dan alasan memilih strategi, bukan hanya jawaban akhir.',
           lkpd: 'Susun bertahap: situasi masalah awal → eksplorasi pola/tabel/grafik → perumusan konsep → latihan bertingkat (mudah ke HOTS) → refleksi miskonsepsi.',
           hindari: 'Jangan hanya memberi latihan rumus mekanis tanpa konteks atau menulis aktivitas diskusi tanpa menyebut bilangan/kasus/representasi matematis konkret.',
-          metode: ['Pembelajaran Berbasis Masalah (PBL)', 'Discovery Learning', 'Kooperatif / Jigsaw', 'Pembelajaran Berbasis Proyek (PjBL)', 'Pembelajaran Berdiferensiasi'],
+          metode: ['Pembelajaran Berbasis Masalah (PBL)', 'Discovery Learning', 'Kooperatif / Jigsaw', 'Pembelajaran Berbasis Proyek (PjBL)', 'Pembelajaran Berdiferensiasi', 'Unjuk Kerja / Evaluasi'],
           tpTemplates: (m, mp) => [
             `Peserta didik mampu menjelaskan konsep dasar, notasi, dan keterkaitan unsur pada ${m} menggunakan bahasa sendiri serta contoh konkret.`,
             `Peserta didik mampu merepresentasikan dan menyelesaikan masalah kontekstual ${m} dengan strategi yang tepat serta langkah yang sistematis.`,
@@ -249,7 +250,7 @@
           asesmen: 'Nilai performa berbahasa secara autentik (pemahaman isi tersurat-tersirat, struktur teks, diksi, koherensi, pelafalan/intonasi bila lisan) disertai umpan balik draf/revisi.',
           lkpd: 'Cantumkan kutipan/stimulus teks singkat (atau instruksi memilih teks), panduan anotasi unsur teks, kerangka draf (menulis/berbicara), dan daftar cek sunting sebaya.',
           hindari: 'Jangan membuat soal hafalan teori tata bahasa yang terlepas dari teks autentik atau meminta siswa langsung menulis/presentasi tanpa pemodelan struktur.',
-          metode: ['Kooperatif / Jigsaw', 'Pembelajaran Berbasis Proyek (PjBL)', 'Discovery Learning', 'Flipped Classroom', 'Pembelajaran Berdiferensiasi'],
+          metode: ['Kooperatif / Jigsaw', 'Pembelajaran Berbasis Proyek (PjBL)', 'Discovery Learning', 'Flipped Classroom', 'Pembelajaran Berdiferensiasi', 'Unjuk Kerja / Evaluasi'],
           tpTemplates: (m, mp) => [
             `Peserta didik mampu mengidentifikasi fungsi sosial, struktur, dan informasi penting dari teks ${m} autentik.`,
             `Peserta didik mampu menganalisis kaidah kebahasaan, makna tersirat, serta sudut pandang dalam teks ${m}.`,
@@ -265,7 +266,7 @@
           asesmen: 'Gunakan pertanyaan pemahaman fenomena, urutan gambar/peta sederhana, catatan hasil pengamatan, dan tindakan nyata menjaga lingkungan/sosial sekitar.',
           lkpd: 'Sajikan instruksi pendek ramah anak, ruang gambar/tabel pengamatan sederhana, dan 2–3 pertanyaan "mengapa" dan "apa akibatnya bagi sekitar kita".',
           hindari: 'Jangan memisahkan sisi alam dan sosial sepenuhnya atau memakai istilah ilmiah/akademik berat yang melampaui tahap perkembangan anak SD.',
-          metode: ['Inquiry Learning', 'Praktikum / Eksperimen', 'Pembelajaran Berbasis Masalah (PBL)', 'Pembelajaran Berbasis Proyek (PjBL)', 'Discovery Learning'],
+          metode: ['Inquiry Learning', 'Praktikum / Eksperimen', 'Pembelajaran Berbasis Masalah (PBL)', 'Pembelajaran Berbasis Proyek (PjBL)', 'Discovery Learning', 'Unjuk Kerja / Evaluasi'],
           tpTemplates: (m) => [
             `Peserta didik mampu mengamati dan menjelaskan ciri-ciri utama ${m} berdasarkan pengalaman di lingkungan sekitar.`,
             `Peserta didik mampu menghubungkan fenomena ${m} dengan dampaknya terhadap kehidupan sehari-hari dan masyarakat.`,
@@ -281,7 +282,7 @@
           asesmen: 'Uji penalaran ilmiah (interpretasi tabel/grafik/data eksperimen, kontrol variabel, penjelasan sebab-akibat), bukan sekadar definisi. Sertakan opsi alternatif simulasi bila sarpras terbatas.',
           lkpd: 'Strukturkan seperti lembar inkuiri/lab mini: fenomena → rumusan masalah & hipotesis → alat/bahan & keselamatan kerja → tabel data → pertanyaan analisis → simpulan berbasis bukti.',
           hindari: 'Jangan sekadar meminta siswa menghafal teori/rumus tanpa kaitan fenomena atau membuat eksperimen yang mengabaikan keselamatan kerja dan ketersediaan alat sekolah.',
-          metode: ['Praktikum / Eksperimen', 'Inquiry Learning', 'Discovery Learning', 'Pembelajaran Berbasis Masalah (PBL)', 'Pembelajaran Berbasis Proyek (PjBL)'],
+          metode: ['Praktikum / Eksperimen', 'Inquiry Learning', 'Discovery Learning', 'Pembelajaran Berbasis Masalah (PBL)', 'Pembelajaran Berbasis Proyek (PjBL)', 'Unjuk Kerja / Evaluasi'],
           tpTemplates: (m) => [
             `Peserta didik mampu menjelaskan konsep dan mekanisme ilmiah ${m} berdasarkan fenomena kehidupan nyata.`,
             `Peserta didik mampu merumuskan hipotesis serta melakukan pengamatan/percobaan terkontrol terkait ${m} dengan memperhatikan keselamatan kerja.`,
@@ -361,7 +362,7 @@
           asesmen: 'Nilai proses berkarya (sketsa/rancangan, kerapian teknik, keamanan alat, orisinalitas, keberfungsian/estetika) sekaligus kemampuan memberi apresiasi/umpan balik.',
           lkpd: 'Susun sebagai lembar studio: inspirasi & sketsa/rancangan → daftar alat/bahan (plus alternatif ramah biaya) → tahapan produksi → daftar cek kualitas → catatan kurasi/apresiasi.',
           hindari: 'Jangan hanya menilai hafalan sejarah/jenis seni atau menuntut bahan mahal yang sulit diakses siswa tanpa alternatif daur ulang/lokal.',
-          metode: ['Pembelajaran Berbasis Proyek (PjBL)', 'Discovery Learning', 'Pembelajaran Berdiferensiasi', 'Kooperatif / Jigsaw', 'Praktikum / Eksperimen'],
+          metode: ['Pembelajaran Berbasis Proyek (PjBL)', 'Discovery Learning', 'Pembelajaran Berdiferensiasi', 'Kooperatif / Jigsaw', 'Praktikum / Eksperimen', 'Unjuk Kerja / Evaluasi'],
           tpTemplates: (m) => [
             `Peserta didik mampu mengidentifikasi unsur, teknik, alat, dan potensi nilai guna/estetika pada ${m}.`,
             `Peserta didik mampu merancang sketsa, prototipe, atau rencana produksi karya/produk ${m} sesuai konteks lokal.`,
@@ -377,7 +378,7 @@
           asesmen: 'Uji logika algoritma, pelacakan/debugging kesalahan, kualitas prototipe/program/karya digital, serta kesadaran keamanan dan etika digital (termasuk penggunaan AI secara jujur bila relevan).',
           lkpd: 'Gunakan alur rekayasa: definisi masalah → dekomposisi/flowchart/pseudocode → langkah implementasi (opsi digital & unplugged) → tabel uji coba & perbaikan bug → refleksi etika.',
           hindari: 'Jangan berhenti pada langkah klik menu perangkat lunak secara hafalan tanpa penalaran komputasional, atau mengasumsikan semua siswa memiliki laptop dan internet cepat.',
-          metode: ['Pembelajaran Berbasis Proyek (PjBL)', 'Pembelajaran Berbasis Masalah (PBL)', 'Discovery Learning', 'Praktikum / Eksperimen', 'Gamifikasi'],
+          metode: ['Pembelajaran Berbasis Proyek (PjBL)', 'Pembelajaran Berbasis Masalah (PBL)', 'Discovery Learning', 'Praktikum / Eksperimen', 'Gamifikasi', 'Unjuk Kerja / Evaluasi'],
           tpTemplates: (m) => [
             `Peserta didik mampu menjelaskan prinsip kerja dan aspek etika/keamanan yang berkaitan dengan ${m}.`,
             `Peserta didik mampu menguraikan persoalan ${m} menggunakan berpikir komputasional (dekomposisi, pola, abstraksi, atau algoritma).`,
@@ -393,7 +394,7 @@
           asesmen: 'Kombinasikan cek pemahaman singkat, performa penyelesaian masalah nyata, dan refleksi diri.',
           lkpd: 'Sajikan tujuan singkat, stimulus konteks nyata, langkah kerja bernomor, dan pertanyaan penuntun berpikir kritis.',
           hindari: 'Hindari instruksi abstrak/generik tanpa menyebut contoh nyata, bukti belajar konkret, atau kriteria keberhasilan.',
-          metode: ['Discovery Learning', 'Pembelajaran Berbasis Masalah (PBL)', 'Kooperatif / Jigsaw', 'Pembelajaran Berbasis Proyek (PjBL)', 'Pembelajaran Berdiferensiasi'],
+          metode: ['Discovery Learning', 'Pembelajaran Berbasis Masalah (PBL)', 'Kooperatif / Jigsaw', 'Pembelajaran Berbasis Proyek (PjBL)', 'Pembelajaran Berdiferensiasi', 'Unjuk Kerja / Evaluasi'],
           tpTemplates: (m, mp) => [
             `Peserta didik mampu menjelaskan konsep dasar, istilah kunci, dan karakteristik ${m} dalam konteks ${mp}.`,
             `Peserta didik mampu menerapkan prinsip ${m} untuk menyelesaikan permasalahan kontekstual secara tepat dan sistematis.`,
