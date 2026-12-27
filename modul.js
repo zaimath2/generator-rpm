@@ -2124,9 +2124,10 @@ const atpBlock = buildAtpContextBlock();
                 'Capaian Pembelajaran (CP) / Elemen Acuan Aktif:',
                 f.capaianPembelajaran.trim(),
                 'INSTRUKSI KETERKAITAN CP (WAJIB):',
-                '- Seluruh Tujuan Pembelajaran (TP), sub-materi, aktivitas pertemuan, LKPD, soal asesmen, dan rubrik KKTP WAJIB diturunkan dari CP/Elemen di atas.',
-                `- Jika lebih dari satu elemen tercantum, fokuskan pada elemen yang paling relevan dengan Materi Pokok "${f.judulMateri || '-'}".`,
-                `- Jangan melampaui cakupan atau menyimpang dari kompetensi Fase ${fase}.`,
+               `- Ambil HANYA frasa/klausa kompetensi dalam CP di atas yang secara langsung membahas Materi Pokok "${f.judulMateri.trim() || '-'}".`,
+                `- DILARANG menarik topik lain yang kebetulan berada dalam kalimat atau elemen CP yang sama. Bila satu kalimat CP memuat daftar beberapa topik sekaligus, fokus HANYA pada "${f.judulMateri.trim() || '-'}" dan ABAIKAN seluruh topik lainnya.`,
+                `- Jika lebih dari satu elemen tercantum, fokuskan hanya pada elemen/klausa yang relevan dengan "${f.judulMateri.trim() || '-'}" dan jangan melampaui cakupan Fase ${fase}.`,
+                `- Seluruh TP, sub-materi, aktivitas pertemuan, LKPD, soal asesmen, rubrik KKTP, dan glosarium WAJIB tetap di dalam batas sempit Materi Pokok "${f.judulMateri.trim() || '-'}" tersebut.`,
               ].join('\n')
             : '',
           `Target Kognitif Bloom: ${f.targetKognitif}`,
@@ -2174,7 +2175,12 @@ const atpBlock = buildAtpContextBlock();
             `Aturan:`,
             `- Sesuaikan tingkat kesulitan bahasa dan kedalaman konsep dengan siswa ${f.kelasLabel} (Fase ${fase}).`,
             `- Wajib merujuk langsung pada konsep nyata dalam materi "${materi}" dan fokus khas ${rumpun.label} (${rumpun.fokus}).`,
-            `- Jika Capaian Pembelajaran (CP) atau acuan ATP aktif di atas, pastikan setiap TP merupakan turunan langsung darinya.`,
+            `- BATAS CAKUPAN WAJIB (ANTI-MELEBAR): Seluruh TP HANYA boleh membahas materi "${materi}" beserta sub-konsep langsung di dalamnya.`,
+            `- Jika satu kalimat/butir CP mencantumkan beberapa topik sejajar (dipisahkan koma, "dan", atau titik koma), ambil HANYA kata kerja/kompetensi dan bagian kalimat yang membahas "${materi}". DILARANG memasukkan topik lain di kalimat CP yang sama (termasuk topik lanjutan atau bab saudara lainnya).`,
+            `- Setiap butir TP yang dihasilkan wajib tetap berada di dalam cakupan "${materi}".`,
+            ...(f.pertemuan.some((p) => (p.subMateri || '').trim())
+              ? [`- Selaraskan TP hanya dengan sub-materi pertemuan yang sudah ditulis guru: ${f.pertemuan.map((p) => (p.subMateri || '').trim()).filter(Boolean).join('; ')}.`]
+              : []),
             `- Urutkan secara progresif dari pemahaman dasar menuju aplikasi/analisis/karya (C2 → C6 sesuai target ${f.targetKognitif}).`,
             '',
             `Balas HANYA JSON:\n{ "tujuanPembelajaran": ["Peserta didik mampu ...", "..."] }`,
@@ -2246,7 +2252,8 @@ return [
           depthRule,
          'WAJIB PERTAHANKAN metode yang sudah ditetapkan guru pada setiap pertemuan di atas. Jangan mengganti label metode. Untuk SETIAP pertemuan, kegiatan inti (eksplorasi & aplikasi) WAJIB secara nyata memuat elemen/trigger sesuai "Syarat inti" metode tersebut — label metode tidak boleh berdiri sendiri.',
           'Pastikan aktivitas setiap pertemuan, LKPD, asesmen, dan rubrik KKTP secara eksplisit mematuhi Panduan Pedagogi Khusus Rumpun di atas, serta mencerminkan Indikator Kinerja Guru & Dimensi Profil Lulusan yang dipilih.',
-          '',
+          `BATAS CAKUPAN WAJIB: Turunkan "tujuanPembelajaran", "subMateri", "rubrikKktp", "bankSoalAsesmen", "lkpd", dan "glosarium" HANYA dari bagian/klausa CP yang membahas "${f.judulMateri.trim() || '-'}". JANGAN memasukkan topik saudara lain yang berada dalam kalimat CP yang sama.`,
+            '',
           'Balas HANYA JSON valid dengan struktur tepat:',
           `{
   "tujuanPembelajaran": ["TP 1...", "TP 2...", "TP 3..."],
