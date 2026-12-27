@@ -4,34 +4,22 @@
       const LOCAL_AI_SETTINGS_STORE = 'rpm_local_ai_prefs_v1';
 
       const KELAS_BY_JENJANG = {
-        SD: ['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6'],
-        SMP: ['Kelas 7', 'Kelas 8', 'Kelas 9'],
-        SMA: ['Kelas 10', 'Kelas 11', 'Kelas 12'],
-        SMK: ['Kelas 10', 'Kelas 11', 'Kelas 12'],
-      };
+  SMP: ['Kelas 7', 'Kelas 8', 'Kelas 9'],
+};
       const MAPEL_LIST = [
-        'Matematika',
-        'Bahasa Indonesia',
-        'Bahasa Inggris',
-        'IPA (Ilmu Pengetahuan Alam)',
-        'IPS (Ilmu Pengetahuan Sosial)',
-        'IPAS',
-        'Pendidikan Agama & Budi Pekerti',
-        'Pendidikan Pancasila',
-        'PJOK',
-        'Seni Budaya & Prakarya',
-        'Informatika',
-        'Bahasa Daerah',
-        'Fisika',
-        'Kimia',
-        'Biologi',
-        'Ekonomi',
-        'Sosiologi',
-        'Geografi',
-        'Sejarah',
-        'Prakarya & Kewirausahaan',
-        'LAINNYA',
-      ];
+  'Matematika',
+  'Bahasa Indonesia',
+  'Bahasa Inggris',
+  'IPA (Ilmu Pengetahuan Alam)',
+  'IPS (Ilmu Pengetahuan Sosial)',
+  'Pendidikan Agama & Budi Pekerti',
+  'Pendidikan Pancasila',
+  'PJOK',
+  'Seni Budaya & Prakarya',
+  'Informatika',
+  'Bahasa Daerah',
+  'LAINNYA',
+];
       const METODE_OPTIONS = [
         'Pembelajaran Berbasis Masalah (PBL)',
         'Pembelajaran Berbasis Proyek (PjBL)',
@@ -206,24 +194,13 @@
         '4. Balas HANYA objek JSON valid tanpa markdown dan tanpa teks tambahan.',
       ].join('\n');
 
-      function normalizeJenjang(raw) {
-        const j = String(raw || 'SMP').toUpperCase();
-        if (j === 'MI') return 'SD';
-        if (j === 'MTS') return 'SMP';
-        if (j === 'MA') return 'SMA';
-        if (['SD', 'SMP', 'SMA', 'SMK'].includes(j)) return j;
-        return 'SMP';
-      }
+      function normalizeJenjang() {
+  return 'SMP';
+}
 
-      function getFaseLetter(kelasLabel) {
-        const n = parseInt(String(kelasLabel || '').replace(/\D/g, ''), 10) || 8;
-        if (n <= 2) return 'A';
-        if (n <= 4) return 'B';
-        if (n <= 6) return 'C';
-        if (n <= 9) return 'D';
-        if (n === 10) return 'E';
-        return 'F';
-      }
+function getFaseLetter() {
+  return 'D';
+}
 
       const RUMPUN_PROFILES = {
         matematika: {
@@ -258,22 +235,7 @@
             `Peserta didik mampu menyajikan atau mempublikasikan karya ${m} secara runtut, santun, dan percaya diri.`,
           ],
         },
-        ipas: {
-          key: 'ipas',
-          label: 'Profil IPAS (IPA & Sosial)',
-          fokus: 'Keterpaduan fenomena alam dan dinamika sosial di lingkungan sekitar siswa SD melalui observasi sederhana dan rasa ingin tahu.',
-          pedagogi: 'Mulai dari pengalaman sehari-hari siswa di rumah/sekolah (Mindful), hubungkan sebab-akibat antara gejala alam dan dampaknya pada kehidupan masyarakat/lingkungan (Meaningful), serta libatkan pengamatan langsung, gambar, permainan peran, atau eksperimen sederhana dengan bahan aman (Joyful).',
-          asesmen: 'Gunakan pertanyaan pemahaman fenomena, urutan gambar/peta sederhana, catatan hasil pengamatan, dan tindakan nyata menjaga lingkungan/sosial sekitar.',
-          lkpd: 'Sajikan instruksi pendek ramah anak, ruang gambar/tabel pengamatan sederhana, dan 2–3 pertanyaan "mengapa" dan "apa akibatnya bagi sekitar kita".',
-          hindari: 'Jangan memisahkan sisi alam dan sosial sepenuhnya atau memakai istilah ilmiah/akademik berat yang melampaui tahap perkembangan anak SD.',
-          metode: ['Inquiry Learning', 'Praktikum / Eksperimen', 'Pembelajaran Berbasis Masalah (PBL)', 'Pembelajaran Berbasis Proyek (PjBL)', 'Discovery Learning', 'Unjuk Kerja / Evaluasi'],
-          tpTemplates: (m) => [
-            `Peserta didik mampu mengamati dan menjelaskan ciri-ciri utama ${m} berdasarkan pengalaman di lingkungan sekitar.`,
-            `Peserta didik mampu menghubungkan fenomena ${m} dengan dampaknya terhadap kehidupan sehari-hari dan masyarakat.`,
-            `Peserta didik mampu melakukan penyelidikan sederhana terkait ${m} dan mencatat hasilnya secara rapi.`,
-            `Peserta didik mampu mengusulkan dan mempraktikkan tindakan sederhana yang berkaitan dengan ${m} di rumah atau sekolah.`,
-          ],
-        },
+       
         sains: {
           key: 'sains',
           label: 'Profil Sains',
@@ -356,7 +318,7 @@
         },
         seni: {
           key: 'seni',
-          label: 'Profil Seni, Prakarya & Kewirausahaan',
+          label: 'Profil Seni Budaya & Prakarya',
           fokus: 'Eksplorasi media/teknik, proses penciptaan karya atau produk bernilai guna/ekonomi, apresiasi, dan umpan balik kuratorial.',
           pedagogi: 'Ajak siswa mengamati referensi karya/produk lokal maupun kontemporer (Mindful), bereksperimen dengan teknik/alat/bahan alternatif sesuai kondisi sekolah (Meaningful), lalu berkarya bertahap mulai dari sketsa/prototipe hingga karya jadi dan pameran/presentasi mini atau simulasi nilai jual (Joyful).',
           asesmen: 'Nilai proses berkarya (sketsa/rancangan, kerapian teknik, keamanan alat, orisinalitas, keberfungsian/estetika) sekaligus kemampuan memberi apresiasi/umpan balik.',
@@ -415,10 +377,7 @@
         if (/bahasa|sastra|\bb\.?\s*ind|\bb\.?\s*ing|\benglish\b|literasi|\barab\b|mandarin|jepang|jerman|prancis/.test(s)) {
           return RUMPUN_PROFILES.bahasa;
         }
-        if (/\bipas\b|alam dan sosial/.test(s)) {
-          return RUMPUN_PROFILES.ipas;
-        }
-        if (/\bipa\b|fisika|kimia|biologi|sains|ilmu pengetahuan alam/.test(s)) {
+       if (/\bipa\b|fisika|kimia|biologi|sains|ilmu pengetahuan alam/.test(s)) {
           return RUMPUN_PROFILES.sains;
         }
         if (/\bips\b|ekonomi|sosiologi|geografi|sejarah|antropologi|akuntansi|ilmu pengetahuan sosial/.test(s)) {
@@ -449,8 +408,9 @@
       function createEmptyForm() {
         const s = window.AppAuth?.school || {};
         const p = window.AppAuth?.profile || {};
-        const jenjang = normalizeJenjang(s.jenjang);
-        const kelasDefault = jenjang === 'SD' ? 'Kelas 5' : jenjang === 'SMP' ? 'Kelas 8' : 'Kelas 10';
+        const jenjang = 'SMP';
+const kelasDefault = 'Kelas 8';
+const defaultDurasi = '2 × 40 menit';
         const mapelDef = (p.mapel_default || 'Matematika').trim();
         const inList = MAPEL_LIST.includes(mapelDef);
         return {
@@ -480,16 +440,16 @@
           warnaUtama: '#065f46',
           warnaAksen: '#1d4ed8',
           warnaGelap: '#0b162c',
-          defaultDurasi: jenjang === 'SD' ? '2 × 35 menit' : jenjang === 'SMP' ? '2 × 40 menit' : '2 × 45 menit',
+          defaultDurasi,
           targetKognitif: 'C3-C5',
           kedalamanOutput: 'lengkap',
           gayaAsesmen: 'diagnostik_formatif_sumatif',
           konteksLokal: '',
           instruksiKhusus: '',
           pertemuan: [
-            { no: 1, durasi: jenjang === 'SD' ? '2 × 35 menit' : jenjang === 'SMP' ? '2 × 40 menit' : '2 × 45 menit', metode: 'Discovery Learning', subMateri: '', isAi: false },
-            { no: 2, durasi: jenjang === 'SD' ? '2 × 35 menit' : jenjang === 'SMP' ? '2 × 40 menit' : '2 × 45 menit', metode: 'Pembelajaran Berbasis Masalah (PBL)', subMateri: '', isAi: false },
-          ],
+  { no: 1, durasi: defaultDurasi, metode: 'Discovery Learning', subMateri: '', isAi: false },
+  { no: 2, durasi: defaultDurasi, metode: 'Pembelajaran Berbasis Masalah (PBL)', subMateri: '', isAi: false },
+],
           mediaAlatSumber: {
             media: 'Slide visual, lembar aktivitas/LKPD kontekstual, papan tulis',
             alatBahan: 'Spidol, penggaris/alat peraga relevan, gawai guru (opsional)',
@@ -764,17 +724,17 @@ function normalizeMapelMatchKey(name) {
         return promise;
       }
 
-      function normalizeAtpDurasi(raw, jenjang, fallbackDurasi) {
-        const s = String(raw || '').trim();
-        const jpMenit = jenjang === 'SD' ? 35 : jenjang === 'SMP' ? 40 : 45;
-        const mult = s.match(/(\d+)\s*[×x*]\s*(\d+)/i);
-        if (mult) return `${mult[1]} × ${mult[2]} menit`;
-        const jp = s.match(/(\d+)\s*jp\b/i);
-        if (jp) return `${Math.max(1, parseInt(jp[1], 10))} × ${jpMenit} menit`;
-        const mnt = s.match(/(\d+)\s*(?:menit|mnt)\b/i);
-        if (mnt) return `${Math.max(20, parseInt(mnt[1], 10))} menit`;
-        return fallbackDurasi || `${2} × ${jpMenit} menit`;
-      }
+      function normalizeAtpDurasi(raw, _jenjang, fallbackDurasi) {
+  const s = String(raw || '').trim();
+  const jpMenit = 40;
+  const mult = s.match(/(\d+)\s*[×x*]\s*(\d+)/i);
+  if (mult) return `${mult[1]} × ${mult[2]} menit`;
+  const jp = s.match(/(\d+)\s*jp\b/i);
+  if (jp) return `${Math.max(1, parseInt(jp[1], 10))} × ${jpMenit} menit`;
+  const mnt = s.match(/(\d+)\s*(?:menit|mnt)\b/i);
+  if (mnt) return `${Math.max(20, parseInt(mnt[1], 10))} menit`;
+  return fallbackDurasi || `2 × ${jpMenit} menit`;
+}
 
       function cleanExtractedText(text) {
         return String(text || '')
@@ -1150,7 +1110,7 @@ function normalizeMapelMatchKey(name) {
           '- Pertahankan redaksi asli Tujuan Pembelajaran (TP), Kode TP, Elemen, dan Alokasi JP guru. Jangan mengarang TP baru.',
           '- Jika dokumen hanya memuat 1 bab, buat 1 item di "units". Jika memuat Semester 1 dan Semester 2, pisahkan dan isi field "semester" ("1" atau "2").',
           '- Bila JP ditulis per TP (bukan per Bab), jumlahkan total JP semua TP dalam bab tersebut (contoh: "8 JP").',
-          '- Estimasi "estimasiPertemuan": jika tidak tertulis jelas, bagi total JP dengan 2 (mis. 8 JP → 4 pertemuan). Isi "durasiPertemuan" sesuai jenjang (SD: "2 × 35 menit", SMP: "2 × 40 menit", SMA/SMK: "2 × 45 menit") kecuali dokumen menuliskan lain.',
+          '- Estimasi "estimasiPertemuan": jika tidak tertulis jelas, bagi total JP dengan 2 (mis. 8 JP → 4 pertemuan). Isi "durasiPertemuan" dengan "2 × 40 menit" (standar SMP) kecuali dokumen menuliskan lain.',
           '- Jika pada ATP dan CP tidak tertulis jumlah JP, maka estimasi banyaknya "submateri" dan bagi menjadi beberapa pertemuan yang masuk akal untuk waktu yang disediakan .',
             '- ATURAN WAJIB "subMateri": Pecah menjadi tepat sejumlah "estimasiPertemuan" dengan alur bertahap (scaffolding): pertemuan awal fokus konsep dasar & pemantik, pertemuan tengah eksplorasi/latihan/diskusi, pertemuan akhir penerapan/proyek & refleksi/asesmen.',
            '- Jangan memaksakan 1 TP kompleks ke 1 pertemuan (pecah ke beberapa pertemuan), dan gabungkan TP ringan/terkait dalam 1 pertemuan agar alokasi JP proporsional.',
@@ -1162,7 +1122,7 @@ function normalizeMapelMatchKey(name) {
           'Balas HANYA JSON valid dengan struktur:',
           `{
   "mapel": "nama mapel di ATP atau kosong",
-  "fase": "A|B|C|D|E|F atau kosong",
+  "fase": "D",
   "kelas": "mis. Kelas 7 atau kosong",
   "capaianPembelajaran": "CP umum di ATP jika ada, atau kosong",
   "units": [
@@ -4390,13 +4350,13 @@ table {
         bindSimple('inWarnaAksen', 'warnaAksen', renderColorPresets);
         bindSimple('inWarnaGelap', 'warnaGelap', renderColorPresets);
 
-        document.getElementById('inJenjang').addEventListener('change', (ev) => {
-     state.form.jenjang = ev.target.value;
-     renderKelasOptions();
-     loadAndSyncCp({ autoApply: true, silent: false });
-     markDirty();
-     schedulePreview();
-   });
+        document.getElementById('inJenjang').addEventListener('change', () => {
+  state.form.jenjang = 'SMP';
+  renderKelasOptions();
+  loadAndSyncCp({ autoApply: true, silent: false });
+  markDirty();
+  schedulePreview();
+});
    document.getElementById('inKelas').addEventListener('change', (ev) => {
      const prevFase = getFaseLetter(state.form.kelasLabel);
      state.form.kelasLabel = ev.target.value;
