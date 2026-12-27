@@ -280,39 +280,50 @@
           </div>
         </div>
 
-        <!-- TAB 2: PERTEMUAN -->
-        <div class="ed-body hidden" id="edtab-pertemuan">
-          <div class="sec-box">
-            <div class="sec-box-head">
-              <h3>Pengaturan Jumlah Pertemuan</h3>
-              <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-sm btn-secondary" id="addPertemuanBtn">+ Tambah</button>
-                <button type="button" class="btn btn-sm btn-ghost" id="autoMetodeBtn">Variasi Metode</button>
-                <button type="button" class="btn btn-sm btn-ghost" id="toggleBulkSubBtn">Impor Massal</button>
-              </div>
-            </div>
-            <div class="f-grid">
-              <label class="f-field">Jumlah Pertemuan (1–36)
-                <input type="number" id="inJumlahPertemuan" min="1" max="36" value="4">
-              </label>
-              <label class="f-field">Durasi Default (untuk pertemuan baru)
-                <input type="text" id="inDefaultDurasi" value="2 × 40 menit" placeholder="2 × 40 menit">
-              </label>
-            </div>
-            <div id="bulkSubBox" class="hidden" style="margin-top:9px; padding-top:9px; border-top:1px dashed var(--border);">
-              <label class="f-field">1 baris = 1 sub-materi pertemuan
-                <textarea id="bulkSubText" rows="4" placeholder="Konsep dasar & pemodelan&#10;Penyelesaian metode grafik & substitusi&#10;Metode eliminasi & campuran&#10;Studi kasus & proyek mini"></textarea>
-              </label>
-              <div style="display:flex; gap:6px; margin-top:7px;">
-                <button type="button" class="btn btn-sm btn-emerald" id="applyBulkSubBtn">Terapkan Baris</button>
-                <button type="button" class="btn btn-sm btn-ghost" id="clearBulkSubBtn">Kosongkan Sub-Materi</button>
-              </div>
-            </div>
-          </div>
+      <!-- TAB 2: PERTEMUAN -->
+<div class="ed-body hidden" id="edtab-pertemuan">
+  <div class="sec-box">
+    <div class="sec-box-head">
+      <h3>Pengaturan Pertemuan &amp; Metode Unit</h3>
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm btn-secondary" id="addPertemuanBtn">+ Tambah</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="autoMetodeBtn">Rekomendasi 1–2 Model</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="toggleBulkSubBtn">Impor Massal</button>
+      </div>
+    </div>
+    <div class="f-grid">
+      <label class="f-field">Jumlah Pertemuan (1–36)
+        <input type="number" id="inJumlahPertemuan" min="1" max="36" value="4">
+      </label>
+      <label class="f-field">Durasi Default (untuk pertemuan baru)
+        <input type="text" id="inDefaultDurasi" value="2 × 40 menit" placeholder="2 × 40 menit">
+      </label>
+      <label class="f-field">Metode Default Unit / Topik
+        <select id="inMetodeDefaultUnit"></select>
+        <small class="muted" style="font-weight:400;">Berlaku ke semua pertemuan kecuali di-override khusus.</small>
+      </label>
+      <label class="f-field">Model Penutup / Cadangan (opsional)
+        <select id="inMetodeCadanganUnit"></select>
+        <small class="muted" style="font-weight:400;">Dipakai saat meratakan ke 2 model (mis. PjBL di akhir unit).</small>
+      </label>
+    </div>
 
-          <div id="pertemuanListMount" style="display:flex; flex-direction:column; gap:8px;"></div>
-        </div>
+    <!-- Guardrail keragaman metode -->
+    <div id="metodeGuardrailMount" style="margin-top:9px;"></div>
 
+    <div id="bulkSubBox" class="hidden" style="margin-top:9px; padding-top:9px; border-top:1px dashed var(--border);">
+      <label class="f-field">1 baris = 1 sub-materi pertemuan
+        <textarea id="bulkSubText" rows="4" placeholder="Konsep dasar & pemodelan&#10;Penyelesaian metode grafik & substitusi&#10;Metode eliminasi & campuran&#10;Studi kasus & proyek mini"></textarea>
+      </label>
+      <div style="display:flex; gap:6px; margin-top:7px;">
+        <button type="button" class="btn btn-sm btn-emerald" id="applyBulkSubBtn">Terapkan Baris</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="clearBulkSubBtn">Kosongkan Sub-Materi</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pertemuanListMount" style="display:flex; flex-direction:column; gap:8px;"></div>
+</div>
         <!-- TAB 3: STUDIO AI -->
         <div class="ed-body hidden" id="edtab-ai">
           <div class="sec-box is-ai">
