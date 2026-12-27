@@ -2184,7 +2184,37 @@ const atpBlock = buildAtpContextBlock();
           const p = f.pertemuan[singleIdx] || f.pertemuan[0];
 const mWajib = getEffectiveMetode(p, f);
 const kontrak = getMetodeContract(mWajib);
-return `${ctx}\n\nTUGAS: Susun ulang HANYA detail Pertemuan ${singleIdx + 1} (${p.durasi}, sub-materi: "${p.subMateri || f.judulMateri}", metode WAJIB: "${mWajib}" — JANGAN ganti metode).\n${kontrak.promptRule}\nPastikan langkah pertemuan mematuhi panduan rumpun: ${rumpun.pedagogi}\nHindari: ${rumpun.hindari}\n...`; // lanjutkan template JSON yang sama seperti sebelumnya
+return [
+            ctx,
+            '',
+            `TUGAS: Susun ulang HANYA detail Pertemuan ${singleIdx + 1} (${p.durasi}, sub-materi: "${p.subMateri || f.judulMateri}", metode WAJIB: "${mWajib}" — JANGAN ganti metode).`,
+            kontrak.promptRule,
+            `Pastikan langkah pertemuan mematuhi panduan rumpun: ${rumpun.pedagogi}`,
+            `Hindari: ${rumpun.hindari}`,
+            '',
+            'Balas HANYA JSON valid dengan struktur tepat:',
+            `{
+  "pertemuan": [
+    {
+      "no": ${singleIdx + 1},
+      "subMateri": "...",
+      "judulLengkap": "...",
+      "fokus": "...",
+      "metode": "${mWajib}",
+      "pemantik": "...",
+      "apersepsi": "...",
+      "eksplorasi": "...",
+      "aplikasi": "...",
+      "refleksi": "...",
+      "asesmenFormatif": "...",
+      "penutup": "...",
+      "produkBukti": "...",
+      "diferensiasiSingkat": "...",
+      "istilahKunci": ["..."]
+    }
+  ]
+}`,
+          ].join('\n');
         }
         if (task === 'kktp') {
           return `${ctx}\n\nTUGAS: Susun rubrik KKTP 4 skala yang spesifik dan dapat diamati untuk setiap Tujuan Pembelajaran (minimal 3 baris jika TP belum banyak), sesuai arah asesmen ${rumpun.label}: ${rumpun.asesmen}\nBalas HANYA JSON:\n{\n  "rubrikKktp": [{\n    "tp": "...",\n    "perluBimbingan": "Deskripsi konkret kemampuan awal (skor 1)",\n    "cukup": "Deskripsi capaian parsial (skor 2)",\n    "baik": "Deskripsi tuntas mandiri sesuai indikator (skor 3)",\n    "sangatBaik": "Deskripsi penguasaan mendalam/HOTS/transfer konteks (skor 4)"\n  }]\n}`;
@@ -2658,26 +2688,6 @@ return `${ctx}\n\nTUGAS: Susun ulang HANYA detail Pertemuan ${singleIdx + 1} (${
           glosarium: Array.isArray(p.glosarium) ? p.glosarium : [],
           aiMeta: p.aiMeta && typeof p.aiMeta === 'object' ? p.aiMeta : fresh.aiMeta,
         };
-
-        state.dirty = false;
-        state.atpFileName = state.form.atpMeta.namaFile || '';
-   state.atpRawText = state.form.atpMeta.rawExcerpt || '';
-   state.atpUnits = state.form.atpMeta.selectedUnit ? [state.form.atpMeta.selectedUnit] : [];
-   state.atpDetectedInfo = null;
-   state.atpTruncated = false;
-   state.atpStatus = (state.form.atpMeta.selectedUnit || state.atpRawText) ? 'ok' : 'idle';
-   state.atpMessage = state.form.atpMeta.selectedUnit ? `ATP Aktif: ${state.form.atpMeta.selectedUnit.judulMateri}` : '';
-        state.atpPdfBase64 = '';
-        state.atpPdfMime = '';
-        syncDomFromState();
-        updateTopBadges();
-        renderDocsList();
-        renderPreview();
-        state.cpAutoFilled = p.cpMeta?.source === 'supabase_cp_referensi';
-     loadAndSyncCp({ autoApply: false, silent: true, skipDirty: true });
-        window.AppSuite.setSaveStatus('idle', 'Tersinkron');
-        document.getElementById('docsPanel').classList.add('hidden');
-      }
 // Setelah state.form di-hydrate dari payload Supabase (p)
 const rawPert = Array.isArray(state.form.pertemuan) ? state.form.pertemuan : [];
 if (p.metodeDefaultUnit && METODE_OPTIONS.includes(p.metodeDefaultUnit)) {
@@ -2703,6 +2713,26 @@ state.form.pertemuan = rawPert.map((item, idx) => {
     alasanOverride: isOverride ? String(item.alasanOverride || 'Data dokumen lama') : '',
   };
 });
+        state.dirty = false;
+        state.atpFileName = state.form.atpMeta.namaFile || '';
+   state.atpRawText = state.form.atpMeta.rawExcerpt || '';
+   state.atpUnits = state.form.atpMeta.selectedUnit ? [state.form.atpMeta.selectedUnit] : [];
+   state.atpDetectedInfo = null;
+   state.atpTruncated = false;
+   state.atpStatus = (state.form.atpMeta.selectedUnit || state.atpRawText) ? 'ok' : 'idle';
+   state.atpMessage = state.form.atpMeta.selectedUnit ? `ATP Aktif: ${state.form.atpMeta.selectedUnit.judulMateri}` : '';
+        state.atpPdfBase64 = '';
+        state.atpPdfMime = '';
+        syncDomFromState();
+        updateTopBadges();
+        renderDocsList();
+        renderPreview();
+        state.cpAutoFilled = p.cpMeta?.source === 'supabase_cp_referensi';
+     loadAndSyncCp({ autoApply: false, silent: true, skipDirty: true });
+        window.AppSuite.setSaveStatus('idle', 'Tersinkron');
+        document.getElementById('docsPanel').classList.add('hidden');
+      }
+
       function buildDbPayload() {
         const f = state.form;
         const rhk = RHK_DATA.find((r) => r.id === f.rhkId) || RHK_DATA[0];
@@ -2737,6 +2767,8 @@ state.form.pertemuan = rawPert.map((item, idx) => {
             rhkTitle: rhk.title,
             indikatorKinerja: [...f.indikatorKinerja],
             tujuanPembelajaran: f.tujuanPembelajaran.trim(),
+              metodeDefaultUnit: f.metodeDefaultUnit,
+            metodeCadanganUnit: f.metodeCadanganUnit,
             pertemuan: f.pertemuan.map((p, idx) => ({ ...p, no: idx + 1 })),
             mediaAlatSumber: { ...f.mediaAlatSumber },
             diferensiasi: { ...f.diferensiasi },
@@ -2935,15 +2967,25 @@ state.form.pertemuan = rawPert.map((item, idx) => {
           dimensiProfilLulusan: Array.isArray(rpm.selectedDimensi) ? rpm.selectedDimensi : fresh.dimensiProfilLulusan,
           rhkId: rpm.selectedRhkId || fresh.rhkId,
           indikatorKinerja: Array.isArray(rpm.selectedIndikator) ? rpm.selectedIndikator : fresh.indikatorKinerja,
-          pertemuan: oldPert.length
-            ? oldPert.map((p, idx) => {
-                const aiItem = oldAi?.pertemuan?.[idx];
-                return mapAiPertemuanItem({ ...(aiItem || {}), ...p }, idx, { durasi: p.durasi || fresh.defaultDurasi });
-              })
-            : fresh.pertemuan,
+         pertemuan: fresh.pertemuan,
           glosarium: Array.isArray(oldAi?.glosarium) ? oldAi.glosarium : [],
           aiMeta: oldAi ? { aktif: true, sumber: 'Impor Draft Lama', model: '-', diperbaruiPada: new Date().toISOString() } : fresh.aiMeta,
         };
+          if (oldPert.length) {
+       state.form.pertemuan = oldPert.map((p, idx) => {
+         const aiItem = oldAi?.pertemuan?.[idx];
+         const merged = { ...(aiItem || {}), ...p };
+         const hasCustomMetode = Boolean(merged.metode);
+         const normM = hasCustomMetode ? normalizeMetode(merged.metode, idx) : state.form.metodeDefaultUnit;
+         return mapAiPertemuanItem(merged, idx, {
+           durasi: p.durasi || fresh.defaultDurasi,
+           metode: normM,
+           overrideMetode: normM !== state.form.metodeDefaultUnit,
+           alasanOverride: normM !== state.form.metodeDefaultUnit ? 'Impor draft lama' : '',
+         });
+       });
+     }
+     syncMetodeInheritance(state.form);
         state.dirty = true;
         syncDomFromState();
         updateTopBadges();
@@ -3573,6 +3615,13 @@ function renderPertemuanEditor() {
             merefleksikan: `<b>[Analisis &amp; Laporan]</b> Mengolah data hasil praktik menjadi kesimpulan logis serta mempresentasikan temuan.`,
           };
         }
+          if (key.includes('unjuk kerja') || key.includes('evaluasi')) {
+          return {
+            memahami: `<b>[Sosialisasi Tugas &amp; Rubrik]</b> Memahami instruksi tugas performa dan kriteria/rubrik penilaian terkait <b>${t}</b>.`,
+            mengaplikasikan: `<b>[Pelaksanaan Unjuk Kerja]</b> Mendemonstrasikan capaian/evaluasi kinerja <b>${t}</b> sesuai indikator rubrik.`,
+            merefleksikan: `<b>[Umpan Balik &amp; Perbaikan]</b> Menerima umpan balik terukur berbasis rubrik dan menyusun rencana tindak lanjut.`,
+          };
+        }
         return {
           memahami: `<b>[Eksplorasi Interaktif]</b> Menyimak pemaparan singkat dan tanya jawab interaktif seputar konsep inti <b>${t}</b> dalam ${m}.`,
           mengaplikasikan: `<b>[Diskusi Terbimbing]</b> Berdiskusi dalam pasangan/kelompok untuk menerapkan konsep <b>${t}</b> pada kasus sederhana.`,
@@ -3667,7 +3716,7 @@ function renderPertemuanEditor() {
           return {
             no: idx + 1,
             durasi: item.durasi || f.defaultDurasi || '2 × 40 menit',
-            metode: item.metode || METODE_OPTIONS[0],
+            metode: getEffectiveMetode(item, f),
             shortTitle,
             title: (item.judulLengkap || '').trim() || shortTitle,
             phase,
@@ -3821,8 +3870,8 @@ function renderPertemuanEditor() {
 
           const sintaks = getSintaksMetode(u.metode, u.shortTitle, mapel);
             const metodeContract = getMetodeContract(u.metode);
-const coreBlob = [u.pemantik, u.aktivitasEksplorasi, u.aktivitasAplikasi, u.aktivitasRefleksi].filter(Boolean).join(' ');
-const wajibCoreHtml = metodeContract.checkRegex.test(coreBlob)
+const coreBlob = [u.pemantik, u.aktivitasEksplorasi, u.aktivitasAplikasi, u.refleksi, u.produkBukti].filter(Boolean).join(' ');
+            const wajibCoreHtml = metodeContract.checkRegex.test(coreBlob)
   ? ''
   : `<div style="margin:4px 0; padding:5px 7px; border-left:3px solid ${theme.primaryMain}; background-color:#f8fafc; font-size:${fsSmall}; line-height:1.35;">${metodeContract.fallbackTrigger(esc(u.shortTitle))}</div>`;
           const istilahInline = u.istilahKunci.map((k) => `<b>${esc(k)}</b>`).join(', ');
@@ -3878,6 +3927,7 @@ const wajibCoreHtml = metodeContract.checkRegex.test(coreBlob)
                 </td>
                 <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
                   <div style="${noPara}">${sintaks.memahami} <b>Aktivitas Spesifik:</b> ${nl2br(u.aktivitasEksplorasi)}${istilahInline ? ` <span style="color:#475569;">(Istilah kunci: ${istilahInline}).</span>` : ''}</div>
+                  ${wajibCoreHtml}
                   ${dimensiStageTags.memahami.join('')}
                 </td>
                 <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
@@ -4987,7 +5037,9 @@ table {
             state.form.pertemuan.push({
               no: state.form.pertemuan.length + 1,
               durasi: state.form.defaultDurasi || '2 × 40 menit',
-              metode: METODE_OPTIONS[state.form.pertemuan.length % 4],
+              metode: state.form.metodeDefaultUnit || METODE_OPTIONS[0],
+              overrideMetode: false,
+              alasanOverride: '',
               subMateri: '',
               isAi: false,
             });
@@ -5025,8 +5077,8 @@ table {
           const lines = document.getElementById('bulkSubText').value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
           if (!lines.length) return;
           state.form.pertemuan = lines.slice(0, 36).map((line, i) => ({
-            ...(state.form.pertemuan[i] || { durasi: state.form.defaultDurasi, metode: METODE_OPTIONS[i % 4], isAi: false }),
-            no: i + 1,
+            ...(state.form.pertemuan[i] || { durasi: state.form.defaultDurasi || '2 × 40 menit', metode: state.form.metodeDefaultUnit || METODE_OPTIONS[0], overrideMetode: false, alasanOverride: '', isAi: false }),
+              no: i + 1,
             subMateri: line,
           }));
           renderPertemuanEditor();
@@ -5038,14 +5090,6 @@ table {
         document.getElementById('clearBulkSubBtn').addEventListener('click', () => {
           state.form.pertemuan.forEach((p) => { p.subMateri = ''; });
           renderPertemuanEditor();
-          markDirty();
-          schedulePreview();
-        });
-        document.getElementById('pertemuanListMount').addEventListener('input', (ev) => {
-          const idx = Number(ev.target.dataset.pIdx);
-          const field = ev.target.dataset.pField;
-          if (!Number.isInteger(idx) || !field || !state.form.pertemuan[idx]) return;
-          state.form.pertemuan[idx][field] = ev.target.value;
           markDirty();
           schedulePreview();
         });
@@ -5062,7 +5106,7 @@ table {
           if (aiBtn) runAiGeneration('pertemuan_single', Number(aiBtn.dataset.aiSingle));
         });
 
-          document.getElementById('inMetodeDefaultUnit').addEventListener('change', (ev) => {
+          document.getElementById('inMetodeDefaultUnit')?.addEventListener('change', (ev) => {
   state.form.metodeDefaultUnit = ev.target.value;
   syncMetodeInheritance(state.form);
   renderPertemuanEditor();
@@ -5070,12 +5114,12 @@ table {
   schedulePreview();
 });
 
-document.getElementById('inMetodeCadanganUnit').addEventListener('change', (ev) => {
+document.getElementById('inMetodeCadanganUnit')?.addEventListener('change', (ev) => {
   state.form.metodeCadanganUnit = ev.target.value;
   markDirty();
 });
 
-document.getElementById('metodeGuardrailMount').addEventListener('click', (ev) => {
+document.getElementById('metodeGuardrailMount')?.addEventListener('click', (ev) => {
   if (isLocked()) return;
   if (ev.target.closest('#btnRatakanMetode')) ratakanMetodeUnit('2');
   if (ev.target.closest('#btnRatakanSatuModel')) ratakanMetodeUnit('1');
@@ -5112,14 +5156,18 @@ document.getElementById('pertemuanListMount').addEventListener('change', (ev) =>
 document.getElementById('pertemuanListMount').addEventListener('input', (ev) => {
   if (isLocked()) return;
   const el = ev.target;
-  if (el.dataset.pField === 'alasanOverride') {
-    const idx = Number(el.dataset.pIdx);
-    if (!Number.isNaN(idx) && state.form.pertemuan[idx]) {
-      state.form.pertemuan[idx].alasanOverride = el.value;
-      renderMetodeGuardrail();
-      markDirty();
-    }
+  const idx = Number(el.dataset.pIdx);
+  const field = el.dataset.pField;
+  if (!Number.isInteger(idx) || !field || !state.form.pertemuan[idx]) return;
+  if (field === 'overrideMetode' || field === 'metode') return;
+  state.form.pertemuan[idx][field] = el.value;
+  if (field === 'alasanOverride') {
+    renderMetodeGuardrail();
+    markDirty();
+    return;
   }
+  markDirty();
+  schedulePreview();
 });
 
 document.getElementById('pertemuanListMount').addEventListener('click', (ev) => {
@@ -5131,8 +5179,8 @@ document.getElementById('pertemuanListMount').addEventListener('click', (ev) => 
   if (!p) return;
   const m = getEffectiveMetode(p);
   const topic = (p.subMateri || state.form.judulMateri || 'materi ini').trim();
-  const plainTrigger = getMetodeContract(m).fallbackTrigger(topic).replace(/<[^>]+>/g, '');
-  p.eksplorasi = [plainTrigger, p.eksplorasi].filter(Boolean).join('\n\n');
+  const plainTrigger = getMetodeContract(m).fallbackTrigger(topic).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
+    p.eksplorasi = [plainTrigger, p.eksplorasi].filter(Boolean).join('\n\n');
   p.isAi = true; // agar textarea rincian aktivitas terbuka untuk disunting
   renderPertemuanEditor();
   markDirty();
