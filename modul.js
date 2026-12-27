@@ -33,6 +33,206 @@
         'Praktikum / Eksperimen',
           'Unjuk Kerja / Evaluasi',
       ];
+
+        const METODE_PEDAGOGY_CONTRACT = {
+  'Pembelajaran Berbasis Masalah (PBL)': {
+    wajibLabel: 'Trigger masalah nyata',
+    triggerWajib: 'Masalah nyata/kontekstual yang belum terpecahkan, perumusan masalah, penyelidikan penyebab, dan usulan solusi berbasis bukti.',
+    promptRule: 'WAJIB di Kegiatan Inti: buka "eksplorasi" dengan TRIGGER MASALAH NYATA spesifik (kasus/fenomena lokal yang relevan dengan siswa SMP, bukan pertanyaan definisi), lalu rumuskan masalah, bimbing investigasi data/sumber, dan arahkan "aplikasi" ke perumusan solusi yang dapat diuji/diargumentasikan.',
+    checkRegex: /masalah|kasus|permasalahan|skenario|dilema|solusi|investigasi|fenomena|tantangan nyata/i,
+    fallbackTrigger: (topic) => `<b>[Trigger Masalah Nyata – PBL]</b> Siswa mencermati kasus/fenomena kontekstual terkait <b>${topic}</b> yang memuat persoalan nyata untuk dipecahkan, merumuskan pertanyaan masalah utama, menganalisis penyebabnya berdasarkan bukti/data, lalu merancang usulan solusi kelompok.`,
+  },
+  'Pembelajaran Berbasis Proyek (PjBL)': {
+    wajibLabel: 'Pertanyaan pendorong & produk proyek',
+    triggerWajib: 'Pertanyaan pendorong (driving question), spesifikasi produk/artefak nyata, tahapan/jadwal pengerjaan, monitoring guru, dan uji/presentasi produk.',
+    promptRule: 'WAJIB di Kegiatan Inti: awali dengan PERTANYAAN PENDORONG (driving question) yang menantang, tentukan spesifikasi PRODUK/ARTEFAK nyata di "eksplorasi", susun tahapan jadwal kerja & cek progres (monitoring guru) di "aplikasi", lalu tutup dengan uji/presentasi produk di "refleksi" & "produkBukti".',
+    checkRegex: /pertanyaan pendorong|driving question|proyek|produk|prototipe|artefak|jadwal|desain|rancangan|pameran|poster|karya|purwarupa/i,
+    fallbackTrigger: (topic) => `<b>[Driving Question &amp; Produk – PjBL]</b> Berangkat dari pertanyaan pendorong "Bagaimana merancang karya/solusi nyata untuk menjawab tantangan <b>${topic}</b>?", siswa merencanakan spesifikasi produk, menyusun jadwal tahapan kerja dengan pemantauan guru, menghasilkan prototipe/artefak akhir, dan mempresentasikannya untuk umpan balik.`,
+  },
+  'Discovery Learning': {
+    wajibLabel: 'Stimulus & penemuan pola mandiri',
+    triggerWajib: 'Pemberian stimulus/data awal (bukan definisi jadi), identifikasi dugaan/pola, pengolahan contoh, dan verifikasi konsep sendiri oleh siswa.',
+    promptRule: 'WAJIB di Kegiatan Inti: DILARANG langsung memberi definisi/rumus jadi. Mulai "eksplorasi" dengan STIMULUS (contoh kasus, tabel angka, gambar, atau anomali) agar siswa mengidentifikasi dugaan sendiri, olah data/pola di "aplikasi", lalu verifikasi dan simpulkan konsep (generalisasi) dengan kata-kata siswa sendiri.',
+    checkRegex: /stimulus|stimulasi|pola|temukan|menemukan|dugaan|generalisasi|verifikasi|amati|pengamatan|contoh kontras|data awal/i,
+    fallbackTrigger: (topic) => `<b>[Stimulus &amp; Penemuan Pola – Discovery]</b> Siswa mengamati serangkaian contoh/data pemantik terkait <b>${topic}</b> (tanpa diberi rumus/definisi jadi terlebih dahulu), mencatat pola dan dugaan awal, menguji dugaan lewat contoh pembanding, lalu memverifikasi dan menyimpulkan konsep inti sendiri.`,
+  },
+  'Inquiry Learning': {
+    wajibLabel: 'Pertanyaan penyelidikan & hipotesis',
+    triggerWajib: 'Pertanyaan penyelidikan terbuka, perumusan hipotesis/dugaan ilmiah, pengumpulan bukti terstruktur, dan analisis pembuktian hipotesis.',
+    promptRule: 'WAJIB di Kegiatan Inti: mulai "eksplorasi" dari PERTANYAAN PENYELIDIKAN terbuka dan perumusan HIPOTESIS siswa, lanjutkan pengumpulan bukti/data/sumber di "aplikasi", dan wajib tutup dengan perbandingan hasil terhadap hipotesis awal serta kesimpulan berbasis bukti.',
+    checkRegex: /hipotesis|penyelidikan|inkuiri|bukti|pertanyaan penelitian|menguji|data|observasi|verifikasi/i,
+    fallbackTrigger: (topic) => `<b>[Pertanyaan Penyelidikan &amp; Hipotesis – Inquiry]</b> Siswa merumuskan pertanyaan penyelidikan dan hipotesis sementara tentang <b>${topic}</b>, mengumpulkan bukti dari pengamatan/sumber terpercaya, menganalisis temuan untuk menguji hipotesis, lalu menarik kesimpulan berbasis bukti.`,
+  },
+  'Kooperatif / Jigsaw': {
+    wajibLabel: 'Kelompok asal, ahli & peer teaching',
+    triggerWajib: 'Pembagian kelompok asal dan kelompok ahli, sub-topik berbeda tiap anggota, diskusi pendalaman ahli, lalu kembali mengajar teman di kelompok asal.',
+    promptRule: 'WAJIB di Kegiatan Inti: jelaskan struktur JIGSAW secara operasional—pembagian kelompok asal & pembagian sub-topik/kartu materi berbeda per anggota, perpindahan ke kelompok ahli di "eksplorasi", kembali ke kelompok asal untuk saling mengajar (peer teaching) & merangkum utuh di "aplikasi", serta cek pemahaman individu/kelompok.',
+    checkRegex: /kelompok ahli|kelompok asal|jigsaw|saling mengajar|peer teaching|berbagi informasi|perwakilan kelompok|kartu materi|sub-?topik berbeda/i,
+    fallbackTrigger: (topic) => `<b>[Alur Kelompok Asal &amp; Ahli – Jigsaw]</b> Siswa dibagi ke kelompok asal dengan sub-fokus <b>${topic}</b> yang berbeda per anggota, berkumpul di kelompok ahli untuk mendalami bagiannya, lalu kembali ke kelompok asal untuk saling mengajar (peer teaching) dan menyusun rangkuman utuh.`,
+  },
+  'Pembelajaran Berdiferensiasi': {
+    wajibLabel: 'Pemetaan kesiapan & tugas bertingkat',
+    triggerWajib: 'Pemetaan awal kesiapan/minat/profil belajar siswa, tugas/konten/proses bertingkat (scaffolding & tantangan), serta opsi produk unjuk pemahaman.',
+    promptRule: 'WAJIB di Kegiatan Inti: cantumkan pemetaan awal (kesiapan/minat/profil belajar), bedakan tugas secara eksplisit menjadi minimal 2–3 jalur (pendampingan/scaffolding vs mandiri/tantangan) pada "eksplorasi"/"aplikasi", dan beri pilihan format produk/bukti belajar sesuai kekuatan siswa.',
+    checkRegex: /bertingkat|scaffolding|kesiapan|minat|profil belajar|kelompok dasar|jalur|pilihan produk|opsi produk|pendampingan|tantangan|diferensiasi/i,
+    fallbackTrigger: (topic) => `<b>[Pemetaan &amp; Tugas Bertingkat – Diferensiasi]</b> Berdasarkan pemetaan awal kesiapan/minat belajar pada <b>${topic}</b>, siswa mengerjakan jalur aktivitas bertingkat (kartu panduan/scaffolding untuk perlu bimbingan, latihan kontekstual untuk reguler, dan soal tantangan/analisis lanjut untuk mahir) serta memilih format produk bukti pemahaman.`,
+  },
+  'Flipped Classroom': {
+    wajibLabel: 'Cek pra-kelas & pendalaman aktif',
+    triggerWajib: 'Bahan belajar pra-kelas (video/ringkasan sebelum tatap muka), cek miskonsepsi di awal kelas, dan pendalaman/penerapan aktif saat tatap muka.',
+    promptRule: 'WAJIB di Kegiatan Inti: sebut secara konkret materi PRA-KELAS yang sudah diakses siswa sebelum pertemuan (video singkat/bacaan/lembar catatan), lakukan cek pemahaman & klarifikasi miskonsepsi singkat di "eksplorasi" (maks. 10–15 menit), lalu gunakan sebagian besar waktu "aplikasi" untuk latihan aktif/studi kasus di kelas (bukan ceramah ulang materi dasar).',
+    checkRegex: /pra-?kelas|sebelum kelas|sebelum pertemuan|video|ringkasan|cek pemahaman|miskonsepsi|catatan rumah|pendalaman di kelas|flipped/i,
+    fallbackTrigger: (topic) => `<b>[Cek Pra-Kelas &amp; Pendalaman – Flipped]</b> Sebelum pertemuan, siswa telah menyimak ringkasan/video singkat tentang <b>${topic}</b> dan mencatat 1 pertanyaan. Di awal kelas guru memverifikasi pemahaman & meluruskan miskonsepsi singkat, lalu sisa waktu inti difokuskan pada diskusi kasus dan penerapan aktif.`,
+  },
+  'Gamifikasi': {
+    wajibLabel: 'Misi, aturan main & umpan balik skor',
+    triggerWajib: 'Tema misi/tantangan belajar, aturan main jelas (level/poin/lencana/waktu), tantangan bertahap/kolaboratif, dan umpan balik skor cepat.',
+    promptRule: 'WAJIB di Kegiatan Inti: kemas aktivitas sebagai MISI/TANTANGAN dengan aturan main tertulis (batas waktu, sistem poin/lencana/level, atau pos tantangan), jalankan minimal 2 ronde/level bertahap di "aplikasi", dan beri umpan balik/skor instan plus refleksi strategi belajar di "refleksi" (bukan sekadar kuis biasa).',
+    checkRegex: /misi|tantangan|poin|skor|lencana|badge|level|ronde|pos|aturan main|leaderboard|papan skor|permainan|gim/i,
+    fallbackTrigger: (topic) => `<b>[Misi &amp; Aturan Main – Gamifikasi]</b> Siswa menjalankan rangkaian misi bertingkat seputar <b>${topic}</b> dengan aturan main jelas (batas waktu per pos/level, perolehan poin/lencana untuk ketepatan &amp; kolaborasi), mendapatkan umpan balik skor langsung tiap level, lalu merefleksikan strategi yang paling berhasil.`,
+  },
+  'Ceramah Interaktif & Diskusi': {
+    wajibLabel: 'Jeda cek konsep & diskusi terstruktur',
+    triggerWajib: 'Penyampaian konsep singkat terpotong (chunking), pertanyaan cek pemahaman/polling di tiap segmen, dan sesi diskusi/tanggapan siswa terstruktur.',
+    promptRule: 'WAJIB di Kegiatan Inti: DILARANG monolog panjang satu arah. Bagi penjelasan guru menjadi segmen pendek (chunking 10–15 menit) di "eksplorasi" yang selalu diselingi pertanyaan cek pemahaman/polling/think-pair-share, lalu lanjutkan dengan diskusi terstruktur berbasis pertanyaan pemantik di "aplikasi" di mana siswa wajib saling menanggapi.',
+    checkRegex: /interaktif|tanya jawab|think-?pair-?share|polling|cek pemahaman|jeda|segmen|chunking|diskusi|menanggapi|angkat tangan|berpendapat/i,
+    fallbackTrigger: (topic) => `<b>[Chunking &amp; Diskusi Terstruktur – Ceramah Interaktif]</b> Guru memaparkan konsep inti <b>${topic}</b> dalam segmen singkat (10–15 menit) yang diselingi cek pemahaman cepat (tanya jawab/think-pair-share/polling), dilanjutkan diskusi terstruktur tempat siswa membandingkan pendapat dan merangkum poin penting.`,
+  },
+  'Praktikum / Eksperimen': {
+    wajibLabel: 'Prosedur, K3 & tabel data observasi',
+    triggerWajib: 'Tujuan & langkah prosedur kerja, protokol keselamatan alat/bahan (K3), pencatatan data pengamatan pada tabel, dan analisis hasil percobaan.',
+    promptRule: 'WAJIB di Kegiatan Inti: cantumkan tujuan percobaan, alat/bahan konkret (beserta alternatif sederhana), ATURAN KESELAMATAN (K3) di "eksplorasi", langkah pengukuran/pengamatan terukur dengan pencatatan TABEL DATA di "aplikasi", serta analisis penyebab/galat data dan kesimpulan percobaan.',
+    checkRegex: /keselamatan|k3|aman|prosedur|alat|bahan|percobaan|eksperimen|praktikum|tabel data|pengukuran|pengamatan|mencatat hasil|observasi/i,
+    fallbackTrigger: (topic) => `<b>[Prosedur, K3 &amp; Data – Praktikum]</b> Setelah memahami tujuan, langkah kerja, dan aturan keselamatan alat/bahan (K3), siswa melaksanakan percobaan/pengamatan terkait <b>${topic}</b>, mencatat hasil pengukuran ke dalam tabel data pengamatan, lalu menganalisis temuan untuk menarik simpulan.`,
+  },
+  'Unjuk Kerja / Evaluasi': {
+    wajibLabel: 'Rubrik terbuka & tugas performa',
+    triggerWajib: 'Tugas performa/demonstrasi konkret, sosialisasi kriteria/rubrik penilaian sebelum tampil, pelaksanaan unjuk kerja, dan umpan balik terukur.',
+    promptRule: 'WAJIB di Kegiatan Inti: buka "eksplorasi" dengan instruksi tugas performa/evaluasi konkret dan SOSIALISASI KRITERIA/RUBRIK penilaian agar siswa tahu standar tuntasnya; jalankan demonstrasi/unjuk kerja/tes kinerja di "aplikasi"; lalu tutup dengan umpan balik terukur berbasis kriteria & rencana perbaikan/tindak lanjut di "refleksi".',
+    checkRegex: /rubrik|kriteria|indikator penilaian|unjuk kerja|demonstrasi|performa|presentasi|penilaian|skor|umpan balik|tes kinerja|evaluasi/i,
+    fallbackTrigger: (topic) => `<b>[Kriteria Rubrik &amp; Performa – Unjuk Kerja]</b> Guru memaparkan tugas performa <b>${topic}</b> beserta kriteria/rubrik penilaian secara terbuka sebelum pelaksanaan. Siswa mendemonstrasikan capaian/menjalani evaluasi kinerja, menerima umpan balik terukur berbasis indikator rubrik, dan menuliskan rencana perbaikan.`,
+  },
+};
+
+function getMetodeContract(metode) {
+  return METODE_PEDAGOGY_CONTRACT[metode] || METODE_PEDAGOGY_CONTRACT[METODE_OPTIONS[0]];
+}
+
+function getEffectiveMetode(p, form = state.form) {
+  if (p && p.overrideMetode && METODE_OPTIONS.includes(p.metode)) {
+    return p.metode;
+  }
+  return METODE_OPTIONS.includes(form?.metodeDefaultUnit) ? form.metodeDefaultUnit : METODE_OPTIONS[0];
+}
+
+function syncMetodeInheritance(form = state.form) {
+  if (!form || !Array.isArray(form.pertemuan)) return;
+  const def = METODE_OPTIONS.includes(form.metodeDefaultUnit) ? form.metodeDefaultUnit : METODE_OPTIONS[0];
+  form.metodeDefaultUnit = def;
+  form.pertemuan.forEach((p, idx) => {
+    p.no = idx + 1;
+    p.overrideMetode = Boolean(p.overrideMetode);
+    if (!p.overrideMetode) {
+      p.metode = def;
+      p.alasanOverride = '';
+    } else if (!METODE_OPTIONS.includes(p.metode)) {
+      p.metode = def;
+    }
+  });
+}
+
+function analyzeMetodeDiversity(pertemuan = state.form.pertemuan) {
+  const total = pertemuan.length;
+  const counts = new Map();
+  pertemuan.forEach((p) => {
+    const m = getEffectiveMetode(p);
+    counts.set(m, (counts.get(m) || 0) + 1);
+  });
+  const unique = [...counts.keys()];
+  const uniqueCount = unique.length;
+  const missingReasons = pertemuan
+    .filter((p) => p.overrideMetode && !String(p.alasanOverride || '').trim())
+    .map((p) => p.no);
+
+  let level = 'ok';
+  let message = `Alur fokus: ${uniqueCount} model dalam ${total} pertemuan.`;
+  if (uniqueCount >= 4 || (total === 3 && uniqueCount === 3)) {
+    level = 'warn';
+    message = `Catatan alur: terdeteksi ${uniqueCount} model berbeda dalam ${total} pertemuan. Alur berisiko melebar dan membuat siswa sering beradaptasi ulang — pertimbangkan meratakan ke 1–2 model utama.`;
+  } else if (uniqueCount === 3 && total >= 4) {
+    level = 'info';
+    message = `${uniqueCount} model berbeda dalam ${total} pertemuan. Masih memungkinkan jika model ke-3 memang khusus pertemuan penutup/evaluasi, atau ratakan ke 1–2 model agar ritme lebih fokus.`;
+  }
+  return { total, unique, uniqueCount, counts, level, message, missingReasons };
+}
+
+function validateMetodeActivity(p) {
+  const metode = getEffectiveMetode(p);
+  const contract = getMetodeContract(metode);
+  const blob = [p.pemantik, p.eksplorasi, p.aplikasi, p.refleksi, p.produkBukti].filter(Boolean).join(' ');
+  if (!blob.trim()) {
+    return { metode, status: 'empty', contract, label: `Wajib di inti: ${contract.wajibLabel}` };
+  }
+  const ok = contract.checkRegex.test(blob);
+  return {
+    metode,
+    status: ok ? 'ok' : 'warn',
+    contract,
+    label: ok ? `Selaras: ${contract.wajibLabel}` : `Belum memuat: ${contract.wajibLabel}`,
+  };
+}
+
+function ratakanMetodeUnit(mode = '2') {
+  const f = state.form;
+  const n = f.pertemuan.length;
+  if (!n) return;
+  state.undoSnapshot = JSON.parse(JSON.stringify(f));
+
+  const primary = METODE_OPTIONS.includes(f.metodeDefaultUnit) ? f.metodeDefaultUnit : METODE_OPTIONS[0];
+  let secondary = METODE_OPTIONS.includes(f.metodeCadanganUnit) ? f.metodeCadanganUnit : '';
+
+  if (mode === '2' && (!secondary || secondary === primary)) {
+    // Prioritaskan model penutup/evaluasi yang sudah dipakai guru, selain itu model terbanyak ke-2
+    const stats = analyzeMetodeDiversity(f.pertemuan);
+    const candidates = [...stats.counts.entries()]
+      .filter(([m]) => m !== primary)
+      .sort((a, b) => b[1] - a[1])
+      .map(([m]) => m);
+    secondary =
+      candidates.find((m) => m === 'Pembelajaran Berbasis Proyek (PjBL)') ||
+      candidates.find((m) => m === 'Unjuk Kerja / Evaluasi') ||
+      candidates[0] ||
+      '';
+  }
+
+  f.pertemuan.forEach((p, idx) => {
+    const isClosingSlot = mode === '2' && secondary && secondary !== primary && n >= 2 && (
+      idx === n - 1 || (n >= 6 && idx === n - 2 && p.metode === secondary)
+    );
+    if (isClosingSlot) {
+      p.overrideMetode = true;
+      p.metode = secondary;
+      if (!String(p.alasanOverride || '').trim()) {
+        p.alasanOverride = 'Penutup / produk akhir unit (diratakan ke 2 model)';
+      }
+    } else {
+      p.overrideMetode = false;
+      p.metode = primary;
+      p.alasanOverride = '';
+    }
+  });
+
+  if (mode === '2' && secondary && secondary !== primary) {
+    f.metodeCadanganUnit = secondary;
+  }
+  markDirty();
+  renderPertemuanEditor();
+  syncAiModeUi();
+  schedulePreview();
+  const usedLabel = mode === '2' && secondary && secondary !== primary ? `2 model (${primary} + ${secondary})` : `1 model (${primary})`;
+  window.AppSuite.toast(`Metode diratakan ke ${usedLabel}.`, 'success');
+}
+        
       const DIMENSI_LIST = [
         'Keimanan & Ketakwaan',
         'Kewargaan',
@@ -411,8 +611,10 @@ function getFaseLetter() {
         const jenjang = 'SMP';
 const kelasDefault = 'Kelas 8';
 const defaultDurasi = '2 × 40 menit';
+const metodeDefaultUnit = 'Discovery Learning';
         const mapelDef = (p.mapel_default || 'Matematika').trim();
         const inList = MAPEL_LIST.includes(mapelDef);
+          
         return {
           tahunAjaran: s.tahun_ajaran_aktif || '2026/2027',
           semester: Number(s.semester_aktif) === 2 ? 2 : 1,
@@ -440,15 +642,19 @@ const defaultDurasi = '2 × 40 menit';
           warnaUtama: '#065f46',
           warnaAksen: '#1d4ed8',
           warnaGelap: '#0b162c',
-          defaultDurasi,
+    
           targetKognitif: 'C3-C5',
           kedalamanOutput: 'lengkap',
           gayaAsesmen: 'diagnostik_formatif_sumatif',
           konteksLokal: '',
           instruksiKhusus: '',
-          pertemuan: [
-  { no: 1, durasi: defaultDurasi, metode: 'Discovery Learning', subMateri: '', isAi: false },
-  { no: 2, durasi: defaultDurasi, metode: 'Pembelajaran Berbasis Masalah (PBL)', subMateri: '', isAi: false },
+          defaultDurasi,
+metodeDefaultUnit,
+metodeCadanganUnit: '',
+// ...
+pertemuan: [
+  { no: 1, durasi: defaultDurasi, metode: metodeDefaultUnit, overrideMetode: false, alasanOverride: '', subMateri: '', isAi: false },
+  { no: 2, durasi: defaultDurasi, metode: metodeDefaultUnit, overrideMetode: false, alasanOverride: '', subMateri: '', isAi: false },
 ],
           mediaAlatSumber: {
             media: 'Slide visual, lembar aktivitas/LKPD kontekstual, papan tulis',
@@ -1631,17 +1837,23 @@ function normalizeMapelMatchKey(name) {
           Math.min(36, parseInt(unit.estimasiPertemuan, 10) || (unit.subMateri?.length || 0) || state.form.pertemuan.length || 2)
         );
         const rumpunMetode = detectRumpunProfile(getActiveMapel()).metode;
-        const subs = Array.isArray(unit.subMateri) ? unit.subMateri : [];
-        state.form.pertemuan = Array.from({ length: count }, (_, idx) => {
-          const prev = state.form.pertemuan[idx];
-          return {
-            no: idx + 1,
-            durasi,
-            metode: prev?.metode || rumpunMetode[idx % rumpunMetode.length] || METODE_OPTIONS[idx % METODE_OPTIONS.length],
-            subMateri: subs[idx] || '',
-            isAi: false,
-          };
-        });
+if (!METODE_OPTIONS.includes(state.form.metodeDefaultUnit)) {
+  state.form.metodeDefaultUnit = rumpunMetode[0] || METODE_OPTIONS[0];
+}
+const subs = Array.isArray(unit.subMateri) ? unit.subMateri : [];
+state.form.pertemuan = Array.from({ length: count }, (_, idx) => {
+  const prev = state.form.pertemuan[idx];
+  const keepOverride = Boolean(prev?.overrideMetode && METODE_OPTIONS.includes(prev?.metode));
+  return {
+    no: idx + 1,
+    durasi,
+    metode: keepOverride ? prev.metode : state.form.metodeDefaultUnit,
+    overrideMetode: keepOverride,
+    alasanOverride: keepOverride ? (prev.alasanOverride || '') : '',
+    subMateri: subs[idx] || '',
+    isAi: false,
+  };
+});
 
         if (unit.sumberBelajar && unit.sumberBelajar.trim()) {
           const curSrc = (state.form.mediaAlatSumber.sumberBelajar || '').trim();
@@ -1894,7 +2106,12 @@ function normalizeMapelMatchKey(name) {
         const fase = getFaseLetter(f.kelasLabel);
         const rumpun = detectRumpunProfile(mapel);
         const rhk = RHK_DATA.find((r) => r.id === f.rhkId) || RHK_DATA[0];
-        const pertLines = f.pertemuan.map((p, i) => `  - P${i + 1} (${p.durasi || f.defaultDurasi}, metode saat ini: ${p.metode}): ${p.subMateri || '(tentukan sub-materi paling logis & berurutan)'}`).join('\n');
+       const pertLines = f.pertemuan.map((p, i) => {
+  const m = getEffectiveMetode(p, f);
+  const c = getMetodeContract(m);
+  const note = p.overrideMetode ? ` [OVERRIDE: ${p.alasanOverride || 'alasan khusus guru'}]` : ' [Default unit]';
+  return `  - P${i + 1} (${p.durasi || f.defaultDurasi}, metode WAJIB: ${m}${note}): ${p.subMateri || '(tentukan sub-materi paling logis & berurutan)'}\n    ↳ Syarat inti P${i + 1}: ${c.promptRule}`;
+}).join('\n');
 const atpBlock = buildAtpContextBlock();
         return [
           ...(atpBlock ? ['', atpBlock] : []),
@@ -1965,7 +2182,9 @@ const atpBlock = buildAtpContextBlock();
         }
         if (task === 'pertemuan_single') {
           const p = f.pertemuan[singleIdx] || f.pertemuan[0];
-          return `${ctx}\n\nTUGAS: Susun ulang HANYA detail Pertemuan ${singleIdx + 1} (${p.durasi}, sub-materi: "${p.subMateri || f.judulMateri}", metode preferensi: "${p.metode}" — boleh pilih metode lain dari daftar yang paling sesuai ${rumpun.label}).\nPastikan langkah pertemuan mematuhi panduan rumpun: ${rumpun.pedagogi}\nHindari: ${rumpun.hindari}\nDaftar metode valid: ${METODE_OPTIONS.join(', ')}.\nBalas HANYA JSON:\n{\n  "pertemuan": [{\n    "no": ${singleIdx + 1},\n    "subMateri": "...",\n    "judulLengkap": "...",\n    "fokus": "...",\n    "metode": "...",\n    "pemantik": "Pertanyaan terbuka menggugah rasa ingin tahu & relevan konteks siswa",\n    "apersepsi": "Pengait pengetahuan awal & asesmen diagnostik singkat 3-5 menit",\n    "eksplorasi": "Tahap Memahami (Mindful & Meaningful): aktivitas konkret guru & siswa",\n    "aplikasi": "Tahap Mengaplikasikan (Meaningful & Joyful): tugas/eksperimen/diskusi berdiferensiasi konkret",\n    "refleksi": "Tahap Merefleksikan: presentasi, umpan balik sejawat, dan refleksi metakognisi",\n    "asesmenFormatif": "Cara cek ketercapaian + kriteria singkat",\n    "penutup": "Simpulan bersama, apresiasi positif, & tindak lanjut",\n    "produkBukti": "Artefak/LKPD nyata yang dihasilkan siswa",\n    "diferensiasiSingkat": "Bentuk scaffolding bagi yang perlu bimbingan & tantangan bagi yang cepat",\n    "istilahKunci": ["..."]\n  }]\n}`;
+const mWajib = getEffectiveMetode(p, f);
+const kontrak = getMetodeContract(mWajib);
+return `${ctx}\n\nTUGAS: Susun ulang HANYA detail Pertemuan ${singleIdx + 1} (${p.durasi}, sub-materi: "${p.subMateri || f.judulMateri}", metode WAJIB: "${mWajib}" — JANGAN ganti metode).\n${kontrak.promptRule}\nPastikan langkah pertemuan mematuhi panduan rumpun: ${rumpun.pedagogi}\nHindari: ${rumpun.hindari}\n...`; // lanjutkan template JSON yang sama seperti sebelumnya
         }
         if (task === 'kktp') {
           return `${ctx}\n\nTUGAS: Susun rubrik KKTP 4 skala yang spesifik dan dapat diamati untuk setiap Tujuan Pembelajaran (minimal 3 baris jika TP belum banyak), sesuai arah asesmen ${rumpun.label}: ${rumpun.asesmen}\nBalas HANYA JSON:\n{\n  "rubrikKktp": [{\n    "tp": "...",\n    "perluBimbingan": "Deskripsi konkret kemampuan awal (skor 1)",\n    "cukup": "Deskripsi capaian parsial (skor 2)",\n    "baik": "Deskripsi tuntas mandiri sesuai indikator (skor 3)",\n    "sangatBaik": "Deskripsi penguasaan mendalam/HOTS/transfer konteks (skor 4)"\n  }]\n}`;
@@ -1995,7 +2214,7 @@ const atpBlock = buildAtpContextBlock();
           '',
           `TUGAS UTAMA: Susun Rencana Pembelajaran Mendalam (RPM) lengkap untuk TEPAT ${n} pertemuan.`,
           depthRule,
-          `Pilihan metode wajib dari: ${METODE_OPTIONS.join(', ')} (utamakan metode prioritas ${rumpun.label}: ${rumpun.metode.slice(0, 3).join(', ')} bila relevan).`,
+         'WAJIB PERTAHANKAN metode yang sudah ditetapkan guru pada setiap pertemuan di atas. Jangan mengganti label metode. Untuk SETIAP pertemuan, kegiatan inti (eksplorasi & aplikasi) WAJIB secara nyata memuat elemen/trigger sesuai "Syarat inti" metode tersebut — label metode tidak boleh berdiri sendiri.',
           'Pastikan aktivitas setiap pertemuan, LKPD, asesmen, dan rubrik KKTP secara eksplisit mematuhi Panduan Pedagogi Khusus Rumpun di atas, serta mencerminkan Indikator Kinerja Guru & Dimensi Profil Lulusan yang dipilih.',
           '',
           'Balas HANYA JSON valid dengan struktur tepat:',
@@ -2071,28 +2290,32 @@ const atpBlock = buildAtpContextBlock();
       }
 
       function mapAiPertemuanItem(raw, idx, prev) {
-        const sub = String(raw?.subMateri || prev?.subMateri || `Sub-Materi ${idx + 1}`).trim();
-        return {
-          no: idx + 1,
-          durasi: prev?.durasi || state.form.defaultDurasi,
-          metode: normalizeMetode(raw?.metode, idx),
-          subMateri: sub,
-          judulLengkap: String(raw?.judulLengkap || sub).trim(),
-          fokus: String(raw?.fokus || '').trim(),
-          pemantik: String(raw?.pemantik || '').trim(),
-          apersepsi: String(raw?.apersepsi || '').trim(),
-          eksplorasi: String(raw?.eksplorasi || '').trim(),
-          aplikasi: String(raw?.aplikasi || '').trim(),
-          refleksi: String(raw?.refleksi || '').trim(),
-          asesmenFormatif: String(raw?.asesmenFormatif || '').trim(),
-          penutup: String(raw?.penutup || '').trim(),
-          produkBukti: String(raw?.produkBukti || '').trim(),
-          diferensiasiSingkat: String(raw?.diferensiasiSingkat || '').trim(),
-          istilahKunci: Array.isArray(raw?.istilahKunci) ? raw.istilahKunci.map((x) => String(x || '').trim()).filter(Boolean) : [],
-          isAi: true,
-        };
-      }
-
+  const sub = String(raw?.subMateri || prev?.subMateri || `Sub-Materi ${idx + 1}`).trim();
+  const metodeTerkunci = prev
+    ? getEffectiveMetode(prev)
+    : normalizeMetode(raw?.metode, idx);
+  return {
+    no: idx + 1,
+    durasi: prev?.durasi || state.form.defaultDurasi,
+    metode: metodeTerkunci,
+    overrideMetode: Boolean(prev?.overrideMetode),
+    alasanOverride: prev?.overrideMetode ? String(prev?.alasanOverride || '') : '',
+    subMateri: sub,
+    judulLengkap: String(raw?.judulLengkap || sub).trim(),
+    fokus: String(raw?.fokus || '').trim(),
+    pemantik: String(raw?.pemantik || '').trim(),
+    apersepsi: String(raw?.apersepsi || '').trim(),
+    eksplorasi: String(raw?.eksplorasi || '').trim(),
+    aplikasi: String(raw?.aplikasi || '').trim(),
+    refleksi: String(raw?.refleksi || '').trim(),
+    asesmenFormatif: String(raw?.asesmenFormatif || '').trim(),
+    penutup: String(raw?.penutup || '').trim(),
+    produkBukti: String(raw?.produkBukti || '').trim(),
+    diferensiasiSingkat: String(raw?.diferensiasiSingkat || '').trim(),
+    istilahKunci: Array.isArray(raw?.istilahKunci) ? raw.istilahKunci.map((x) => String(x || '').trim()).filter(Boolean) : [],
+    isAi: true,
+  };
+}
       function applyAiResult(data, task, sourceLabel, modelUsed, singleIdx = 0) {
         if (!data || typeof data !== 'object') {
           return { ok: false, error: 'Format balasan AI kosong atau bukan objek JSON.' };
@@ -2455,7 +2678,31 @@ const atpBlock = buildAtpContextBlock();
         window.AppSuite.setSaveStatus('idle', 'Tersinkron');
         document.getElementById('docsPanel').classList.add('hidden');
       }
-
+// Setelah state.form di-hydrate dari payload Supabase (p)
+const rawPert = Array.isArray(state.form.pertemuan) ? state.form.pertemuan : [];
+if (p.metodeDefaultUnit && METODE_OPTIONS.includes(p.metodeDefaultUnit)) {
+  state.form.metodeDefaultUnit = p.metodeDefaultUnit;
+} else if (rawPert.length) {
+  const freq = new Map();
+  rawPert.forEach((item) => {
+    const m = normalizeMetode(item.metode, 0);
+    freq.set(m, (freq.get(m) || 0) + 1);
+  });
+  state.form.metodeDefaultUnit = [...freq.entries()].sort((a, b) => b[1] - a[1])[0][0];
+}
+state.form.metodeCadanganUnit = METODE_OPTIONS.includes(p.metodeCadanganUnit) ? p.metodeCadanganUnit : '';
+state.form.pertemuan = rawPert.map((item, idx) => {
+  const m = normalizeMetode(item.metode, idx);
+  const hasFlag = typeof item.overrideMetode === 'boolean';
+  const isOverride = hasFlag ? item.overrideMetode : (m !== state.form.metodeDefaultUnit);
+  return {
+    ...item,
+    no: idx + 1,
+    metode: isOverride ? m : state.form.metodeDefaultUnit,
+    overrideMetode: isOverride,
+    alasanOverride: isOverride ? String(item.alasanOverride || 'Data dokumen lama') : '',
+  };
+});
       function buildDbPayload() {
         const f = state.form;
         const rhk = RHK_DATA.find((r) => r.id === f.rhkId) || RHK_DATA[0];
@@ -2848,48 +3095,121 @@ const atpBlock = buildAtpContextBlock();
           <button type="button" class="tp-chip" data-append-tp="${i}">+ ${esc(t)}</button>`).join('');
       }
 
-      function renderPertemuanEditor() {
-        const locked = isLocked();
-        document.getElementById('inJumlahPertemuan').value = String(state.form.pertemuan.length);
-        document.getElementById('pertemuanListMount').innerHTML = state.form.pertemuan.map((p, idx) => `
-          <div class="p-card">
-            <div class="p-card-top">
-              <span class="p-num">${idx + 1}</span>
-              <strong style="font-size:0.82rem;">Pertemuan ${idx + 1}</strong>
-              ${p.isAi ? '<span class="p-ai-badge">✨ AI</span>' : ''}
-              <div style="margin-left:auto; display:flex; gap:4px;">
-                <button type="button" class="btn btn-sm btn-secondary" data-ai-single="${idx}" ${locked || state.isGenerating ? 'disabled' : ''}>✨ AI P${idx + 1}</button>
-                ${state.form.pertemuan.length > 1 ? `<button type="button" class="btn btn-sm btn-danger-soft" data-del-p="${idx}" ${locked ? 'disabled' : ''}>Hapus</button>` : ''}
-              </div>
-            </div>
-            <div class="f-grid">
-              <label class="f-field">Durasi
-                <input type="text" data-p-idx="${idx}" data-p-field="durasi" value="${esc(p.durasi || '')}" ${locked ? 'disabled' : ''}>
-              </label>
-              <label class="f-field">Metode Pedagogis
+      function renderUnitMetodeSelects() {
+  const defSel = document.getElementById('inMetodeDefaultUnit');
+  const cadSel = document.getElementById('inMetodeCadanganUnit');
+  if (defSel) {
+    defSel.innerHTML = METODE_OPTIONS.map((m) =>
+      `<option value="${esc(m)}" ${state.form.metodeDefaultUnit === m ? 'selected' : ''}>${esc(m)}</option>`
+    ).join('');
+  }
+  if (cadSel) {
+    cadSel.innerHTML = `<option value="">— Otomatis / Tidak pakai —</option>` + METODE_OPTIONS.map((m) =>
+      `<option value="${esc(m)}" ${state.form.metodeCadanganUnit === m ? 'selected' : ''}>${esc(m)}</option>`
+    ).join('');
+  }
+}
+
+function renderMetodeGuardrail() {
+  const mount = document.getElementById('metodeGuardrailMount');
+  if (!mount) return;
+  const locked = isLocked();
+  const stats = analyzeMetodeDiversity(state.form.pertemuan);
+  const missingNote = stats.missingReasons.length
+    ? `<div><b>Catatan alasan:</b> Override pada Pertemuan ${stats.missingReasons.join(', ')} belum disertai alasan khusus.</div>`
+    : '';
+  const showActions = stats.level === 'warn' || stats.level === 'info';
+
+  mount.innerHTML = `
+    <div class="metode-guardrail is-${stats.level}">
+      <div>${esc(stats.message)}</div>
+      ${missingNote}
+      ${showActions ? `
+        <div class="metode-guardrail-actions">
+          <button type="button" class="btn btn-sm btn-secondary" id="btnRatakanMetode" ${locked ? 'disabled' : ''}>Ratakan ke 1–2 model</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="btnRatakanSatuModel" ${locked ? 'disabled' : ''}>Semua ke 1 model</button>
+        </div>` : ''}
+    </div>`;
+}
+
+function renderPertemuanEditor() {
+  const locked = isLocked();
+  syncMetodeInheritance(state.form);
+  renderUnitMetodeSelects();
+  renderMetodeGuardrail();
+
+  document.getElementById('inJumlahPertemuan').value = String(state.form.pertemuan.length);
+  document.getElementById('pertemuanListMount').innerHTML = state.form.pertemuan.map((p, idx) => {
+    const effMetode = getEffectiveMetode(p);
+    const sync = validateMetodeActivity(p);
+    const pillCls = sync.status === 'ok' ? 'is-ok' : sync.status === 'warn' ? 'is-warn' : 'is-neutral';
+
+    return `
+    <div class="p-card">
+      <div class="p-card-top">
+        <span class="p-num">${idx + 1}</span>
+        <strong style="font-size:0.82rem;">Pertemuan ${idx + 1}</strong>
+        ${p.isAi ? '<span class="p-ai-badge">✨ AI</span>' : ''}
+        <div style="margin-left:auto; display:flex; gap:4px;">
+          <button type="button" class="btn btn-sm btn-secondary" data-ai-single="${idx}" ${locked || state.isGenerating ? 'disabled' : ''}>✨ AI P${idx + 1}</button>
+          ${state.form.pertemuan.length > 1 ? `<button type="button" class="btn btn-sm btn-danger-soft" data-del-p="${idx}" ${locked ? 'disabled' : ''}>Hapus</button>` : ''}
+        </div>
+      </div>
+
+      <div class="f-grid">
+        <label class="f-field">Durasi
+          <input type="text" data-p-idx="${idx}" data-p-field="durasi" value="${esc(p.durasi || '')}" ${locked ? 'disabled' : ''}>
+        </label>
+        <label class="f-field">Sub-Materi / Fokus Utama
+          <input type="text" data-p-idx="${idx}" data-p-field="subMateri" value="${esc(p.subMateri || '')}" placeholder="Kosongkan agar ditentukan otomatis oleh AI" ${locked ? 'disabled' : ''}>
+        </label>
+
+        <div class="p-metode-box">
+          <div class="p-metode-head">
+            <span>
+              Metode aktif: <strong>${esc(effMetode)}</strong>
+              <span class="muted">(${p.overrideMetode ? 'Override khusus' : 'Default unit'})</span>
+            </span>
+            <label class="p-override-toggle">
+              <input type="checkbox" data-p-idx="${idx}" data-p-field="overrideMetode" ${p.overrideMetode ? 'checked' : ''} ${locked ? 'disabled' : ''}>
+              Override khusus pertemuan ini
+            </label>
+          </div>
+
+          ${p.overrideMetode ? `
+            <div class="p-override-fields">
+              <label class="f-field">Metode Override
                 <select data-p-idx="${idx}" data-p-field="metode" ${locked ? 'disabled' : ''}>
-                  ${METODE_OPTIONS.map((m) => `<option value="${esc(m)}" ${p.metode === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}
+                  ${METODE_OPTIONS.map((m) => `<option value="${esc(m)}" ${effMetode === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}
                 </select>
               </label>
-              <label class="f-field f-col-full">Sub-Materi / Fokus Utama
-                <input type="text" data-p-idx="${idx}" data-p-field="subMateri" value="${esc(p.subMateri || '')}" placeholder="Kosongkan agar ditentukan otomatis oleh AI" ${locked ? 'disabled' : ''}>
+              <label class="f-field">Alasan Override (disarankan wajib)
+                <input type="text" data-p-idx="${idx}" data-p-field="alasanOverride" value="${esc(p.alasanOverride || '')}" placeholder="Mis. pertemuan penutup pakai PjBL" ${locked ? 'disabled' : ''}>
               </label>
-            </div>
-            ${p.isAi ? `
-              <details style="font-size:0.74rem; color:#334155;">
-                <summary style="cursor:pointer; font-weight:700; color:#3730a3;">Edit Rincian Aktivitas Pertemuan ${idx + 1}</summary>
-                <div class="f-grid" style="margin-top:6px;">
-                  <label class="f-field f-col-full">Pemantik<textarea rows="2" data-p-idx="${idx}" data-p-field="pemantik" ${locked ? 'disabled' : ''}>${esc(p.pemantik || '')}</textarea></label>
-                  <label class="f-field f-col-full">Tahap Memahami<textarea rows="2" data-p-idx="${idx}" data-p-field="eksplorasi" ${locked ? 'disabled' : ''}>${esc(p.eksplorasi || '')}</textarea></label>
-                  <label class="f-field f-col-full">Tahap Mengaplikasikan<textarea rows="2" data-p-idx="${idx}" data-p-field="aplikasi" ${locked ? 'disabled' : ''}>${esc(p.aplikasi || '')}</textarea></label>
-                  <label class="f-field f-col-full">Tahap Merefleksikan<textarea rows="2" data-p-idx="${idx}" data-p-field="refleksi" ${locked ? 'disabled' : ''}>${esc(p.refleksi || '')}</textarea></label>
-                  <label class="f-field">Bukti Belajar / Produk<input type="text" data-p-idx="${idx}" data-p-field="produkBukti" value="${esc(p.produkBukti || '')}" ${locked ? 'disabled' : ''}></label>
-                  <label class="f-field">Asesmen Formatif<input type="text" data-p-idx="${idx}" data-p-field="asesmenFormatif" value="${esc(p.asesmenFormatif || '')}" ${locked ? 'disabled' : ''}></label>
-                </div>
-              </details>` : ''}
-          </div>`).join('');
-      }
+            </div>` : ''}
 
+          <div class="p-sync-row">
+            <span class="sync-pill ${pillCls}">${sync.status === 'ok' ? '✓' : sync.status === 'warn' ? '⚠' : '•'} ${esc(sync.label)}</span>
+            ${sync.status === 'warn' ? `<button type="button" class="btn btn-sm btn-ghost" data-inject-trigger="${idx}" ${locked ? 'disabled' : ''}>+ Sisipkan elemen wajib</button>` : ''}
+          </div>
+        </div>
+      </div>
+
+      ${p.isAi ? `
+        <details style="font-size:0.74rem; color:#334155;">
+          <summary style="cursor:pointer; font-weight:700; color:#3730a3;">Edit Rincian Aktivitas Pertemuan ${idx + 1}</summary>
+          <div class="f-grid" style="margin-top:6px;">
+            <label class="f-field f-col-full">Pemantik<textarea rows="2" data-p-idx="${idx}" data-p-field="pemantik" ${locked ? 'disabled' : ''}>${esc(p.pemantik || '')}</textarea></label>
+            <label class="f-field f-col-full">Tahap Memahami<textarea rows="2" data-p-idx="${idx}" data-p-field="eksplorasi" ${locked ? 'disabled' : ''}>${esc(p.eksplorasi || '')}</textarea></label>
+            <label class="f-field f-col-full">Tahap Mengaplikasikan<textarea rows="2" data-p-idx="${idx}" data-p-field="aplikasi" ${locked ? 'disabled' : ''}>${esc(p.aplikasi || '')}</textarea></label>
+            <label class="f-field f-col-full">Tahap Merefleksikan<textarea rows="2" data-p-idx="${idx}" data-p-field="refleksi" ${locked ? 'disabled' : ''}>${esc(p.refleksi || '')}</textarea></label>
+            <label class="f-field">Bukti Belajar / Produk<input type="text" data-p-idx="${idx}" data-p-field="produkBukti" value="${esc(p.produkBukti || '')}" ${locked ? 'disabled' : ''}></label>
+            <label class="f-field">Asesmen Formatif<input type="text" data-p-idx="${idx}" data-p-field="asesmenFormatif" value="${esc(p.asesmenFormatif || '')}" ${locked ? 'disabled' : ''}></label>
+          </div>
+        </details>` : ''}
+    </div>`;
+  }).join('');
+}
       function renderLampiranEditors() {
         const locked = isLocked();
         document.getElementById('inMedia').value = state.form.mediaAlatSumber.media || '';
@@ -2993,7 +3313,7 @@ const atpBlock = buildAtpContextBlock();
           if (['inServerUrl', 'inServerModel', 'inDirectApiKey', 'inDirectModelPreset', 'inDirectModelCustom', 'inRememberKey', 'promptPreviewArea'].includes(el.id)) return;
           el.disabled = locked;
         });
-       ['addPertemuanBtn', 'autoMetodeBtn', 'toggleBulkSubBtn', 'toggleAllDimensiBtn', 'toggleAllIndikatorBtn', 'toggleTpSuggestionsBtn', 'btnSuggestTpAi', 'resetThemeBtn', 'syncKktpFromTpBtn', 'addSoalBtn', 'addLkpdBtn', 'addGlosBtn', 'btnClearAiMeta', 'btnApplyPastedJson', 'cpSelectAllBtn', 'cpApplyAutoBtn', 'cpReloadBtn', 'atpParseBtn', 'atpCopyParsePromptBtn', 'atpClearBtn', 'atpApplyManualJsonBtn', 'atpDetachUnitBtn'].forEach((id) => {
+       ['addPertemuanBtn', 'autoMetodeBtn', 'toggleBulkSubBtn', 'toggleAllDimensiBtn', 'toggleAllIndikatorBtn', 'toggleTpSuggestionsBtn', 'btnSuggestTpAi', 'resetThemeBtn', 'syncKktpFromTpBtn', 'addSoalBtn', 'addLkpdBtn', 'addGlosBtn', 'btnClearAiMeta', 'btnApplyPastedJson', 'cpSelectAllBtn', 'cpApplyAutoBtn', 'cpReloadBtn', 'atpParseBtn', 'atpCopyParsePromptBtn', 'atpClearBtn', 'atpApplyManualJsonBtn', 'atpDetachUnitBtn', 'btnRatakanMetode', 'btnRatakanSatuModel'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.disabled = locked;
         });
@@ -3029,6 +3349,8 @@ const atpBlock = buildAtpContextBlock();
         renderDimensiAndRhk();
         renderColorPresets();
         renderTpSuggestions();
+          syncMetodeInheritance(f);
+          renderUnitMetodeSelects();
         renderPertemuanEditor();
         renderLampiranEditors();
         syncAiModeUi();
@@ -3498,6 +3820,11 @@ const atpBlock = buildAtpContextBlock();
           };
 
           const sintaks = getSintaksMetode(u.metode, u.shortTitle, mapel);
+            const metodeContract = getMetodeContract(u.metode);
+const coreBlob = [u.pemantik, u.aktivitasEksplorasi, u.aktivitasAplikasi, u.aktivitasRefleksi].filter(Boolean).join(' ');
+const wajibCoreHtml = metodeContract.checkRegex.test(coreBlob)
+  ? ''
+  : `<div style="margin:4px 0; padding:5px 7px; border-left:3px solid ${theme.primaryMain}; background-color:#f8fafc; font-size:${fsSmall}; line-height:1.35;">${metodeContract.fallbackTrigger(esc(u.shortTitle))}</div>`;
           const istilahInline = u.istilahKunci.map((k) => `<b>${esc(k)}</b>`).join(', ');
           const refleksiBody = u.refleksi
             ? nl2br(u.refleksi)
@@ -4673,23 +5000,24 @@ table {
         document.getElementById('addPertemuanBtn').addEventListener('click', () => {
           if (state.form.pertemuan.length >= 36) return;
           state.form.pertemuan.push({
-            no: state.form.pertemuan.length + 1,
-            durasi: state.form.defaultDurasi || '2 × 40 menit',
-            metode: METODE_OPTIONS[state.form.pertemuan.length % 4],
-            subMateri: '',
-            isAi: false,
-          });
+  no: state.form.pertemuan.length + 1,
+  durasi: state.form.defaultDurasi || '2 × 40 menit',
+  metode: state.form.metodeDefaultUnit || METODE_OPTIONS[0],
+  overrideMetode: false,
+  alasanOverride: '',
+  subMateri: '',
+  isAi: false,
+});
           renderPertemuanEditor();
           markDirty();
           schedulePreview();
         });
         document.getElementById('autoMetodeBtn').addEventListener('click', () => {
-          const seq = detectRumpunProfile(getActiveMapel()).metode;
-          state.form.pertemuan.forEach((p, i) => { p.metode = seq[i % seq.length]; });
-          renderPertemuanEditor();
-          markDirty();
-          schedulePreview();
-        });
+  const seq = detectRumpunProfile(getActiveMapel()).metode;
+  state.form.metodeDefaultUnit = seq[0] || METODE_OPTIONS[0];
+  state.form.metodeCadanganUnit = seq.find((m) => m !== state.form.metodeDefaultUnit && /PjBL|Unjuk Kerja/i.test(m)) || seq[1] || '';
+  ratakanMetodeUnit('2');
+});
         document.getElementById('toggleBulkSubBtn').addEventListener('click', () => {
           document.getElementById('bulkSubBox').classList.toggle('hidden');
         });
@@ -4734,6 +5062,85 @@ table {
           if (aiBtn) runAiGeneration('pertemuan_single', Number(aiBtn.dataset.aiSingle));
         });
 
+          document.getElementById('inMetodeDefaultUnit').addEventListener('change', (ev) => {
+  state.form.metodeDefaultUnit = ev.target.value;
+  syncMetodeInheritance(state.form);
+  renderPertemuanEditor();
+  markDirty();
+  schedulePreview();
+});
+
+document.getElementById('inMetodeCadanganUnit').addEventListener('change', (ev) => {
+  state.form.metodeCadanganUnit = ev.target.value;
+  markDirty();
+});
+
+document.getElementById('metodeGuardrailMount').addEventListener('click', (ev) => {
+  if (isLocked()) return;
+  if (ev.target.closest('#btnRatakanMetode')) ratakanMetodeUnit('2');
+  if (ev.target.closest('#btnRatakanSatuModel')) ratakanMetodeUnit('1');
+});
+
+// Tangani checkbox override, pilihan metode/alasan, dan tombol sisipkan elemen wajib
+document.getElementById('pertemuanListMount').addEventListener('change', (ev) => {
+  if (isLocked()) return;
+  const el = ev.target;
+  const idx = Number(el.dataset.pIdx);
+  const field = el.dataset.pField;
+  if (Number.isNaN(idx) || !state.form.pertemuan[idx]) return;
+  const p = state.form.pertemuan[idx];
+
+  if (field === 'overrideMetode') {
+    p.overrideMetode = el.checked;
+    if (!p.overrideMetode) {
+      p.metode = state.form.metodeDefaultUnit;
+      p.alasanOverride = '';
+    } else if (!p.metode) {
+      p.metode = state.form.metodeDefaultUnit;
+    }
+    renderPertemuanEditor();
+    markDirty();
+    schedulePreview();
+  } else if (field === 'metode') {
+    p.metode = el.value;
+    renderPertemuanEditor();
+    markDirty();
+    schedulePreview();
+  }
+});
+
+document.getElementById('pertemuanListMount').addEventListener('input', (ev) => {
+  if (isLocked()) return;
+  const el = ev.target;
+  if (el.dataset.pField === 'alasanOverride') {
+    const idx = Number(el.dataset.pIdx);
+    if (!Number.isNaN(idx) && state.form.pertemuan[idx]) {
+      state.form.pertemuan[idx].alasanOverride = el.value;
+      renderMetodeGuardrail();
+      markDirty();
+    }
+  }
+});
+
+document.getElementById('pertemuanListMount').addEventListener('click', (ev) => {
+  if (isLocked()) return;
+  const btn = ev.target.closest('[data-inject-trigger]');
+  if (!btn) return;
+  const idx = Number(btn.dataset.injectTrigger);
+  const p = state.form.pertemuan[idx];
+  if (!p) return;
+  const m = getEffectiveMetode(p);
+  const topic = (p.subMateri || state.form.judulMateri || 'materi ini').trim();
+  const plainTrigger = getMetodeContract(m).fallbackTrigger(topic).replace(/<[^>]+>/g, '');
+  p.eksplorasi = [plainTrigger, p.eksplorasi].filter(Boolean).join('\n\n');
+  p.isAi = true; // agar textarea rincian aktivitas terbuka untuk disunting
+  renderPertemuanEditor();
+  markDirty();
+  schedulePreview();
+  window.AppSuite.toast(`Elemen wajib ${m} disisipkan ke Tahap Memahami P${idx + 1}.`, 'success');
+});
+
+          
         // Tab 3 AI
         document.querySelectorAll('.ai-mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -4808,8 +5215,14 @@ table {
           const ok = await window.AppSuite.confirm('Hapus penanda & rincian aktivitas AI pada semua pertemuan (sub-materi & durasi tetap dipertahankan)?', 'Bersihkan Konten AI');
           if (!ok) return;
           state.form.pertemuan = state.form.pertemuan.map((p, idx) => ({
-            no: idx + 1, durasi: p.durasi, metode: p.metode, subMateri: p.subMateri, isAi: false,
-          }));
+  no: idx + 1,
+  durasi: p.durasi,
+  metode: getEffectiveMetode(p),
+  overrideMetode: Boolean(p.overrideMetode),
+  alasanOverride: p.overrideMetode ? (p.alasanOverride || '') : '',
+  subMateri: p.subMateri,
+  isAi: false,
+}));
           state.form.aiMeta = { aktif: false, sumber: '', model: '', diperbaruiPada: '' };
           markDirty();
           syncDomFromState();
