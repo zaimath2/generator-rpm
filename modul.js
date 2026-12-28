@@ -442,9 +442,9 @@ function getFaseLetter() {
           fokus: 'Inkuiri ilmiah berbasis fenomena nyata, pembuktian empiris, eksperimen/observasi, analisis data, dan argumen berbasis bukti.',
           pedagogi: 'Buka pembelajaran dengan fenomena anomali atau masalah sains nyata (Mindful). Arahkan siswa merumuskan pertanyaan/hipotesis, mengidentifikasi variabel, melakukan pengamatan/eksperimen (atau simulasi bila alat terbatas), menganalisis data, dan menarik kesimpulan berbasis bukti (Meaningful & Joyful). Cantumkan catatan keselamatan alat/bahan bila ada praktik.',
           asesmen: 'Uji penalaran ilmiah (interpretasi tabel/grafik/data eksperimen, kontrol variabel, penjelasan sebab-akibat), bukan sekadar definisi. Sertakan opsi alternatif simulasi bila sarpras terbatas.',
-          lkpd: 'Strukturkan seperti lembar inkuiri/lab mini: fenomena → rumusan masalah & hipotesis → alat/bahan & keselamatan kerja → tabel data → pertanyaan analisis → simpulan berbasis bukti.',
+          lkpd: 'Sesuaikan dengan sifat materi & metode: jika berupa praktikum/eksperimen gunakan format lab mini (fenomena → masalah & hipotesis → alat/bahan & K3 → tabel data → analisis → simpulan); jika materi konseptual/teoretis gunakan lembar eksplorasi fenomena, pembacaan diagram/simulasi/data, analisis sebab-akibat, dan simpulan berbasis bukti.',
           hindari: 'Jangan sekadar meminta siswa menghafal teori/rumus tanpa kaitan fenomena atau membuat eksperimen yang mengabaikan keselamatan kerja dan ketersediaan alat sekolah.',
-          metode: ['Praktikum / Eksperimen', 'Inquiry Learning', 'Discovery Learning', 'Pembelajaran Berbasis Masalah (PBL)', 'Pembelajaran Berbasis Proyek (PjBL)', 'Unjuk Kerja / Evaluasi'],
+          metode: ['Discovery Learning', 'Inquiry Learning', 'Pembelajaran Berbasis Masalah (PBL)', 'Praktikum / Eksperimen', 'Pembelajaran Berbasis Proyek (PjBL)', 'Unjuk Kerja / Evaluasi'],
           tpTemplates: (m) => [
             `Peserta didik mampu menjelaskan konsep dan mekanisme ilmiah ${m} berdasarkan fenomena kehidupan nyata.`,
             `Peserta didik mampu merumuskan hipotesis serta melakukan pengamatan/percobaan terkontrol terkait ${m} dengan memperhatikan keselamatan kerja.`,
