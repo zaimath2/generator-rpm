@@ -68,13 +68,7 @@
     checkRegex: /kelompok ahli|kelompok asal|jigsaw|saling mengajar|peer teaching|berbagi informasi|perwakilan kelompok|kartu materi|sub-?topik berbeda/i,
     fallbackTrigger: (topic) => `<b>[Alur Kelompok Asal &amp; Ahli – Jigsaw]</b> Siswa dibagi ke kelompok asal dengan sub-fokus <b>${topic}</b> yang berbeda per anggota, berkumpul di kelompok ahli untuk mendalami bagiannya, lalu kembali ke kelompok asal untuk saling mengajar (peer teaching) dan menyusun rangkuman utuh.`,
   },
-  'Flipped Classroom': {
-    wajibLabel: 'Cek pra-kelas & pendalaman aktif',
-    triggerWajib: 'Bahan belajar pra-kelas (video/ringkasan sebelum tatap muka), cek miskonsepsi di awal kelas, dan pendalaman/penerapan aktif saat tatap muka.',
-    promptRule: 'WAJIB di Kegiatan Inti: sebut secara konkret materi PRA-KELAS yang sudah diakses siswa sebelum pertemuan (video singkat/bacaan/lembar catatan), lakukan cek pemahaman & klarifikasi miskonsepsi singkat di "eksplorasi" (maks. 10–15 menit), lalu gunakan sebagian besar waktu "aplikasi" untuk latihan aktif/studi kasus di kelas (bukan ceramah ulang materi dasar).',
-    checkRegex: /pra-?kelas|sebelum kelas|sebelum pertemuan|video|ringkasan|cek pemahaman|miskonsepsi|catatan rumah|pendalaman di kelas|flipped/i,
-    fallbackTrigger: (topic) => `<b>[Cek Pra-Kelas &amp; Pendalaman – Flipped]</b> Sebelum pertemuan, siswa telah menyimak ringkasan/video singkat tentang <b>${topic}</b> dan mencatat 1 pertanyaan. Di awal kelas guru memverifikasi pemahaman & meluruskan miskonsepsi singkat, lalu sisa waktu inti difokuskan pada diskusi kasus dan penerapan aktif.`,
-  },
+  
   'Gamifikasi': {
     wajibLabel: 'Misi, aturan main & umpan balik skor',
     triggerWajib: 'Tema misi/tantangan belajar, aturan main jelas (level/poin/lencana/waktu), tantangan bertahap/kolaboratif, dan umpan balik skor cepat.',
@@ -132,8 +126,16 @@ function syncMetodeInheritance(form = state.form) {
   });
 }
 
+function getMaxMetodeByPertemuan(jumlahPertemuan) {
+  const n = Number(jumlahPertemuan) || 0;
+  if (n >= 8) return 3;
+  if (n >= 5) return 2;
+  return 1;
+}
+
 function analyzeMetodeDiversity(pertemuan = state.form.pertemuan) {
   const total = pertemuan.length;
+  const maxAllowed = getMaxMetodeByPertemuan(total);
   const counts = new Map();
   pertemuan.forEach((p) => {
     const m = getEffectiveMetode(p);
@@ -146,15 +148,15 @@ function analyzeMetodeDiversity(pertemuan = state.form.pertemuan) {
     .map((p) => p.no);
 
   let level = 'ok';
-  let message = `Alur fokus: ${uniqueCount} model dalam ${total} pertemuan.`;
-  if (uniqueCount >= 4 || (total === 3 && uniqueCount === 3)) {
+  let message = `Alur fokus: ${uniqueCount} model dalam ${total} pertemuan (batas maks. ${maxAllowed} model).`;
+  if (uniqueCount > maxAllowed) {
     level = 'warn';
-    message = `Catatan alur: terdeteksi ${uniqueCount} model berbeda dalam ${total} pertemuan. Alur berisiko melebar dan membuat siswa sering beradaptasi ulang — pertimbangkan meratakan ke 1–2 model utama.`;
-  } else if (uniqueCount === 3 && total >= 4) {
+    message = `Catatan alur: terdeteksi ${uniqueCount} model berbeda dalam ${total} pertemuan (batas disarankan maks. ${maxAllowed} model). Pertimbangkan meratakan agar ritme belajar lebih fokus.`;
+  } else if (uniqueCount === maxAllowed && maxAllowed >= 2) {
     level = 'info';
-    message = `${uniqueCount} model berbeda dalam ${total} pertemuan. Masih memungkinkan jika model ke-3 memang khusus pertemuan penutup/evaluasi, atau ratakan ke 1–2 model agar ritme lebih fokus.`;
+    message = `${uniqueCount} model berbeda dalam ${total} pertemuan (sesuai batas maks. ${maxAllowed} model). Pastikan pergantian model disusun berfase.`;
   }
-  return { total, unique, uniqueCount, counts, level, message, missingReasons };
+  return { total, maxAllowed, unique, uniqueCount, counts, level, message, missingReasons };
 }
 
 function validateMetodeActivity(p) {
@@ -179,32 +181,60 @@ function ratakanMetodeUnit(mode = '2') {
   if (!n) return;
   state.undoSnapshot = JSON.parse(JSON.stringify(f));
 
+  const targetCount = mode === '3' ? 3 : mode === '2' ? 2 : 1;
+  const effectiveMax = Math.min(targetCount, getMaxMetodeByPertemuan(n));
   const primary = METODE_OPTIONS.includes(f.metodeDefaultUnit) ? f.metodeDefaultUnit : METODE_OPTIONS[0];
-  let secondary = METODE_OPTIONS.includes(f.metodeCadanganUnit) ? f.metodeCadanganUnit : '';
 
-  if (mode === '2' && (!secondary || secondary === primary)) {
-    // Prioritaskan model penutup/evaluasi yang sudah dipakai guru, selain itu model terbanyak ke-2
-    const stats = analyzeMetodeDiversity(f.pertemuan);
-    const candidates = [...stats.counts.entries()]
-      .filter(([m]) => m !== primary)
-      .sort((a, b) => b[1] - a[1])
-      .map(([m]) => m);
-    secondary =
+  const stats = analyzeMetodeDiversity(f.pertemuan);
+  const candidates = [...stats.counts.entries()]
+    .filter(([m]) => m !== primary)
+    .sort((a, b) => b[1] - a[1])
+    .map(([m]) => m);
+
+  let closing = METODE_OPTIONS.includes(f.metodeCadanganUnit) && f.metodeCadanganUnit !== primary
+    ? f.metodeCadanganUnit
+    : '';
+  if (effectiveMax >= 2 && !closing) {
+    closing =
       candidates.find((m) => m === 'Pembelajaran Berbasis Proyek (PjBL)') ||
       candidates.find((m) => m === 'Unjuk Kerja / Evaluasi') ||
       candidates[0] ||
       '';
   }
 
+  let middle = METODE_OPTIONS.includes(f.metodeKetigaUnit)
+    && f.metodeKetigaUnit !== primary
+    && f.metodeKetigaUnit !== closing
+    ? f.metodeKetigaUnit
+    : '';
+  if (effectiveMax >= 3 && !middle) {
+    middle =
+      candidates.find((m) => m !== closing && /Discovery|Inquiry|Jigsaw/i.test(m)) ||
+      candidates.find((m) => m !== closing) ||
+      '';
+  }
+
+  const useClosing = effectiveMax >= 2 && Boolean(closing) && closing !== primary && n >= 2;
+  const useMiddle = effectiveMax >= 3 && useClosing && Boolean(middle) && middle !== primary && middle !== closing && n >= 8;
+
+  const closingCount = useClosing
+    ? (closing === 'Pembelajaran Berbasis Proyek (PjBL)' && n >= 6 ? 2 : 1)
+    : 0;
+  const mainEnd = n - closingCount;
+  const firstEnd = useMiddle ? Math.ceil(mainEnd / 2) : mainEnd;
+
   f.pertemuan.forEach((p, idx) => {
-    const isClosingSlot = mode === '2' && secondary && secondary !== primary && n >= 2 && (
-      idx === n - 1 || (n >= 6 && idx === n - 2 && p.metode === secondary)
-    );
-    if (isClosingSlot) {
+    if (useClosing && idx >= mainEnd) {
       p.overrideMetode = true;
-      p.metode = secondary;
+      p.metode = closing;
       if (!String(p.alasanOverride || '').trim()) {
-        p.alasanOverride = 'Penutup / produk akhir unit (diratakan ke 2 model)';
+        p.alasanOverride = 'Penutup / produk akhir unit (diratakan otomatis)';
+      }
+    } else if (useMiddle && idx >= firstEnd) {
+      p.overrideMetode = true;
+      p.metode = middle;
+      if (!String(p.alasanOverride || '').trim()) {
+        p.alasanOverride = 'Fase eksplorasi / pendalaman unit (diratakan otomatis)';
       }
     } else {
       p.overrideMetode = false;
@@ -213,15 +243,17 @@ function ratakanMetodeUnit(mode = '2') {
     }
   });
 
-  if (mode === '2' && secondary && secondary !== primary) {
-    f.metodeCadanganUnit = secondary;
-  }
+  f.metodeDefaultUnit = primary;
+  f.metodeCadanganUnit = useClosing ? closing : '';
+  f.metodeKetigaUnit = useMiddle ? middle : '';
+
   markDirty();
   renderPertemuanEditor();
   syncAiModeUi();
   schedulePreview();
-  const usedLabel = mode === '2' && secondary && secondary !== primary ? `2 model (${primary} + ${secondary})` : `1 model (${primary})`;
-  window.AppSuite.toast(`Metode diratakan ke ${usedLabel}.`, 'success');
+
+  const used = [primary, useMiddle ? middle : '', useClosing ? closing : ''].filter(Boolean);
+  window.AppSuite.toast(`Metode diratakan ke ${used.length} model (${used.join(' + ')}).`, 'success');
 }
         
       const DIMENSI_LIST = [
@@ -419,7 +451,7 @@ function getFaseLetter() {
           pedagogi: 'Gunakan teks autentik yang relevan dengan usia siswa (cerita, artikel, dialog, teks lokal/budaya). Terapkan alur bangun konteks → pemodelan teks → konstruksi terbimbing → konstruksi mandiri. Integrasikan kaidah kebahasaan/kosakata di dalam penggunaan teks nyata, bukan terpisah.',
           asesmen: 'Nilai performa berbahasa secara autentik (pemahaman isi tersurat-tersirat, struktur teks, diksi, koherensi, pelafalan/intonasi bila lisan) disertai umpan balik draf/revisi.',
           lkpd: 'Cantumkan kutipan/stimulus teks singkat (atau instruksi memilih teks), panduan anotasi unsur teks, kerangka draf (menulis/berbicara), dan daftar cek sunting sebaya.',
-          hindari: 'Jangan membuat soal hafalan teori tata bahasa yang terlepas dari teks autentik atau meminta siswa langsung menulis/presentasi tanpa pemodelan struktur. model tidak menarik elemen sastra/drama ke unit teks nonfiksi (atau sebaliknya)',
+          hindari: 'Jangan membuat soal hafalan teori tata bahasa yang terlepas dari teks autentik atau meminta siswa langsung menulis/presentasi tanpa pemodelan struktur. Model tidak menarik elemen sastra/drama ke unit teks nonfiksi (atau sebaliknya).',
           metode: ['Kooperatif / Jigsaw', 'Pembelajaran Berbasis Proyek (PjBL)', 'Discovery Learning', 'Unjuk Kerja / Evaluasi'],
           tpTemplates: (m, mp) => [
             `Peserta didik mampu mengidentifikasi fungsi sosial, struktur, dan informasi penting dari teks ${m} autentik.`,
@@ -435,7 +467,7 @@ function getFaseLetter() {
   fokus: 'Inkuiri ilmiah berbasis fenomena nyata, pembuktian empiris, eksperimen/observasi, analisis data, dan argumen berbasis bukti.',
   pedagogi:
     'Buka pembelajaran dengan fenomena anomali atau masalah sains nyata (Mindful). Arahkan siswa merumuskan pertanyaan/hipotesis, mengidentifikasi variabel, melakukan pengamatan/eksperimen (atau simulasi bila alat terbatas), menganalisis data, dan menarik kesimpulan berbasis bukti (Meaningful & Joyful). Cantumkan catatan keselamatan alat/bahan bila ada praktik. ' +
-    'Aturan pemilihan metode per pertemuan: sebelum menetapkan "Praktikum / Eksperimen", periksa apakah topik memiliki alat/bahan aman yang dapat diamati atau dimanipulasi langsung oleh siswa SMP dalam 2 JP. Jika tidak memenuhi syarat, wajib ganti ke "Kajian Literatur", "Studi Kasus", "Simulasi/Model", atau "Diskusi Terarah", lalu cantumkan 1 kalimat alasan pemilihan metode.',
+    'Aturan pemilihan metode per pertemuan: sebelum menetapkan "Praktikum / Eksperimen", periksa apakah topik memiliki alat/bahan aman yang dapat diamati atau dimanipulasi langsung oleh siswa SMP dalam 2 JP. Jika tidak memenuhi syarat, wajib ganti ke "Inquiry Learning", "Discovery Learning", "Pembelajaran Berbasis Masalah (PBL)", atau "Ceramah Interaktif & Diskusi", lalu cantumkan 1 kalimat alasan pemilihan metode.',
   asesmen: 'Uji penalaran ilmiah (interpretasi tabel/grafik/data eksperimen, kontrol variabel, penjelasan sebab-akibat), bukan sekadar definisi. Sertakan opsi alternatif simulasi bila sarpras terbatas.',
   lkpd: 'Sesuaikan dengan sifat materi & metode: jika berupa praktikum/eksperimen gunakan format lab mini (fenomena → masalah & hipotesis → alat/bahan & K3 → tabel data → analisis → simpulan); jika materi konseptual/teoretis gunakan lembar eksplorasi fenomena, pembacaan diagram/simulasi/data, analisis sebab-akibat, dan simpulan berbasis bukti.',
   hindari:
@@ -472,7 +504,7 @@ function getFaseLetter() {
           asesmen: 'Padukan pemahaman makna/ketentuan ibadah atau ajaran dengan analisis studi kasus sikap, refleksi diri, dan observasi pembiasaan perilaku (tidak hanya tes hafalan).',
           lkpd: 'Muat kisah/dilema nilai kontekstual, rujukan makna ajaran, pertanyaan refleksi hati nurani, serta tabel rencana aksi pembiasaan selama 1 minggu.',
           hindari: 'Jangan hanya berupa hafalan teks/dalil tanpa pemahaman makna, atau memberi pertanyaan menghakimi yang tidak inklusif dan tidak ramah perkembangan emosional siswa.',
-          metode: ['Pembelajaran Berbasis Masalah (PBL)', 'Ceramah Interaktif & Diskusi', 'Kooperatif / Jigsaw', 'Pembelajaran Berbasis Proyek (PjBL)', 'Pembelajaran Berdiferensiasi'],
+          metode: ['Pembelajaran Berbasis Masalah (PBL)', 'Ceramah Interaktif & Diskusi', 'Kooperatif / Jigsaw', 'Pembelajaran Berbasis Proyek (PjBL)'],
           tpTemplates: (m) => [
             `Peserta didik mampu memahami makna dan ketentuan pokok ${m} berdasarkan sumber ajaran secara benar.`,
             `Peserta didik mampu menganalisis nilai keteladanan ${m} dalam menyikapi persoalan kehidupan sehari-hari.`,
@@ -504,7 +536,7 @@ function getFaseLetter() {
           asesmen: 'Utamakan unjuk kerja/observasi teknik gerak, koordinasi, pengambilan keputusan saat bermain, kepatuhan keselamatan, dan sikap sportif; teori hanya penguat.',
           lkpd: 'Buat berupa kartu pos gerak / lembar observasi sejawat berisi indikator teknik sederhana, jumlah repetisi/durasi aman, catatan keselamatan, dan refleksi kebugaran.',
           hindari: 'Jangan menjadikan PJOK sebagai kelas teori mencatat semata, atau mengabaikan pemanasan, pendinginan, keamanan lapangan/alat, serta modifikasi bagi beragam kemampuan fisik.',
-          metode: ['Pembelajaran Berdiferensiasi', 'Gamifikasi', 'Kooperatif / Jigsaw', 'Praktikum / Eksperimen', 'Pembelajaran Berbasis Proyek (PjBL)'],
+          metode: ['Gamifikasi', 'Kooperatif / Jigsaw', 'Praktikum / Eksperimen', 'Pembelajaran Berbasis Proyek (PjBL)'],
           tpTemplates: (m) => [
             `Peserta didik mampu menjelaskan konsep gerak, manfaat kebugaran, dan prosedur keselamatan pada aktivitas ${m}.`,
             `Peserta didik mampu mempraktikkan gerak dasar/kombinasi ${m} secara bertahap dengan koordinasi dan kontrol tubuh yang benar.`,
@@ -520,7 +552,7 @@ function getFaseLetter() {
           asesmen: 'Nilai proses berkarya (sketsa/rancangan, kerapian teknik, keamanan alat, orisinalitas, keberfungsian/estetika) sekaligus kemampuan memberi apresiasi/umpan balik.',
           lkpd: 'Susun sebagai lembar studio: inspirasi & sketsa/rancangan → daftar alat/bahan (plus alternatif ramah biaya) → tahapan produksi → daftar cek kualitas → catatan kurasi/apresiasi.',
           hindari: 'Jangan hanya menilai hafalan sejarah/jenis seni atau menuntut bahan mahal yang sulit diakses siswa tanpa alternatif daur ulang/lokal.',
-          metode: ['Pembelajaran Berbasis Proyek (PjBL)', 'Discovery Learning', 'Pembelajaran Berdiferensiasi', 'Kooperatif / Jigsaw', 'Praktikum / Eksperimen', 'Unjuk Kerja / Evaluasi'],
+          metode: ['Pembelajaran Berbasis Proyek (PjBL)', 'Discovery Learning', 'Kooperatif / Jigsaw', 'Praktikum / Eksperimen', 'Unjuk Kerja / Evaluasi'],
           tpTemplates: (m) => [
             `Peserta didik mampu mengidentifikasi unsur, teknik, alat, dan potensi nilai guna/estetika pada ${m}.`,
             `Peserta didik mampu merancang sketsa, prototipe, atau rencana produksi karya/produk ${m} sesuai konteks lokal.`,
@@ -552,7 +584,7 @@ function getFaseLetter() {
           asesmen: 'Kombinasikan cek pemahaman singkat, performa penyelesaian masalah nyata, dan refleksi diri.',
           lkpd: 'Sajikan tujuan singkat, stimulus konteks nyata, langkah kerja bernomor, dan pertanyaan penuntun berpikir kritis.',
           hindari: 'Hindari instruksi abstrak/generik tanpa menyebut contoh nyata, bukti belajar konkret, atau kriteria keberhasilan.',
-          metode: ['Discovery Learning', 'Pembelajaran Berbasis Masalah (PBL)', 'Kooperatif / Jigsaw', 'Pembelajaran Berbasis Proyek (PjBL)', 'Pembelajaran Berdiferensiasi', 'Unjuk Kerja / Evaluasi'],
+          metode: ['Discovery Learning', 'Pembelajaran Berbasis Masalah (PBL)', 'Kooperatif / Jigsaw', 'Pembelajaran Berbasis Proyek (PjBL)', 'Unjuk Kerja / Evaluasi'],
           tpTemplates: (m, mp) => [
             `Peserta didik mampu menjelaskan konsep dasar, istilah kunci, dan karakteristik ${m} dalam konteks ${mp}.`,
             `Peserta didik mampu menerapkan prinsip ${m} untuk menyelesaikan permasalahan kontekstual secara tepat dan sistematis.`,
@@ -647,6 +679,7 @@ const metodeDefaultUnit = 'Discovery Learning';
           defaultDurasi,
 metodeDefaultUnit,
 metodeCadanganUnit: '',
+metodeKetigaUnit: '',
 // ...
 pertemuan: [
   { no: 1, durasi: defaultDurasi, metode: metodeDefaultUnit, overrideMetode: false, alasanOverride: '', subMateri: '', isAi: false },
@@ -2324,12 +2357,7 @@ const atpBlock = buildAtpContextBlock();
       }
 
       function normalizeMetode(raw, fallbackIdx = 0) {
-        const s = String(raw || '').trim().toLowerCase();
-        if (!s) return METODE_OPTIONS[fallbackIdx % METODE_OPTIONS.length];
-        const exact = METODE_OPTIONS.find((m) => m.toLowerCase() === s);
-        if (exact) return exact;
-        const partial = METODE_OPTIONS.find((m) => s.includes(m.toLowerCase().split(' ')[0]) || m.toLowerCase().includes(s));
-        return partial || METODE_OPTIONS[fallbackIdx % METODE_OPTIONS.length];
+        return resolveAiMetode(raw, METODE_OPTIONS[fallbackIdx % METODE_OPTIONS.length]);
       }
 
         function resolveAiMetode(raw, fallback) {
@@ -2343,8 +2371,6 @@ const atpBlock = buildAtpContextBlock();
           [/discovery|penemuan/, 'Discovery Learning'],
           [/inquiry|inkuiri/, 'Inquiry Learning'],
           [/jigsaw|kooperatif/, 'Kooperatif / Jigsaw'],
-          [/berdiferensiasi|diferensiasi/, 'Pembelajaran Berdiferensiasi'],
-          [/flipped/, 'Flipped Classroom'],
           [/gamifikasi|game|gim/, 'Gamifikasi'],
           [/ceramah|diskusi/, 'Ceramah Interaktif & Diskusi'],
           [/praktikum|eksperimen|percobaan/, 'Praktikum / Eksperimen'],
@@ -2761,6 +2787,7 @@ if (p.metodeDefaultUnit && METODE_OPTIONS.includes(p.metodeDefaultUnit)) {
   state.form.metodeDefaultUnit = [...freq.entries()].sort((a, b) => b[1] - a[1])[0][0];
 }
 state.form.metodeCadanganUnit = METODE_OPTIONS.includes(p.metodeCadanganUnit) ? p.metodeCadanganUnit : '';
+state.form.metodeKetigaUnit = METODE_OPTIONS.includes(p.metodeKetigaUnit) ? p.metodeKetigaUnit : '';
 state.form.pertemuan = rawPert.map((item, idx) => {
   const m = normalizeMetode(item.metode, idx);
   const hasFlag = typeof item.overrideMetode === 'boolean';
@@ -2829,6 +2856,7 @@ state.form.pertemuan = rawPert.map((item, idx) => {
             tujuanPembelajaran: f.tujuanPembelajaran.trim(),
               metodeDefaultUnit: f.metodeDefaultUnit,
             metodeCadanganUnit: f.metodeCadanganUnit,
+            metodeKetigaUnit: f.metodeKetigaUnit || '',
             pertemuan: f.pertemuan.map((p, idx) => ({ ...p, no: idx + 1 })),
             mediaAlatSumber: { ...f.mediaAlatSumber },
             diferensiasi: { ...f.diferensiasi },
@@ -3220,7 +3248,8 @@ function renderMetodeGuardrail() {
   const missingNote = stats.missingReasons.length
     ? `<div><b>Catatan alasan:</b> Override pada Pertemuan ${stats.missingReasons.join(', ')} belum disertai alasan khusus.</div>`
     : '';
-  const showActions = stats.level === 'warn' || stats.level === 'info';
+  const showRatakanBatas = stats.level === 'warn' && stats.maxAllowed >= 2;
+  const showActions = stats.level === 'warn' || (stats.level === 'info' && stats.uniqueCount > 1);
 
   mount.innerHTML = `
     <div class="metode-guardrail is-${stats.level}">
@@ -3228,8 +3257,8 @@ function renderMetodeGuardrail() {
       ${missingNote}
       ${showActions ? `
         <div class="metode-guardrail-actions">
-          <button type="button" class="btn btn-sm btn-secondary" id="btnRatakanMetode" ${locked ? 'disabled' : ''}>Ratakan ke 1–2 model</button>
-          <button type="button" class="btn btn-sm btn-ghost" id="btnRatakanSatuModel" ${locked ? 'disabled' : ''}>Semua ke 1 model</button>
+          ${showRatakanBatas ? `<button type="button" class="btn btn-sm btn-secondary" id="btnRatakanMetode" ${locked ? 'disabled' : ''}>Ratakan ke maks. ${stats.maxAllowed} model</button>` : ''}
+          <button type="button" class="btn btn-sm ${showRatakanBatas ? 'btn-ghost' : 'btn-secondary'}" id="btnRatakanSatuModel" ${locked ? 'disabled' : ''}>Semua ke 1 model</button>
         </div>` : ''}
     </div>`;
 }
@@ -3645,20 +3674,6 @@ function renderPertemuanEditor() {
             memahami: `<b>[Kelompok Asal &amp; Pembagian Peran]</b> Memahami sub-bagian tanggung jawab pada topik <b>${t}</b> bersama tim.`,
             mengaplikasikan: `<b>[Diskusi Ahli &amp; Saling Mengajar]</b> Mendalami bagian masing-masing lalu menjelaskan kembali ke anggota kelompok asal.`,
             merefleksikan: `<b>[Integrasi &amp; Umpan Balik]</b> Memeriksa pemahaman utuh kelompok dan menguatkan poin kunci.`,
-          };
-        }
-        if (key.includes('berdiferensiasi')) {
-          return {
-            memahami: `<b>[Pemetaan Kesiapan]</b> Memilih sumber belajar (visual, teks, atau konkret) sesuai kebutuhan untuk memahami <b>${t}</b>.`,
-            mengaplikasikan: `<b>[Tugas Bertingkat &amp; Pilihan Produk]</b> Menyelesaikan tantangan <b>${t}</b> sesuai tingkat kesiapan dengan pendampingan adaptif.`,
-            merefleksikan: `<b>[Umpan Balik Personal]</b> Menilai ketercapaian target masing-masing dan menetapkan langkah tindak lanjut.`,
-          };
-        }
-        if (key.includes('flipped')) {
-          return {
-            memahami: `<b>[Cek Konsep Pra-Kelas]</b> Mengulas ringkasan/video singkat <b>${t}</b> dan mengklarifikasi pertanyaan yang muncul.`,
-            mengaplikasikan: `<b>[Pendalaman Aktif di Kelas]</b> Berlatih menerapkan <b>${t}</b> pada kasus nyata bersama teman dan guru.`,
-            merefleksikan: `<b>[Konfirmasi &amp; Penguatan]</b> Mengulas miskonsepsi utama dan merangkum intisari belajar.`,
           };
         }
         if (key.includes('gamifikasi')) {
@@ -5124,39 +5139,33 @@ table {
           markDirty();
           schedulePreview();
         });
-        function getMaxMetodeByPertemuan(jumlahPertemuan) {
-  const n = Number(jumlahPertemuan) || 0;
-  if (n >= 8) return 3;
-  if (n >= 5) return 2;
-  return 1;
-}
 
 document.getElementById('autoMetodeBtn').addEventListener('click', () => {
   const profile = detectRumpunProfile(getActiveMapel());
-  const seq = Array.isArray(profile?.metode) && profile.metode.length
-    ? profile.metode
-    : METODE_OPTIONS;
+  const seq = (Array.isArray(profile?.metode) ? profile.metode : METODE_OPTIONS)
+    .filter((m) => METODE_OPTIONS.includes(m));
+  const pool = seq.length ? seq : METODE_OPTIONS;
 
-  const jumlahPertemuan = Number(state.form.jumlahPertemuan || state.form.pertemuan?.length || 1);
+  const jumlahPertemuan = state.form.pertemuan.length || 1;
   const maxMetode = getMaxMetodeByPertemuan(jumlahPertemuan);
 
-  const utama = seq[0] || METODE_OPTIONS[0];
+  const utama = pool[0] || METODE_OPTIONS[0];
   const penutup =
     maxMetode >= 2
-      ? seq.find((m) => m !== utama && /PjBL|Unjuk Kerja/i.test(m)) ||
-        seq.find((m) => m !== utama) ||
+      ? pool.find((m) => m !== utama && /PjBL|Unjuk Kerja/i.test(m)) ||
+        pool.find((m) => m !== utama) ||
         ''
       : '';
-  const eksplorasi =
+  const tengah =
     maxMetode >= 3
-      ? seq.find((m) => m !== utama && m !== penutup && /Discovery|Inquiry|Jigsaw/i.test(m)) ||
-        seq.find((m) => m !== utama && m !== penutup) ||
+      ? pool.find((m) => m !== utama && m !== penutup && /Discovery|Inquiry|Jigsaw/i.test(m)) ||
+        pool.find((m) => m !== utama && m !== penutup) ||
         ''
       : '';
 
   state.form.metodeDefaultUnit = utama;
   state.form.metodeCadanganUnit = penutup;
-  state.form.metodeKetigaUnit = eksplorasi; // opsional, jika state mendukung
+  state.form.metodeKetigaUnit = tengah;
 
   ratakanMetodeUnit(String(maxMetode));
 });
@@ -5212,6 +5221,14 @@ document.getElementById('inMetodeCadanganUnit')?.addEventListener('change', (ev)
 document.getElementById('metodeGuardrailMount')?.addEventListener('click', (ev) => {
   if (isLocked()) return;
   if (ev.target.closest('#btnRatakanMetode')) ratakanMetodeUnit('2');
+  if (ev.target.closest('#btnRatakanSatuModel')) ratakanMetodeUnit('1');
+});
+
+        document.getElementById('metodeGuardrailMount')?.addEventListener('click', (ev) => {
+  if (isLocked()) return;
+  if (ev.target.closest('#btnRatakanMetode')) {
+    ratakanMetodeUnit(String(getMaxMetodeByPertemuan(state.form.pertemuan.length)));
+  }
   if (ev.target.closest('#btnRatakanSatuModel')) ratakanMetodeUnit('1');
 });
 
