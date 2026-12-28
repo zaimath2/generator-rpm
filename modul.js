@@ -26,12 +26,10 @@
         'Discovery Learning',
         'Inquiry Learning',
         'Kooperatif / Jigsaw',
-        'Pembelajaran Berdiferensiasi',
-        'Flipped Classroom',
         'Gamifikasi',
         'Ceramah Interaktif & Diskusi',
         'Praktikum / Eksperimen',
-          'Unjuk Kerja / Evaluasi',
+        'Unjuk Kerja / Evaluasi',
       ];
 
         const METODE_PEDAGOGY_CONTRACT = {
@@ -69,13 +67,6 @@
     promptRule: 'WAJIB di Kegiatan Inti: jelaskan struktur JIGSAW secara operasional—pembagian kelompok asal & pembagian sub-topik/kartu materi berbeda per anggota, perpindahan ke kelompok ahli di "eksplorasi", kembali ke kelompok asal untuk saling mengajar (peer teaching) & merangkum utuh di "aplikasi", serta cek pemahaman individu/kelompok.',
     checkRegex: /kelompok ahli|kelompok asal|jigsaw|saling mengajar|peer teaching|berbagi informasi|perwakilan kelompok|kartu materi|sub-?topik berbeda/i,
     fallbackTrigger: (topic) => `<b>[Alur Kelompok Asal &amp; Ahli – Jigsaw]</b> Siswa dibagi ke kelompok asal dengan sub-fokus <b>${topic}</b> yang berbeda per anggota, berkumpul di kelompok ahli untuk mendalami bagiannya, lalu kembali ke kelompok asal untuk saling mengajar (peer teaching) dan menyusun rangkuman utuh.`,
-  },
-  'Pembelajaran Berdiferensiasi': {
-    wajibLabel: 'Pemetaan kesiapan & tugas bertingkat',
-    triggerWajib: 'Pemetaan awal kesiapan/minat/profil belajar siswa, tugas/konten/proses bertingkat (scaffolding & tantangan), serta opsi produk unjuk pemahaman.',
-    promptRule: 'WAJIB di Kegiatan Inti: cantumkan pemetaan awal (kesiapan/minat/profil belajar), bedakan tugas secara eksplisit menjadi minimal 2–3 jalur (pendampingan/scaffolding vs mandiri/tantangan) pada "eksplorasi"/"aplikasi", dan beri pilihan format produk/bukti belajar sesuai kekuatan siswa.',
-    checkRegex: /bertingkat|scaffolding|kesiapan|minat|profil belajar|kelompok dasar|jalur|pilihan produk|opsi produk|pendampingan|tantangan|diferensiasi/i,
-    fallbackTrigger: (topic) => `<b>[Pemetaan &amp; Tugas Bertingkat – Diferensiasi]</b> Berdasarkan pemetaan awal kesiapan/minat belajar pada <b>${topic}</b>, siswa mengerjakan jalur aktivitas bertingkat (kartu panduan/scaffolding untuk perlu bimbingan, latihan kontekstual untuk reguler, dan soal tantangan/analisis lanjut untuk mahir) serta memilih format produk bukti pemahaman.`,
   },
   'Flipped Classroom': {
     wajibLabel: 'Cek pra-kelas & pendalaman aktif',
@@ -317,12 +308,14 @@ function ratakanMetodeUnit(mode = '2') {
       const MONTH_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
       const AI_SYSTEM_PROMPT = [
-        'Berperanlah sebagai ahli kurikulum nasional Indonesia dan guru master berpengalaman yang menguasai pendekatan Pembelajaran Mendalam (BSKAP Nomor 46 Tahun 2025: Berkesadaran/Mindful, Bermakna/Meaningful, Menggembirakan/Joyful).',
-        'Setiap keluaran harus sangat spesifik, operasional, akurat secara keilmuan, natural dalam Bahasa Indonesia baku-komunikatif, dan benar-benar cocok dengan jenjang, fase, kelas, mata pelajaran, serta konteks lokal siswa.',
-        'HINDARI kalimat klise atau generik seperti "diskusikan bersama teman secara aktif" tanpa menyebut topik/aktivitas nyata.',
-        'Sertakan instruksi konkret guru, pertanyaan pemantik terbuka (HOTS), contoh masalah/fenomena nyata, langkah memahami-mengaplikasikan-merefleksikan yang saling terhubung, bukti belajar nyata, asesmen formatif yang terukur, serta diferensiasi bagi beragam kesiapan siswa.',
-        'Kembalikan HANYA objek JSON valid tanpa teks pembuka/penutup dan tanpa markdown.',
-      ].join('\n');
+  'Berperanlah sebagai ahli kurikulum nasional Indonesia dan guru master berpengalaman yang menguasai pendekatan Pembelajaran Mendalam (BSKAP Nomor 46 Tahun 2025: Berkesadaran/Mindful, Bermakna/Meaningful, Menggembirakan/Joyful).',
+  'Setiap keluaran harus sangat spesifik, operasional, akurat secara keilmuan, natural dalam Bahasa Indonesia baku-komunikatif (tidak kaku/berlebihan), dan sesuai jenjang SMP Fase D, kelas, mata pelajaran, serta konteks lokal siswa.',
+  'Saring dan kaitkan CP serta TP secara ketat ke materi pokok yang diminta; jangan memasukkan kompetensi di luar unit kecuali sebagai prasyarat singkat.',
+  'Jaga konsistensi metode/strategi pembelajaran: Gunakan maksimal 1 model untuk unit ≤4 pertemuan, maksimal 2 model untuk 5–7 pertemuan, dan maksimal 3 model untuk ≥8 pertemuan. Susun secara berfase (hindari pergantian bolak-balik tanpa alasan pedagogis), dan tempatkan PjBL—jika dipakai—di blok akhir (PjBL hanya di akhir bila ada produk), pastikan judul dan fokus tiap pertemuan berbeda/berjenjang, dan jangan pernah memberi label "Praktikum / Eksperimen" pada topik yang tidak aman, tidak etis, atau murni abstrak/teoretis di SMP (gunakan simulasi, studi kasus, atau kajian literatur).',
+  'HINDARI kalimat klise atau generik seperti "diskusikan bersama teman secara aktif" tanpa menyebut topik, artefak, atau aktivitas nyata.',
+  'Sertakan instruksi konkret guru, pertanyaan pemantik terbuka (HOTS), contoh masalah/fenomena nyata, alur memahami-mengaplikasikan-merefleksikan yang saling terhubung, bukti belajar nyata, asesmen formatif terukur, diferensiasi kesiapan siswa, serta sinkronisasi nomor pertemuan pada distribusi TP.',
+  'Kembalikan HANYA satu objek JSON valid sesuai skema yang diminta di user prompt, tanpa teks pembuka/penutup, tanpa komentar, dan tanpa blok markdown.',
+].join('\n');
 
       // -----------------------------------------------------------
       // STATE APLIKASI
@@ -411,12 +404,12 @@ function getFaseLetter() {
           asesmen: 'Kombinasikan soal prosedural singkat dengan soal pemodelan/cerita kontekstual multi-langkah; minta siswa menuliskan proses bernalar dan alasan memilih strategi, bukan hanya jawaban akhir.',
           lkpd: 'Susun bertahap: situasi masalah awal → eksplorasi pola/tabel/grafik → perumusan konsep → latihan bertingkat (mudah ke HOTS) → refleksi miskonsepsi.',
           hindari: 'Jangan hanya memberi latihan rumus mekanis tanpa konteks atau menulis aktivitas diskusi tanpa menyebut bilangan/kasus/representasi matematis konkret.',
-          metode: ['Pembelajaran Berbasis Masalah (PBL)', 'Discovery Learning', 'Kooperatif / Jigsaw', 'Pembelajaran Berbasis Proyek (PjBL)', 'Pembelajaran Berdiferensiasi', 'Unjuk Kerja / Evaluasi'],
+          metode: ['Pembelajaran Berbasis Masalah (PBL)', 'Discovery Learning', 'Kooperatif / Jigsaw', 'Pembelajaran Berbasis Proyek (PjBL)', 'Unjuk Kerja / Evaluasi'],
           tpTemplates: (m, mp) => [
             `Peserta didik mampu menjelaskan konsep dasar, notasi, dan keterkaitan unsur pada ${m} menggunakan bahasa sendiri serta contoh konkret.`,
             `Peserta didik mampu merepresentasikan dan menyelesaikan masalah kontekstual ${m} dengan strategi yang tepat serta langkah yang sistematis.`,
             `Peserta didik mampu menganalisis kesalahan/miskonsepsi dan membandingkan efektivitas beberapa strategi penyelesaian ${m}.`,
-            `Peserta didik mampu memodelkan persoalan kehidupan nyata ke dalam bentuk ${m} dan menyajikan justifikasi solusinya.`,
+            `Peserta didik mampu memodelkan persoalan kehidupan nyata menggunakan konsep/model ${m} dan menyajikan justifikasi solusinya.`,
           ],
         },
         bahasa: {
@@ -426,8 +419,8 @@ function getFaseLetter() {
           pedagogi: 'Gunakan teks autentik yang relevan dengan usia siswa (cerita, artikel, dialog, teks lokal/budaya). Terapkan alur bangun konteks → pemodelan teks → konstruksi terbimbing → konstruksi mandiri. Integrasikan kaidah kebahasaan/kosakata di dalam penggunaan teks nyata, bukan terpisah.',
           asesmen: 'Nilai performa berbahasa secara autentik (pemahaman isi tersurat-tersirat, struktur teks, diksi, koherensi, pelafalan/intonasi bila lisan) disertai umpan balik draf/revisi.',
           lkpd: 'Cantumkan kutipan/stimulus teks singkat (atau instruksi memilih teks), panduan anotasi unsur teks, kerangka draf (menulis/berbicara), dan daftar cek sunting sebaya.',
-          hindari: 'Jangan membuat soal hafalan teori tata bahasa yang terlepas dari teks autentik atau meminta siswa langsung menulis/presentasi tanpa pemodelan struktur.',
-          metode: ['Kooperatif / Jigsaw', 'Pembelajaran Berbasis Proyek (PjBL)', 'Discovery Learning', 'Flipped Classroom', 'Pembelajaran Berdiferensiasi', 'Unjuk Kerja / Evaluasi'],
+          hindari: 'Jangan membuat soal hafalan teori tata bahasa yang terlepas dari teks autentik atau meminta siswa langsung menulis/presentasi tanpa pemodelan struktur. model tidak menarik elemen sastra/drama ke unit teks nonfiksi (atau sebaliknya)',
+          metode: ['Kooperatif / Jigsaw', 'Pembelajaran Berbasis Proyek (PjBL)', 'Discovery Learning', 'Unjuk Kerja / Evaluasi'],
           tpTemplates: (m, mp) => [
             `Peserta didik mampu mengidentifikasi fungsi sosial, struktur, dan informasi penting dari teks ${m} autentik.`,
             `Peserta didik mampu menganalisis kaidah kebahasaan, makna tersirat, serta sudut pandang dalam teks ${m}.`,
