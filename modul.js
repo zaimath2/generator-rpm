@@ -437,21 +437,24 @@ function getFaseLetter() {
         },
        
         sains: {
-          key: 'sains',
-          label: 'Profil Sains',
-          fokus: 'Inkuiri ilmiah berbasis fenomena nyata, pembuktian empiris, eksperimen/observasi, analisis data, dan argumen berbasis bukti.',
-          pedagogi: 'Buka pembelajaran dengan fenomena anomali atau masalah sains nyata (Mindful). Arahkan siswa merumuskan pertanyaan/hipotesis, mengidentifikasi variabel, melakukan pengamatan/eksperimen (atau simulasi bila alat terbatas), menganalisis data, dan menarik kesimpulan berbasis bukti (Meaningful & Joyful). Cantumkan catatan keselamatan alat/bahan bila ada praktik.',
-          asesmen: 'Uji penalaran ilmiah (interpretasi tabel/grafik/data eksperimen, kontrol variabel, penjelasan sebab-akibat), bukan sekadar definisi. Sertakan opsi alternatif simulasi bila sarpras terbatas.',
-          lkpd: 'Sesuaikan dengan sifat materi & metode: jika berupa praktikum/eksperimen gunakan format lab mini (fenomena → masalah & hipotesis → alat/bahan & K3 → tabel data → analisis → simpulan); jika materi konseptual/teoretis gunakan lembar eksplorasi fenomena, pembacaan diagram/simulasi/data, analisis sebab-akibat, dan simpulan berbasis bukti.',
-          hindari: 'Jangan sekadar meminta siswa menghafal teori/rumus tanpa kaitan fenomena atau membuat eksperimen yang mengabaikan keselamatan kerja dan ketersediaan alat sekolah.',
-          metode: ['Discovery Learning', 'Inquiry Learning', 'Pembelajaran Berbasis Masalah (PBL)', 'Praktikum / Eksperimen', 'Pembelajaran Berbasis Proyek (PjBL)', 'Unjuk Kerja / Evaluasi'],
-          tpTemplates: (m) => [
-            `Peserta didik mampu menjelaskan konsep dan mekanisme ilmiah ${m} berdasarkan fenomena kehidupan nyata.`,
-            `Peserta didik mampu merumuskan hipotesis serta melakukan pengamatan/percobaan terkontrol terkait ${m} dengan memperhatikan keselamatan kerja.`,
-            `Peserta didik mampu mengolah data hasil pengamatan ${m} dan mengevaluasi kesesuaiannya dengan bukti ilmiah.`,
-            `Peserta didik mampu merancang penjelasan atau solusi berbasis prinsip ${m} untuk isu sains di lingkungan sekitar.`,
-          ],
-        },
+  key: 'sains',
+  label: 'Profil Sains',
+  fokus: 'Inkuiri ilmiah berbasis fenomena nyata, pembuktian empiris, eksperimen/observasi, analisis data, dan argumen berbasis bukti.',
+  pedagogi:
+    'Buka pembelajaran dengan fenomena anomali atau masalah sains nyata (Mindful). Arahkan siswa merumuskan pertanyaan/hipotesis, mengidentifikasi variabel, melakukan pengamatan/eksperimen (atau simulasi bila alat terbatas), menganalisis data, dan menarik kesimpulan berbasis bukti (Meaningful & Joyful). Cantumkan catatan keselamatan alat/bahan bila ada praktik. ' +
+    'Aturan pemilihan metode per pertemuan: sebelum menetapkan "Praktikum / Eksperimen", periksa apakah topik memiliki alat/bahan aman yang dapat diamati atau dimanipulasi langsung oleh siswa SMP dalam 2 JP. Jika tidak memenuhi syarat, wajib ganti ke "Kajian Literatur", "Studi Kasus", "Simulasi/Model", atau "Diskusi Terarah", lalu cantumkan 1 kalimat alasan pemilihan metode.',
+  asesmen: 'Uji penalaran ilmiah (interpretasi tabel/grafik/data eksperimen, kontrol variabel, penjelasan sebab-akibat), bukan sekadar definisi. Sertakan opsi alternatif simulasi bila sarpras terbatas.',
+  lkpd: 'Sesuaikan dengan sifat materi & metode: jika berupa praktikum/eksperimen gunakan format lab mini (fenomena → masalah & hipotesis → alat/bahan & K3 → tabel data → analisis → simpulan); jika materi konseptual/teoretis gunakan lembar eksplorasi fenomena, pembacaan diagram/simulasi/data, analisis sebab-akibat, dan simpulan berbasis bukti.',
+  hindari:
+    'Jangan sekadar meminta siswa menghafal teori/rumus tanpa kaitan fenomena, membuat eksperimen yang mengabaikan keselamatan kerja/ketersediaan alat sekolah, atau menetapkan "Praktikum / Eksperimen" untuk topik murni teoretis, mikroskopis-abstrak tanpa alat bantu, medis/sensitif, atau tidak etis di kelas (seperti gametogenesis, hormon, penyakit, dan kontrasepsi).',
+  metode: ['Discovery Learning', 'Inquiry Learning', 'Pembelajaran Berbasis Masalah (PBL)', 'Praktikum / Eksperimen', 'Pembelajaran Berbasis Proyek (PjBL)', 'Unjuk Kerja / Evaluasi'],
+  tpTemplates: (m) => [
+    `Peserta didik mampu menjelaskan konsep dan mekanisme ilmiah ${m} berdasarkan fenomena kehidupan nyata.`,
+    `Peserta didik mampu merumuskan hipotesis serta melakukan pengamatan/percobaan terkontrol terkait ${m} dengan memperhatikan keselamatan kerja.`,
+    `Peserta didik mampu mengolah data hasil pengamatan ${m} dan mengevaluasi kesesuaiannya dengan bukti ilmiah.`,
+    `Peserta didik mampu merancang penjelasan atau solusi berbasis prinsip ${m} untuk isu sains di lingkungan sekitar.`,
+  ],
+},
         sosial: {
           key: 'sosial',
           label: 'Profil Sosial',
