@@ -5124,11 +5124,41 @@ table {
           markDirty();
           schedulePreview();
         });
-        document.getElementById('autoMetodeBtn').addEventListener('click', () => {
-  const seq = detectRumpunProfile(getActiveMapel()).metode;
-  state.form.metodeDefaultUnit = seq[0] || METODE_OPTIONS[0];
-  state.form.metodeCadanganUnit = seq.find((m) => m !== state.form.metodeDefaultUnit && /PjBL|Unjuk Kerja/i.test(m)) || seq[1] || '';
-  ratakanMetodeUnit('2');
+        function getMaxMetodeByPertemuan(jumlahPertemuan) {
+  const n = Number(jumlahPertemuan) || 0;
+  if (n >= 8) return 3;
+  if (n >= 5) return 2;
+  return 1;
+}
+
+document.getElementById('autoMetodeBtn').addEventListener('click', () => {
+  const profile = detectRumpunProfile(getActiveMapel());
+  const seq = Array.isArray(profile?.metode) && profile.metode.length
+    ? profile.metode
+    : METODE_OPTIONS;
+
+  const jumlahPertemuan = Number(state.form.jumlahPertemuan || state.form.pertemuan?.length || 1);
+  const maxMetode = getMaxMetodeByPertemuan(jumlahPertemuan);
+
+  const utama = seq[0] || METODE_OPTIONS[0];
+  const penutup =
+    maxMetode >= 2
+      ? seq.find((m) => m !== utama && /PjBL|Unjuk Kerja/i.test(m)) ||
+        seq.find((m) => m !== utama) ||
+        ''
+      : '';
+  const eksplorasi =
+    maxMetode >= 3
+      ? seq.find((m) => m !== utama && m !== penutup && /Discovery|Inquiry|Jigsaw/i.test(m)) ||
+        seq.find((m) => m !== utama && m !== penutup) ||
+        ''
+      : '';
+
+  state.form.metodeDefaultUnit = utama;
+  state.form.metodeCadanganUnit = penutup;
+  state.form.metodeKetigaUnit = eksplorasi; // opsional, jika state mendukung
+
+  ratakanMetodeUnit(String(maxMetode));
 });
         document.getElementById('toggleBulkSubBtn').addEventListener('click', () => {
           document.getElementById('bulkSubBox').classList.toggle('hidden');
