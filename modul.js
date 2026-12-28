@@ -1872,7 +1872,7 @@ if (!METODE_OPTIONS.includes(state.form.metodeDefaultUnit)) {
 const subs = Array.isArray(unit.subMateri) ? unit.subMateri : [];
 state.form.pertemuan = Array.from({ length: count }, (_, idx) => {
   const prev = state.form.pertemuan[idx];
-  const keepOverride = Boolean(prev?.overrideMetode && METODE_OPTIONS.includes(prev?.metode));
+ const keepOverride = false;
   return {
     no: idx + 1,
     durasi,
@@ -2291,7 +2291,8 @@ const atpBlock = buildAtpContextBlock();
           depthRule,
          'WAJIB PERTAHANKAN metode yang sudah ditetapkan guru pada setiap pertemuan di atas. Jangan mengganti label metode. Untuk SETIAP pertemuan, kegiatan inti (eksplorasi & aplikasi) WAJIB secara nyata memuat elemen/trigger sesuai "Syarat inti" metode tersebut — label metode tidak boleh berdiri sendiri.',
           'Pastikan aktivitas setiap pertemuan, LKPD, asesmen, dan rubrik KKTP secara eksplisit mematuhi Panduan Pedagogi Khusus Rumpun di atas, serta mencerminkan Indikator Kinerja Guru & Dimensi Profil Lulusan yang dipilih.',
-          `BATAS CAKUPAN WAJIB: Turunkan "tujuanPembelajaran", "subMateri", "rubrikKktp", "bankSoalAsesmen", "lkpd", dan "glosarium" HANYA dari bagian/klausa CP yang membahas "${f.judulMateri.trim() || '-'}". JANGAN memasukkan topik saudara lain yang berada dalam kalimat CP yang sama.`,
+         `BATAS CAKUPAN WAJIB: Turunkan "tujuanPembelajaran", "subMateri", "rubrikKktp", "bankSoalAsesmen", "lkpd", dan "glosarium" HANYA dari bagian/klausa CP yang membahas "${f.judulMateri.trim() || '-'}". JANGAN memasukkan topik saudara lain yang berada dalam kalimat CP yang sama.`,
+          `ATURAN SUB-MATERI (WAJIB): Kembalikan TEPAT ${n} item pada array "pertemuan". Isi setiap "subMateri" dengan topik spesifik & berjenjang (bukan mengulang judul "${f.judulMateri.trim() || '-'}" saja, tanpa duplikasi antar-pertemuan, dan jangan kosong).`,
             '',
           'Balas HANYA JSON valid dengan struktur tepat:',
           `{
@@ -3782,12 +3783,21 @@ function renderPertemuanEditor() {
             : idx < Math.ceil(totalP * 0.65) ? 'aplikasi'
             : idx === totalP - 1 ? 'evaluasi'
             : 'analisis';
+          const rawSub = (item.subMateri || '').trim();
+          const normSub = (v) => String(v || '').toLowerCase().replace(/\s+/g, ' ').trim();
+          const isOnlyMateri = Boolean(rawSub) && normSub(rawSub) === normSub(materi);
+          const phaseLabelMap = {
+            dasar: 'Eksplorasi Konsep',
+            aplikasi: 'Penerapan',
+            analisis: 'Pendalaman & Analisis',
+            evaluasi: 'Refleksi & Evaluasi',
+          };
           const defaultSub = idx === 0
             ? `Konsep Dasar ${materi}`
             : idx === totalP - 1
               ? `Refleksi & Evaluasi ${materi}`
-              : `Pendalaman ${materi} #${idx + 1}`;
-          const shortTitle = (item.subMateri || '').trim() || defaultSub;
+              : `${phaseLabelMap[phase] || 'Pendalaman'} ${materi} (P${idx + 1})`;
+          const shortTitle = (!rawSub || isOnlyMateri) ? defaultSub : rawSub;
           return {
             no: idx + 1,
             durasi: item.durasi || f.defaultDurasi || '2 × 40 menit',
