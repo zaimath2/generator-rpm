@@ -2103,18 +2103,23 @@ state.form.pertemuan = Array.from({ length: count }, (_, idx) => {
       // -----------------------------------------------------------
       // PROMPT ENGINE & JSON PARSER KELAS AHLI
       // -----------------------------------------------------------
-      function buildContextSummary() {
+      function buildContextSummary(options = {}) {
+        const autoMetodeIdx = Number.isInteger(options?.autoMetodeIdx) ? options.autoMetodeIdx : null;
         const f = state.form;
         const mapel = getActiveMapel();
         const fase = getFaseLetter(f.kelasLabel);
         const rumpun = detectRumpunProfile(mapel);
         const rhk = RHK_DATA.find((r) => r.id === f.rhkId) || RHK_DATA[0];
-       const pertLines = f.pertemuan.map((p, i) => {
-  const m = getEffectiveMetode(p, f);
-  const c = getMetodeContract(m);
-  const note = p.overrideMetode ? ` [OVERRIDE: ${p.alasanOverride || 'alasan khusus guru'}]` : ' [Default unit]';
-  return `  - P${i + 1} (${p.durasi || f.defaultDurasi}, metode WAJIB: ${m}${note}): ${p.subMateri || '(tentukan sub-materi paling logis & berurutan)'}\n    ↳ Syarat inti P${i + 1}: ${c.promptRule}`;
-}).join('\n');
+        const pertLines = f.pertemuan.map((p, i) => {
+          const m = getEffectiveMetode(p, f);
+          const c = getMetodeContract(m);
+          if (i === autoMetodeIdx) {
+            return `  - P${i + 1} (${p.durasi || f.defaultDurasi}, metode: BEBAS DIPILIH AI sesuai sub-materi; default unit saat ini: ${m}): ${p.subMateri || '(tentukan sub-materi paling logis & berurutan)'}`;
+          }
+          const note = p.overrideMetode ? ` [OVERRIDE: ${p.alasanOverride || 'alasan khusus guru'}]` : ' [Default unit]';
+          return `  - P${i + 1} (${p.durasi || f.defaultDurasi}, metode WAJIB: ${m}${note}): ${p.subMateri || '(tentukan sub-materi paling logis & berurutan)'}\n    ↳ Syarat inti P${i + 1}: ${c.promptRule}`;
+        }).join('\n');
+          
 const atpBlock = buildAtpContextBlock();
         return [
           ...(atpBlock ? ['', atpBlock] : []),
@@ -2160,7 +2165,7 @@ const atpBlock = buildAtpContextBlock();
         const f = state.form;
         const n = f.pertemuan.length;
         const rumpun = detectRumpunProfile(getActiveMapel());
-        const ctx = buildContextSummary();
+        const ctx = buildContextSummary(task === 'pertemuan_single' ? { autoMetodeIdx: singleIdx } : {});
 
         if (task === 'tp') {
           const mapel = getActiveMapel();
@@ -2191,40 +2196,45 @@ const atpBlock = buildAtpContextBlock();
         }
         if (task === 'pertemuan_single') {
           const p = f.pertemuan[singleIdx] || f.pertemuan[0];
-const mWajib = getEffectiveMetode(p, f);
-const kontrak = getMetodeContract(mWajib);
-return [
+          const subFokus = (p.subMateri || f.judulMateri || '').trim();
+          const panduanMetode = METODE_OPTIONS
+            .map((m) => `- ${m}: ${getMetodeContract(m).triggerWajib}`)
+            .join('\n');
+          return [
             ctx,
             '',
-            `TUGAS: Susun ulang HANYA detail Pertemuan ${singleIdx + 1} (${p.durasi}, sub-materi: "${p.subMateri || f.judulMateri}", metode WAJIB: "${mWajib}" — JANGAN ganti metode).`,
-            kontrak.promptRule,
+            `TUGAS: Susun ulang HANYA detail Pertemuan ${singleIdx + 1} (${p.durasi || f.defaultDurasi}, sub-materi: "${subFokus}").`,
+            `ATURAN PEMILIHAN METODE (WAJIB): Abaikan default unit ("${f.metodeDefaultUnit}") bila kurang cocok untuk sub-materi "${subFokus}". PILIH SATU metode yang PALING SESUAI dengan karakteristik materi ajar pertemuan ini dari daftar resmi berikut (tetap boleh memilih "${f.metodeDefaultUnit}" bila memang paling tepat):`,
+            panduanMetode,
+            '',
+            'Pastikan langkah "eksplorasi", "aplikasi", dan "refleksi" secara NYATA memuat elemen wajib dari metode yang kamu pilih (agar indikator keselarasan terpenuhi).',
             `Pastikan langkah pertemuan mematuhi panduan rumpun: ${rumpun.pedagogi}`,
             `Hindari: ${rumpun.hindari}`,
-            '',
-            'Balas HANYA JSON valid dengan struktur tepat:',
+            'Balas HANYA JSON:',
             `{
-  "pertemuan": [
-    {
-      "no": ${singleIdx + 1},
-      "subMateri": "...",
-      "judulLengkap": "...",
-      "fokus": "...",
-      "metode": "${mWajib}",
-      "pemantik": "...",
-      "apersepsi": "...",
-      "eksplorasi": "...",
-      "aplikasi": "...",
-      "refleksi": "...",
-      "asesmenFormatif": "...",
-      "penutup": "...",
-      "produkBukti": "...",
-      "diferensiasiSingkat": "...",
-      "istilahKunci": ["..."]
-    }
-  ]
+  "pertemuan": [{
+    "no": ${singleIdx + 1},
+    "subMateri": ${JSON.stringify(subFokus)},
+    "judulLengkap": "...",
+    "fokus": "...",
+    "metode": "Tulis PERSIS salah satu nama metode dari daftar resmi di atas",
+    "alasanMetode": "1 kalimat singkat mengapa metode ini paling cocok untuk sub-materi pertemuan ini",
+    "pemantik": "Pertanyaan terbuka menggugah rasa ingin tahu & relevan konteks siswa",
+    "apersepsi": "Pengait pengetahuan awal & asesmen diagnostik singkat 3-5 menit",
+    "eksplorasi": "Tahap Memahami (Mindful & Meaningful): aktivitas konkret guru & siswa sesuai elemen wajib metode terpilih",
+    "aplikasi": "Tahap Mengaplikasikan (Meaningful & Joyful): tugas/eksplorasi/diskusi berdiferensiasi konkret sesuai metode terpilih",
+    "refleksi": "Tahap Merefleksikan: presentasi, umpan balik sejawat, dan refleksi metakognisi",
+    "asesmenFormatif": "Cara cek ketercapaian + kriteria singkat",
+    "penutup": "Simpulan bersama, apresiasi positif, & tindak lanjut",
+    "produkBukti": "Artefak/LKPD nyata yang dihasilkan siswa",
+    "diferensiasiSingkat": "Bentuk scaffolding bagi yang perlu bimbingan & tantangan bagi yang cepat",
+    "istilahKunci": ["..."]
+  }]
 }`,
           ].join('\n');
         }
+
+          
         if (task === 'kktp') {
           return `${ctx}\n\nTUGAS: Susun rubrik KKTP 4 skala yang spesifik dan dapat diamati untuk setiap Tujuan Pembelajaran (minimal 3 baris jika TP belum banyak), sesuai arah asesmen ${rumpun.label}: ${rumpun.asesmen}\nBalas HANYA JSON:\n{\n  "rubrikKktp": [{\n    "tp": "...",\n    "perluBimbingan": "Deskripsi konkret kemampuan awal (skor 1)",\n    "cukup": "Deskripsi capaian parsial (skor 2)",\n    "baik": "Deskripsi tuntas mandiri sesuai indikator (skor 3)",\n    "sangatBaik": "Deskripsi penguasaan mendalam/HOTS/transfer konteks (skor 4)"\n  }]\n}`;
         }
@@ -2329,33 +2339,78 @@ return [
         return partial || METODE_OPTIONS[fallbackIdx % METODE_OPTIONS.length];
       }
 
-      function mapAiPertemuanItem(raw, idx, prev) {
-  const sub = String(raw?.subMateri || prev?.subMateri || `Sub-Materi ${idx + 1}`).trim();
-  const metodeTerkunci = prev
-    ? getEffectiveMetode(prev)
-    : normalizeMetode(raw?.metode, idx);
-  return {
-    no: idx + 1,
-    durasi: prev?.durasi || state.form.defaultDurasi,
-    metode: metodeTerkunci,
-    overrideMetode: Boolean(prev?.overrideMetode),
-    alasanOverride: prev?.overrideMetode ? String(prev?.alasanOverride || '') : '',
-    subMateri: sub,
-    judulLengkap: String(raw?.judulLengkap || sub).trim(),
-    fokus: String(raw?.fokus || '').trim(),
-    pemantik: String(raw?.pemantik || '').trim(),
-    apersepsi: String(raw?.apersepsi || '').trim(),
-    eksplorasi: String(raw?.eksplorasi || '').trim(),
-    aplikasi: String(raw?.aplikasi || '').trim(),
-    refleksi: String(raw?.refleksi || '').trim(),
-    asesmenFormatif: String(raw?.asesmenFormatif || '').trim(),
-    penutup: String(raw?.penutup || '').trim(),
-    produkBukti: String(raw?.produkBukti || '').trim(),
-    diferensiasiSingkat: String(raw?.diferensiasiSingkat || '').trim(),
-    istilahKunci: Array.isArray(raw?.istilahKunci) ? raw.istilahKunci.map((x) => String(x || '').trim()).filter(Boolean) : [],
-    isAi: true,
-  };
-}
+        function resolveAiMetode(raw, fallback) {
+        const s = String(raw || '').trim().toLowerCase();
+        if (!s) return fallback;
+        const exact = METODE_OPTIONS.find((m) => m.toLowerCase() === s);
+        if (exact) return exact;
+        const rules = [
+          [/\bpjbl\b|proyek/, 'Pembelajaran Berbasis Proyek (PjBL)'],
+          [/\bpbl\b|berbasis masalah/, 'Pembelajaran Berbasis Masalah (PBL)'],
+          [/discovery|penemuan/, 'Discovery Learning'],
+          [/inquiry|inkuiri/, 'Inquiry Learning'],
+          [/jigsaw|kooperatif/, 'Kooperatif / Jigsaw'],
+          [/berdiferensiasi|diferensiasi/, 'Pembelajaran Berdiferensiasi'],
+          [/flipped/, 'Flipped Classroom'],
+          [/gamifikasi|game|gim/, 'Gamifikasi'],
+          [/ceramah|diskusi/, 'Ceramah Interaktif & Diskusi'],
+          [/praktikum|eksperimen|percobaan/, 'Praktikum / Eksperimen'],
+          [/unjuk kerja|evaluasi|performa/, 'Unjuk Kerja / Evaluasi'],
+        ];
+        const hit = rules.find(([re]) => re.test(s));
+        return hit ? hit[1] : fallback;
+      }
+        
+      function mapAiPertemuanItem(raw, idx, prev, options = {}) {
+        const sub = String(raw?.subMateri || prev?.subMateri || `Sub-Materi ${idx + 1}`).trim();
+        const allowAutoMetode = Boolean(options?.allowAutoMetode);
+        const defaultUnit = METODE_OPTIONS.includes(state.form.metodeDefaultUnit)
+          ? state.form.metodeDefaultUnit
+          : METODE_OPTIONS[0];
+        const rawMetode = String(raw?.metode || '').trim();
+        const fallbackMetode = prev ? getEffectiveMetode(prev) : defaultUnit;
+
+        const metodeTerpilih = allowAutoMetode
+          ? (rawMetode ? resolveAiMetode(rawMetode, fallbackMetode) : fallbackMetode)
+          : (prev ? getEffectiveMetode(prev) : resolveAiMetode(rawMetode, defaultUnit));
+
+        let overrideMetode = Boolean(prev?.overrideMetode);
+        let alasanOverride = overrideMetode ? String(prev?.alasanOverride || '') : '';
+
+        if (allowAutoMetode && rawMetode) {
+          if (metodeTerpilih !== defaultUnit) {
+            overrideMetode = true;
+            alasanOverride = String(raw?.alasanMetode || raw?.alasanOverride || '').trim()
+              || `Disesuaikan AI dengan materi: ${sub}`;
+          } else {
+            overrideMetode = false;
+            alasanOverride = '';
+          }
+        }
+
+        return {
+          no: idx + 1,
+          durasi: prev?.durasi || state.form.defaultDurasi,
+          metode: metodeTerpilih,
+          overrideMetode,
+          alasanOverride,
+          subMateri: sub,
+          judulLengkap: String(raw?.judulLengkap || sub).trim(),
+          fokus: String(raw?.fokus || '').trim(),
+          pemantik: String(raw?.pemantik || '').trim(),
+          apersepsi: String(raw?.apersepsi || '').trim(),
+          eksplorasi: String(raw?.eksplorasi || '').trim(),
+          aplikasi: String(raw?.aplikasi || '').trim(),
+          refleksi: String(raw?.refleksi || '').trim(),
+          asesmenFormatif: String(raw?.asesmenFormatif || '').trim(),
+          penutup: String(raw?.penutup || '').trim(),
+          produkBukti: String(raw?.produkBukti || '').trim(),
+          diferensiasiSingkat: String(raw?.diferensiasiSingkat || '').trim(),
+          istilahKunci: Array.isArray(raw?.istilahKunci) ? raw.istilahKunci.map((x) => String(x || '').trim()).filter(Boolean) : [],
+          isAi: true,
+        };
+      }
+        
       function applyAiResult(data, task, sourceLabel, modelUsed, singleIdx = 0) {
         if (!data || typeof data !== 'object') {
           return { ok: false, error: 'Format balasan AI kosong atau bukan objek JSON.' };
@@ -2372,12 +2427,14 @@ return [
           appliedParts.push(`${data.tujuanPembelajaran.length} TP`);
         }
 
-        if (task === 'pertemuan_single' && Array.isArray(data.pertemuan) && data.pertemuan.length) {
+       if (task === 'pertemuan_single' && Array.isArray(data.pertemuan) && data.pertemuan.length) {
           const prev = state.form.pertemuan[singleIdx];
-          state.form.pertemuan[singleIdx] = mapAiPertemuanItem(data.pertemuan[0], singleIdx, prev);
-          appliedParts.push(`Pertemuan ${singleIdx + 1}`);
+          const updated = mapAiPertemuanItem(data.pertemuan[0], singleIdx, prev, { allowAutoMetode: true });
+          state.form.pertemuan[singleIdx] = updated;
+          appliedParts.push(`Pertemuan ${singleIdx + 1} (${updated.metode})`);
         } else if (task === 'full' && Array.isArray(data.pertemuan) && data.pertemuan.length) {
-          state.form.pertemuan = data.pertemuan.map((item, idx) => mapAiPertemuanItem(item, idx, state.form.pertemuan[idx]));
+           
+           state.form.pertemuan = data.pertemuan.map((item, idx) => mapAiPertemuanItem(item, idx, state.form.pertemuan[idx]));
           appliedParts.push(`${state.form.pertemuan.length} pertemuan`);
         }
 
