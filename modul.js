@@ -267,6 +267,15 @@ function ratakanMetodeUnit(mode = '2') {
         'Komunikasi',
       ];
       const DEFAULT_DIMENSI = ['Penalaran Kritis', 'Kreativitas', 'Kolaborasi', 'Kemandirian', 'Komunikasi'];
+      const TUJUH_KEBIASAAN_LIST = [
+        'Bangun Pagi',
+        'Beribadah',
+        'Berolahraga',
+        'Makan Sehat dan Bergizi',
+        'Gemar Belajar',
+        'Bermasyarakat',
+        'Tidur Cepat',
+      ];
       const RHK_DATA = [
         {
           id: 'rhk1',
@@ -345,7 +354,7 @@ function ratakanMetodeUnit(mode = '2') {
   'Saring dan kaitkan CP serta TP secara ketat ke materi pokok yang diminta; jangan memasukkan kompetensi di luar unit kecuali sebagai prasyarat singkat.',
   'Jaga konsistensi metode/strategi pembelajaran: Gunakan maksimal 1 model untuk unit ≤4 pertemuan, maksimal 2 model untuk 5–7 pertemuan, dan maksimal 3 model untuk ≥8 pertemuan. Susun secara berfase (hindari pergantian bolak-balik tanpa alasan pedagogis), dan tempatkan PjBL—jika dipakai—di blok akhir (PjBL hanya di akhir bila ada produk), pastikan judul dan fokus tiap pertemuan berbeda/berjenjang, dan jangan pernah memberi label "Praktikum / Eksperimen" pada topik yang tidak aman, tidak etis, atau murni abstrak/teoretis di SMP (gunakan simulasi, studi kasus, atau kajian literatur).',
   'HINDARI kalimat klise atau generik seperti "diskusikan bersama teman secara aktif" tanpa menyebut topik, artefak, atau aktivitas nyata.',
-  'Sertakan instruksi konkret guru, pertanyaan pemantik terbuka (HOTS), contoh masalah/fenomena nyata, alur memahami-mengaplikasikan-merefleksikan yang saling terhubung, bukti belajar nyata, asesmen formatif terukur, diferensiasi kesiapan siswa, serta sinkronisasi nomor pertemuan pada distribusi TP.',
+  'Pada setiap tahap pembelajaran mendalam (pendahuluan, memahami, mengaplikasikan, merefleksikan, penutup), bedakan secara eksplisit Aktivitas Guru dan Aktivitas Murid (format baris Guru: ... dan Murid: ...). Hubungkan tiap pertemuan secara natural dengan 1–2 dari 7 Kebiasaan Anak Indonesia Hebat. Sertakan ice breaking yang sesuai topik pertemuan hanya secara selektif (tidak semua pertemuan harus memiliki ice breaking). Tetap lengkapi pertanyaan pemantik terbuka (HOTS), bukti belajar nyata, asesmen formatif terukur, diferensiasi, serta sinkronisasi nomor pertemuan pada distribusi TP.',
   'Kembalikan HANYA satu objek JSON valid sesuai skema yang diminta di user prompt, tanpa teks pembuka/penutup, tanpa komentar, dan tanpa blok markdown.',
 ].join('\n');
 
@@ -682,8 +691,8 @@ metodeCadanganUnit: '',
 metodeKetigaUnit: '',
 // ...
 pertemuan: [
-  { no: 1, durasi: defaultDurasi, metode: metodeDefaultUnit, overrideMetode: false, alasanOverride: '', subMateri: '', isAi: false },
-  { no: 2, durasi: defaultDurasi, metode: metodeDefaultUnit, overrideMetode: false, alasanOverride: '', subMateri: '', isAi: false },
+  { no: 1, durasi: defaultDurasi, metode: metodeDefaultUnit, overrideMetode: false, alasanOverride: '', subMateri: '', kebiasaanHebat: '', iceBreaking: '', isAi: false },
+  { no: 2, durasi: defaultDurasi, metode: metodeDefaultUnit, overrideMetode: false, alasanOverride: '', subMateri: '', kebiasaanHebat: '', iceBreaking: '', isAi: false },
 ],
           mediaAlatSumber: {
             media: 'Slide visual, lembar aktivitas/LKPD kontekstual, papan tulis',
@@ -2168,6 +2177,7 @@ const atpBlock = buildAtpContextBlock();
           `Kedalaman Keluaran: ${f.kedalamanOutput}`,
           `Gaya Asesmen: ${f.gayaAsesmen}`,
           `Dimensi Profil Lulusan Pilihan: ${f.dimensiProfilLulusan.join(', ') || '-'}`,
+          `7 Kebiasaan Anak Indonesia Hebat (pilih 1–2 paling relevan per pertemuan): ${TUJUH_KEBIASAAN_LIST.join(', ')}`,
           `Fokus RHK PMM: ${rhk.title}`,
           f.indikatorKinerja.length ? `Indikator Kinerja Guru yang wajib tampak di aktivitas:\n${f.indikatorKinerja.map((x) => `  - ${x}`).join('\n')}` : '',
           f.konteksLokal.trim() ? `Konteks Lokal, Karakteristik Siswa & Sarpras: ${f.konteksLokal.trim()}` : '',
@@ -2246,14 +2256,16 @@ const atpBlock = buildAtpContextBlock();
     "metode": "Tulis PERSIS salah satu nama metode dari daftar resmi di atas",
     "alasanMetode": "1 kalimat singkat mengapa metode ini paling cocok untuk sub-materi pertemuan ini",
     "pemantik": "Pertanyaan terbuka menggugah rasa ingin tahu & relevan konteks siswa",
-    "apersepsi": "Pengait pengetahuan awal & asesmen diagnostik singkat 3-5 menit",
-    "eksplorasi": "Tahap Memahami (Mindful & Meaningful): aktivitas konkret guru & siswa sesuai elemen wajib metode terpilih",
-    "aplikasi": "Tahap Mengaplikasikan (Meaningful & Joyful): tugas/eksplorasi/diskusi berdiferensiasi konkret sesuai metode terpilih",
-    "refleksi": "Tahap Merefleksikan: presentasi, umpan balik sejawat, dan refleksi metakognisi",
+    "apersepsi": "Tulis tepat 2 baris: Guru: ...\\nMurid: ... (pengait pengetahuan awal & diagnostik singkat 3-5 menit)",
+    "eksplorasi": "Tulis tepat 2 baris: Guru: ...\\nMurid: ... (Tahap Memahami sesuai elemen wajib metode terpilih)",
+    "aplikasi": "Tulis tepat 2 baris: Guru: ...\\nMurid: ... (Tahap Mengaplikasikan berdiferensiasi sesuai metode terpilih)",
+    "refleksi": "Tulis tepat 2 baris: Guru: ...\\nMurid: ... (Tahap Merefleksikan & metakognisi)",
     "asesmenFormatif": "Cara cek ketercapaian + kriteria singkat",
-    "penutup": "Simpulan bersama, apresiasi positif, & tindak lanjut",
+    "penutup": "Tulis tepat 2 baris: Guru: ...\\nMurid: ... (simpulan bersama, apresiasi, & tindak lanjut)",
     "produkBukti": "Artefak/LKPD nyata yang dihasilkan siswa",
     "diferensiasiSingkat": "Bentuk scaffolding bagi yang perlu bimbingan & tantangan bagi yang cepat",
+    "kebiasaanHebat": "Pilih 1–2 kebiasaan paling relevan dari 7 Kebiasaan Anak Indonesia Hebat + kaitan nyata dengan topik pertemuan",
+    "iceBreaking": "Opsional — isi hanya bila pertemuan ini membutuhkan jeda fokus (format: Nama Aktivitas (2–5 menit): instruksi sesuai topik), selain itu isi string kosong \"\"",
     "istilahKunci": ["..."]
   }]
 }`,
@@ -2291,9 +2303,11 @@ const atpBlock = buildAtpContextBlock();
           depthRule,
          'WAJIB PERTAHANKAN metode yang sudah ditetapkan guru pada setiap pertemuan di atas. Jangan mengganti label metode. Untuk SETIAP pertemuan, kegiatan inti (eksplorasi & aplikasi) WAJIB secara nyata memuat elemen/trigger sesuai "Syarat inti" metode tersebut — label metode tidak boleh berdiri sendiri.',
           'Pastikan aktivitas setiap pertemuan, LKPD, asesmen, dan rubrik KKTP secara eksplisit mematuhi Panduan Pedagogi Khusus Rumpun di atas, serta mencerminkan Indikator Kinerja Guru & Dimensi Profil Lulusan yang dipilih.',
-         `BATAS CAKUPAN WAJIB: Turunkan "tujuanPembelajaran", "subMateri", "rubrikKktp", "bankSoalAsesmen", "lkpd", dan "glosarium" HANYA dari bagian/klausa CP yang membahas "${f.judulMateri.trim() || '-'}". JANGAN memasukkan topik saudara lain yang berada dalam kalimat CP yang sama.`,
-          `ATURAN SUB-MATERI (WAJIB): Kembalikan TEPAT ${n} item pada array "pertemuan". Isi setiap "subMateri" dengan topik spesifik & berjenjang (bukan mengulang judul "${f.judulMateri.trim() || '-'}" saja, tanpa duplikasi antar-pertemuan, dan jangan kosong).`,
-            '',
+          `BATAS CAKUPAN WAJIB: Turunkan "tujuanPembelajaran", "subMateri", "rubrikKktp", "bankSoalAsesmen", "lkpd", dan "glosarium" HANYA dari bagian/klausa CP yang membahas "${f.judulMateri.trim() || '-'}". JANGAN memasukkan topik saudara lain yang berada dalam kalimat CP yang sama.`,
+          'FORMAT AKTIVITAS GURU & MURID (WAJIB): Pada SETIAP field "apersepsi", "eksplorasi", "aplikasi", "refleksi", dan "penutup", tulis tepat 2 baris terpisah memakai awalan:\nGuru: (aksi konkret guru — memberi contoh, memantau, bertanya, meluruskan miskonsepsi)\nMurid: (aksi konkret murid sesuai sintaks metode & topik pertemuan)',
+          `7 KEBIASAAN ANAK INDONESIA HEBAT (WAJIB): Pada field "kebiasaanHebat" tiap pertemuan, pilih 1–2 kebiasaan paling relevan dari (${TUJUH_KEBIASAAN_LIST.join(', ')}) lalu jelaskan kaitan nyatanya dengan topik/aktivitas pertemuan (format: "Nama Kebiasaan: penerapan konkret; ..."). Jangan memaksakan ketujuhnya sekaligus.`,
+          'ICE BREAKING KONTEKSTUAL (SELEKTIF — TIDAK SEMUA PERTEMUAN): Isi "iceBreaking" HANYA pada sekitar 30–50% pertemuan (mis. pembukaan unit, transisi ke topik berat/abstrak, atau jeda sebelum proyek/unjuk kerja). Pada pertemuan lainnya WAJIB isi string kosong "". Bila diisi, wajib relevan langsung dengan topik pertemuan (bukan generik seperti tepuk semangat biasa), format: "Nama Aktivitas (2–5 menit): instruksi singkat terkait topik...".',
+          '',
           'Balas HANYA JSON valid dengan struktur tepat:',
           `{
   "tujuanPembelajaran": ["TP 1...", "TP 2...", "TP 3..."],
@@ -2305,14 +2319,16 @@ const atpBlock = buildAtpContextBlock();
       "fokus": "...",
       "metode": "...",
       "pemantik": "...",
-      "apersepsi": "...",
-      "eksplorasi": "...",
-      "aplikasi": "...",
-      "refleksi": "...",
+      "apersepsi": "Guru: ...\\nMurid: ...",
+      "eksplorasi": "Guru: ...\\nMurid: ...",
+      "aplikasi": "Guru: ...\\nMurid: ...",
+      "refleksi": "Guru: ...\\nMurid: ...",
       "asesmenFormatif": "...",
-      "penutup": "...",
+      "penutup": "Guru: ...\\nMurid: ...",
       "produkBukti": "...",
       "diferensiasiSingkat": "...",
+      "kebiasaanHebat": "Gemar Belajar: ...; Bermasyarakat: ...",
+      "iceBreaking": "",
       "istilahKunci": ["..."]
     }
   ],
@@ -2426,6 +2442,10 @@ const atpBlock = buildAtpContextBlock();
           penutup: String(raw?.penutup || '').trim(),
           produkBukti: String(raw?.produkBukti || '').trim(),
           diferensiasiSingkat: String(raw?.diferensiasiSingkat || '').trim(),
+          kebiasaanHebat: normalizeKebiasaanText(raw?.kebiasaanHebat ?? raw?.tujuhKebiasaan ?? prev?.kebiasaanHebat),
+          iceBreaking: raw && Object.prototype.hasOwnProperty.call(raw, 'iceBreaking')
+            ? normalizeIceBreakingText(raw.iceBreaking)
+            : normalizeIceBreakingText(prev?.iceBreaking),
           istilahKunci: Array.isArray(raw?.istilahKunci) ? raw.istilahKunci.map((x) => String(x || '').trim()).filter(Boolean) : [],
           isAi: true,
         };
@@ -2453,8 +2473,28 @@ const atpBlock = buildAtpContextBlock();
           state.form.pertemuan[singleIdx] = updated;
           appliedParts.push(`Pertemuan ${singleIdx + 1} (${updated.metode})`);
         } else if (task === 'full' && Array.isArray(data.pertemuan) && data.pertemuan.length) {
-           
-           state.form.pertemuan = data.pertemuan.map((item, idx) => mapAiPertemuanItem(item, idx, state.form.pertemuan[idx]));
+          state.form.pertemuan = data.pertemuan.map((item, idx) => mapAiPertemuanItem(item, idx, state.form.pertemuan[idx]));
+          const nPert = state.form.pertemuan.length;
+          if (nPert >= 2) {
+            const filledIdx = state.form.pertemuan
+              .map((p, idx) => (p.iceBreaking ? idx : -1))
+              .filter((idx) => idx >= 0);
+            const maxIce = Math.max(1, Math.floor(nPert * 0.5));
+            if (filledIdx.length > maxIce) {
+              const keep = new Set();
+              if (maxIce === 1) {
+                keep.add(filledIdx[0]);
+              } else {
+                for (let k = 0; k < maxIce; k++) {
+                  const pickPos = Math.round((k * (filledIdx.length - 1)) / (maxIce - 1));
+                  keep.add(filledIdx[pickPos]);
+                }
+              }
+              state.form.pertemuan.forEach((p, idx) => {
+                if (!keep.has(idx)) p.iceBreaking = '';
+              });
+            }
+          }
           appliedParts.push(`${state.form.pertemuan.length} pertemuan`);
         }
 
@@ -3332,9 +3372,13 @@ function renderPertemuanEditor() {
           <summary style="cursor:pointer; font-weight:700; color:#3730a3;">Edit Rincian Aktivitas Pertemuan ${idx + 1}</summary>
           <div class="f-grid" style="margin-top:6px;">
             <label class="f-field f-col-full">Pemantik<textarea rows="2" data-p-idx="${idx}" data-p-field="pemantik" ${locked ? 'disabled' : ''}>${esc(p.pemantik || '')}</textarea></label>
-            <label class="f-field f-col-full">Tahap Memahami<textarea rows="2" data-p-idx="${idx}" data-p-field="eksplorasi" ${locked ? 'disabled' : ''}>${esc(p.eksplorasi || '')}</textarea></label>
-            <label class="f-field f-col-full">Tahap Mengaplikasikan<textarea rows="2" data-p-idx="${idx}" data-p-field="aplikasi" ${locked ? 'disabled' : ''}>${esc(p.aplikasi || '')}</textarea></label>
-            <label class="f-field f-col-full">Tahap Merefleksikan<textarea rows="2" data-p-idx="${idx}" data-p-field="refleksi" ${locked ? 'disabled' : ''}>${esc(p.refleksi || '')}</textarea></label>
+            <label class="f-field f-col-full">Pendahuluan (format: 2 baris <code>Guru: ...</code> / <code>Murid: ...</code>)<textarea rows="2" data-p-idx="${idx}" data-p-field="apersepsi" ${locked ? 'disabled' : ''}>${esc(p.apersepsi || '')}</textarea></label>
+            <label class="f-field f-col-full">Tahap Memahami (<code>Guru: ...</code> / <code>Murid: ...</code>)<textarea rows="3" data-p-idx="${idx}" data-p-field="eksplorasi" ${locked ? 'disabled' : ''}>${esc(p.eksplorasi || '')}</textarea></label>
+            <label class="f-field f-col-full">Tahap Mengaplikasikan (<code>Guru: ...</code> / <code>Murid: ...</code>)<textarea rows="3" data-p-idx="${idx}" data-p-field="aplikasi" ${locked ? 'disabled' : ''}>${esc(p.aplikasi || '')}</textarea></label>
+            <label class="f-field f-col-full">Tahap Merefleksikan (<code>Guru: ...</code> / <code>Murid: ...</code>)<textarea rows="2" data-p-idx="${idx}" data-p-field="refleksi" ${locked ? 'disabled' : ''}>${esc(p.refleksi || '')}</textarea></label>
+            <label class="f-field f-col-full">Penutup (<code>Guru: ...</code> / <code>Murid: ...</code>)<textarea rows="2" data-p-idx="${idx}" data-p-field="penutup" ${locked ? 'disabled' : ''}>${esc(p.penutup || '')}</textarea></label>
+            <label class="f-field f-col-full">7 Kebiasaan Anak Indonesia Hebat (1–2 relevan)<textarea rows="2" data-p-idx="${idx}" data-p-field="kebiasaanHebat" placeholder="Contoh: Gemar Belajar: ...; Bermasyarakat: ..." ${locked ? 'disabled' : ''}>${esc(p.kebiasaanHebat || '')}</textarea></label>
+            <label class="f-field f-col-full">Ice Breaking Kontekstual (opsional, kosongkan bila tidak perlu)<input type="text" data-p-idx="${idx}" data-p-field="iceBreaking" value="${esc(p.iceBreaking || '')}" placeholder="Kosongkan jika pertemuan ini tanpa ice breaking" ${locked ? 'disabled' : ''}></label>
             <label class="f-field">Bukti Belajar / Produk<input type="text" data-p-idx="${idx}" data-p-field="produkBukti" value="${esc(p.produkBukti || '')}" ${locked ? 'disabled' : ''}></label>
             <label class="f-field">Asesmen Formatif<input type="text" data-p-idx="${idx}" data-p-field="asesmenFormatif" value="${esc(p.asesmenFormatif || '')}" ${locked ? 'disabled' : ''}></label>
           </div>
@@ -3638,6 +3682,113 @@ function renderPertemuanEditor() {
         return map[dim] || { tahap: 'memahami', aksi: `Menunjukkan sikap positif saat mempelajari ${t}.` };
       }
 
+        function parseGuruMurid(rawText, fallbackGuru = '', fallbackMurid = '') {
+        const clean = String(rawText || '').trim();
+        if (!clean) {
+          return { guru: String(fallbackGuru || '').trim(), murid: String(fallbackMurid || '').trim() };
+        }
+        const reGuru = /(?:^|\n)\s*(?:\*\*)?(?:Aktivitas\s+)?Guru(?:\*\*)?\s*:\s*/i;
+        const reMurid = /(?:^|\n)\s*(?:\*\*)?(?:Aktivitas\s+)?(?:Murid|Siswa|Peserta\s+Didik)(?:\*\*)?\s*:\s*/i;
+        const gMatch = clean.match(reGuru);
+        const mMatch = clean.match(reMurid);
+        if (gMatch && mMatch) {
+          const firstIdx = Math.min(gMatch.index, mMatch.index);
+          const lead = clean.slice(0, firstIdx).trim();
+          const gStart = gMatch.index + gMatch[0].length;
+          const mStart = mMatch.index + mMatch[0].length;
+          const guru = gMatch.index < mMatch.index
+            ? clean.slice(gStart, mMatch.index).trim()
+            : clean.slice(gStart).trim();
+          const murid = mMatch.index < gMatch.index
+            ? clean.slice(mStart, gMatch.index).trim()
+            : clean.slice(mStart).trim();
+          return {
+            guru: guru || String(fallbackGuru || '').trim(),
+            murid: [lead, murid].filter(Boolean).join('\n') || String(fallbackMurid || '').trim(),
+          };
+        }
+        if (gMatch && !mMatch) {
+          const lead = clean.slice(0, gMatch.index).trim();
+          const guru = clean.slice(gMatch.index + gMatch[0].length).trim();
+          return {
+            guru: guru || String(fallbackGuru || '').trim(),
+            murid: lead || String(fallbackMurid || '').trim(),
+          };
+        }
+        if (mMatch && !gMatch) {
+          const lead = clean.slice(0, mMatch.index).trim();
+          const murid = clean.slice(mMatch.index + mMatch[0].length).trim();
+          return {
+            guru: lead || String(fallbackGuru || '').trim(),
+            murid: murid || String(fallbackMurid || '').trim(),
+          };
+        }
+        const inlineMatch = clean.match(/Aktivitas\s+Guru\s*:\s*(.+?)\s+Aktivitas\s+(?:Murid|Siswa|Peserta\s+Didik)\s*:\s*(.+)/i);
+        if (inlineMatch) {
+          return {
+            guru: inlineMatch[1].trim() || String(fallbackGuru || '').trim(),
+            murid: inlineMatch[2].trim() || String(fallbackMurid || '').trim(),
+          };
+        }
+        return {
+          guru: String(fallbackGuru || '').trim(),
+          murid: clean,
+        };
+      }
+
+      function normalizeKebiasaanText(raw) {
+        if (!raw) return '';
+        if (Array.isArray(raw)) {
+          return raw
+            .map((it) => {
+              if (typeof it === 'string') return it.trim();
+              if (it && typeof it === 'object') {
+                const nama = String(it.nama || it.kebiasaan || '').trim();
+                const kaitan = String(it.kaitan || it.penerapan || it.deskripsi || '').trim();
+                if (nama && kaitan) return `${nama}: ${kaitan}`;
+                return nama || kaitan;
+              }
+              return '';
+            })
+            .filter(Boolean)
+            .join('; ');
+        }
+        if (typeof raw === 'object') {
+          const nama = String(raw.nama || raw.kebiasaan || '').trim();
+          const kaitan = String(raw.kaitan || raw.penerapan || raw.deskripsi || '').trim();
+          return [nama, kaitan].filter(Boolean).join(': ');
+        }
+        return String(raw).trim();
+      }
+
+      function normalizeIceBreakingText(raw) {
+        if (!raw || raw === false) return '';
+        let txt = '';
+        if (typeof raw === 'object') {
+          if (raw.aktif === false) return '';
+          const judul = String(raw.judul || raw.nama || '').trim();
+          const waktu = String(raw.durasi || raw.waktu || '').trim();
+          const langkah = String(raw.langkah || raw.instruksi || raw.deskripsi || '').trim();
+          const head = [judul, waktu ? `(${waktu})` : ''].filter(Boolean).join(' ');
+          txt = [head, langkah].filter(Boolean).join(': ');
+        } else {
+          txt = String(raw).trim();
+        }
+        if (!txt || /^(tidak ada|none|n\/a|-|–|—|kosong|tanpa ice breaking)$/i.test(txt)) return '';
+        return txt;
+      }
+
+      function getKebiasaanFallback(idx, topic) {
+        const t = String(topic || 'materi');
+        const pasangan = [
+          `Beribadah (mengawali belajar ${t} dengan doa dan syukur); Gemar Belajar (mencatat pertanyaan rasa ingin tahu tentang ${t}).`,
+          `Gemar Belajar (menelusuri contoh dan konsep inti ${t} secara tekun); Bermasyarakat (berbagi peran dan menghargai pendapat kelompok).`,
+          `Bangun Pagi (hadir fokus dan siap belajar sejak awal sesi ${t}); Tidur Cepat (menjaga kebugaran agar konsentrasi tetap prima).`,
+          `Berolahraga (melakukan peregangan singkat/gerak aktif yang menjaga fokus saat belajar ${t}); Makan Sehat dan Bergizi (menjaga energi belajar dengan pola makan baik).`,
+        ];
+        return pasangan[idx % pasangan.length];
+      }
+
       function getSintaksMetode(metode, topic, mapel) {
         const key = String(metode || '').toLowerCase();
         const t = esc(topic || 'materi');
@@ -3815,6 +3966,8 @@ function renderPertemuanEditor() {
             penutup: (item.penutup || '').trim(),
             produkBukti: (item.produkBukti || '').trim() || `Lembar kerja peserta didik & ringkasan Pertemuan ${idx + 1}.`,
             diferensiasiSingkat: (item.diferensiasiSingkat || '').trim(),
+            kebiasaanHebat: normalizeKebiasaanText(item.kebiasaanHebat),
+            iceBreaking: normalizeIceBreakingText(item.iceBreaking),
             istilahKunci: Array.isArray(item.istilahKunci) ? item.istilahKunci.filter(Boolean) : [],
           };
         });
@@ -3915,6 +4068,17 @@ function renderPertemuanEditor() {
             ? `Guru memberi gambaran singkat materi pertemuan berikutnya: <b>${esc(safeUnits[idx + 1].shortTitle)}</b>.`
             : `Guru menginformasikan tindak lanjut hasil asesmen sumatif (pengayaan/remedial) serta apresiasi penuntasan unit <b>${esc(materi)}</b>.`;
 
+          const renderCallout = (bg, borderColor, textColor, innerHtml) => {
+            if (forWord) {
+              return `<p class="MsoNormal" style="${noPara} font-size:3pt; line-height:3pt; mso-line-height-rule:exactly;"><span style="font-size:3pt;">&nbsp;</span></p>`
+                + `<table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border:none; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt;">`
+                + `<tr><td bgcolor="${bg}" style="background-color:${bg}; border-top:none; border-right:none; border-bottom:none; border-left:2.5pt solid ${borderColor}; mso-border-left-alt:solid ${borderColor} 2.25pt; padding:4px 7px; font-size:${fsSmall}; color:${textColor};">`
+                + `<div style="${noPara} color:${textColor}; font-size:${fsSmall};">${innerHtml}</div>`
+                + `</td></tr></table>`;
+            }
+            return `<div style="margin:5px 0 0 0; background-color:${bg}; border-left:3px solid ${borderColor}; padding:5px 7px; color:${textColor}; font-size:${fsSmall}; line-height:1.35;">${innerHtml}</div>`;
+          };
+
           const dimensiStageTags = {
             pendahuluan: [],
             memahami: [],
@@ -3932,40 +4096,69 @@ function renderPertemuanEditor() {
             );
           });
 
-          const getGuruStageHtml = (indIdx, fallbackText) => {
-            const baseActionHtml = `<div style="${noPara} font-size:${fsSmall}; color:#0f172a;">${esc(fallbackText)}</div>`;
+          const getGuruStageHtml = (indIdx, aksiGuruUtama) => {
+            const baseActionHtml = `<div style="${noPara} font-size:${fsSmall}; color:#0f172a;"><b>Aktivitas Guru:</b> ${nl2br(aksiGuruUtama)}</div>`;
             if (f.indikatorKinerja.length > 0) {
               const picked = f.indikatorKinerja[indIdx % f.indikatorKinerja.length];
-              const aksiGuru = getAksiGuruFromRhkIndikator(picked, u.shortTitle);
-              if (forWord) {
-                return `${baseActionHtml}`
-                  + `<p class="MsoNormal" style="${noPara} font-size:3pt; line-height:3pt; mso-line-height-rule:exactly;"><span style="font-size:3pt;">&nbsp;</span></p>`
-                  + `<table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border:none; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt;">`
-                  + `<tr><td bgcolor="${theme.accentSoftBg}" style="background-color:${theme.accentSoftBg}; border-top:none; border-right:none; border-bottom:none; border-left:2.5pt solid ${theme.accentMain}; mso-border-left-alt:solid ${theme.accentMain} 2.25pt; padding:4px 7px; font-size:${fsSmall}; color:${theme.accentText};">`
-                  + `<div style="${noPara} color:${theme.accentText}; font-size:${fsSmall};"><b>&#9733; RHK PMM:</b> ${esc(aksiGuru)}</div>`
-                  + `</td></tr></table>`;
-              }
-              return `${baseActionHtml}`
-                + `<div style="margin:5px 0 0 0; background-color:${theme.accentSoftBg}; border-left:3px solid ${theme.accentMain}; padding:5px 7px; color:${theme.accentText}; font-size:${fsSmall}; line-height:1.35;">`
-                + `<b>&#9733; RHK PMM:</b> ${esc(aksiGuru)}`
-                + `</div>`;
+              const aksiRhk = getAksiGuruFromRhkIndikator(picked, u.shortTitle);
+              return baseActionHtml + renderCallout(theme.accentSoftBg, theme.accentMain, theme.accentText, `<b>&#9733; RHK PMM:</b> ${esc(aksiRhk)}`);
             }
             return baseActionHtml;
           };
 
           const sintaks = getSintaksMetode(u.metode, u.shortTitle, mapel);
-            const metodeContract = getMetodeContract(u.metode);
-const coreBlob = [u.pemantik, u.aktivitasEksplorasi, u.aktivitasAplikasi, u.refleksi, u.produkBukti].filter(Boolean).join(' ');
-            const wajibCoreHtml = metodeContract.checkRegex.test(coreBlob)
-  ? ''
-  : `<div style="margin:4px 0; padding:5px 7px; border-left:3px solid ${theme.primaryMain}; background-color:#f8fafc; font-size:${fsSmall}; line-height:1.35;">${metodeContract.fallbackTrigger(esc(u.shortTitle))}</div>`;
+          const metodeContract = getMetodeContract(u.metode);
+          const coreBlob = [u.pemantik, u.aktivitasEksplorasi, u.aktivitasAplikasi, u.refleksi, u.produkBukti].filter(Boolean).join(' ');
+          const wajibCoreHtml = metodeContract.checkRegex.test(coreBlob)
+            ? ''
+            : renderCallout('#f8fafc', theme.primaryMain, '#0f172a', metodeContract.fallbackTrigger(esc(u.shortTitle)));
           const istilahInline = u.istilahKunci.map((k) => `<b>${esc(k)}</b>`).join(', ');
-          const refleksiBody = u.refleksi
-            ? nl2br(u.refleksi)
-            : `Peserta didik merefleksikan pemahaman kunci atas <b>${esc(u.shortTitle)}</b> dan kesulitan yang berhasil diatasi.`;
-          const penutupBody = u.penutup
-            ? `<b>[Menggembirakan]</b> ${nl2br(u.penutup)}`
-            : `<b>[Menggembirakan]</b> Merangkum istilah kunci (${istilahInline || esc(u.shortTitle)}), mengapresiasi usaha belajar, serta menyimak penutup. ${jembatanBerikutnya} Doa &amp; salam.`;
+
+          const habitsDisplay = u.kebiasaanHebat || getKebiasaanFallback(idx, u.shortTitle);
+          const iceHtml = u.iceBreaking
+            ? renderCallout('#fefce8', '#ca8a04', '#713f12', `<b>Ice Breaking (Sesuai Topik):</b> ${esc(u.iceBreaking)}`)
+            : '';
+
+          const guruJembatan = idx < safeUnits.length - 1
+            ? `Menyampaikan gambaran singkat materi pertemuan berikutnya: ${safeUnits[idx + 1].shortTitle}.`
+            : `Menyampaikan tindak lanjut hasil asesmen sumatif (pengayaan/remedial) serta apresiasi penuntasan unit ${materi}.`;
+          const muridJembatan = idx < safeUnits.length - 1
+            ? `Menyimak gambaran materi pertemuan berikutnya: ${safeUnits[idx + 1].shortTitle}.`
+            : `Mencatat rencana tindak lanjut (pengayaan/remedial) untuk unit ${materi}.`;
+
+          const pendGM = parseGuruMurid(
+            u.apersepsi,
+            idx === 0
+              ? `Membuka kelas dengan salam, doa, cek kesiapan belajar, apersepsi diagnostik awal untuk memetakan kesiapan materi ${materi}, dan menyampaikan target ${tpObj.label}.`
+              : `Membuka kelas dengan salam, doa, cek kesiapan, mengaitkan temuan pertemuan sebelumnya (${safeUnits[idx - 1].shortTitle}) dengan topik hari ini, serta menyampaikan target ${tpObj.label}.`,
+            idx === 0
+              ? `Menjawab salam, berdoa, menyiapkan diri, merespons pertanyaan pemantik, dan menyimak target ${tpObj.label}.`
+              : `Menjawab salam, berdoa, membagikan ingatan dari pertemuan ${safeUnits[idx - 1].shortTitle}, merespons pemantik, dan menyimak target ${tpObj.label}.`
+          );
+
+          const eksGM = parseGuruMurid(
+            u.aktivitasEksplorasi,
+            `Membimbing eksplorasi konsep ${u.shortTitle} dan meluruskan miskonsepsi awal siswa.`,
+            `Mengamati contoh kontekstual terkait ${u.shortTitle} dan mendiskusikannya bersama kelompok.`
+          );
+
+          const aplGM = parseGuruMurid(
+            u.aktivitasAplikasi,
+            `Mendampingi kelompok secara adaptif selama aktivitas dan memastikan tiap murid terlibat aktif pada ${u.shortTitle}.`,
+            `Menyelesaikan aktivitas eksplorasi/LKPD mengenai ${u.shortTitle}.`
+          );
+
+          const refGM = parseGuruMurid(
+            u.refleksi,
+            `Memfasilitasi umpan balik konstruktif, mengajukan pertanyaan metakognitif, dan menguatkan konsep inti ${u.shortTitle}.`,
+            `Merefleksikan pemahaman kunci atas ${u.shortTitle} dan kesulitan yang berhasil diatasi.`
+          );
+
+          const penGM = parseGuruMurid(
+            u.penutup,
+            `Memandu simpulan bersama, memberi apresiasi usaha (growth mindset), menyampaikan tindak lanjut. ${guruJembatan} Menutup dengan doa dan salam.`,
+            `Merangkum istilah kunci (${u.istilahKunci.join(', ') || u.shortTitle}), menerima apresiasi, dan berdoa bersama. ${muridJembatan}`
+          );
 
           return `
             <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall}; page-break-inside:avoid;">
@@ -3984,13 +4177,14 @@ const coreBlob = [u.pemantik, u.aktivitasEksplorasi, u.aktivitasAplikasi, u.refl
                   <div style="${noPara}"><b>Fokus Konsep:</b> ${esc(u.focus)}</div>
                   <div style="${noPara}"><b>Pertanyaan Pemantik:</b> <i>&ldquo;${esc(u.pemantik)}&rdquo;</i></div>
                   <div style="${noPara}"><b>Bukti Belajar / Tagihan:</b> ${esc(u.produkBukti)}</div>
+                  <div style="${noPara}"><b>7 Kebiasaan Anak Indonesia Hebat:</b> ${esc(habitsDisplay)}</div>
                   ${u.diferensiasiSingkat ? `<div style="${noPara}"><b>Diferensiasi:</b> ${esc(u.diferensiasiSingkat)}</div>` : ''}
                 </td>
               </tr>
               <tr bgcolor="${theme.primarySubheadBg}" style="background-color:${theme.primarySubheadBg}; color:${theme.primarySubheadText};">
-                <th style="border:${borderCell} padding:4px 6px; width:18%; text-align:left;">Tahap &amp; Waktu</th>
-                <th style="border:${borderCell} padding:4px 8px; width:52%; text-align:left;">Aktivitas Pembelajaran Mendalam &amp; Cerminan Dimensi Lulusan</th>
-                <th style="border:${borderCell} padding:4px 8px; width:30%; text-align:left;">Peran Guru (RHK &amp; Indikator PMM)</th>
+                <th style="border:${borderCell} padding:4px 6px; width:16%; text-align:left;">Tahap &amp; Waktu</th>
+                <th style="border:${borderCell} padding:4px 8px; width:42%; text-align:left;">Aktivitas Guru (Fasilitasi &amp; RHK PMM)</th>
+                <th style="border:${borderCell} padding:4px 8px; width:42%; text-align:left;">Aktivitas Murid (Pembelajaran Mendalam &amp; Karakter)</th>
               </tr>
               <tr>
                 <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:5px 6px; vertical-align:top;">
@@ -3998,11 +4192,12 @@ const coreBlob = [u.pemantik, u.aktivitasEksplorasi, u.aktivitasAplikasi, u.refl
                   <div style="${noPara} font-weight:bold; color:#0f172a;">(${wPend} menit)</div>
                 </td>
                 <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
-                  <div style="${noPara}"><b>[Berkesadaran]</b> Salam, doa, cek kesiapan. ${apersepsiText} Menjawab pertanyaan pemantik dan menyimak target ${esc(tpObj.label)}.</div>
-                  ${dimensiStageTags.pendahuluan.join('')}
+                  ${getGuruStageHtml(0, pendGM.guru)}
                 </td>
                 <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
-                  ${getGuruStageHtml(0, `Membangun suasana positif dan mengaitkan fokus awal ke sub-materi ${u.shortTitle}.`)}
+                  <div style="${noPara}"><b>[Berkesadaran] Aktivitas Murid:</b> ${nl2br(pendGM.murid)}</div>
+                  ${iceHtml}
+                  ${dimensiStageTags.pendahuluan.join('')}
                 </td>
               </tr>
               <tr>
@@ -4011,12 +4206,12 @@ const coreBlob = [u.pemantik, u.aktivitasEksplorasi, u.aktivitasAplikasi, u.refl
                   <div style="${noPara} font-weight:bold; color:#0f172a;">(${wMemahami} menit)</div>
                 </td>
                 <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
-                  <div style="${noPara}">${sintaks.memahami} <b>Aktivitas Spesifik:</b> ${nl2br(u.aktivitasEksplorasi)}${istilahInline ? ` <span style="color:#475569;">(Istilah kunci: ${istilahInline}).</span>` : ''}</div>
-                  ${wajibCoreHtml}
-                  ${dimensiStageTags.memahami.join('')}
+                  ${getGuruStageHtml(1, eksGM.guru)}
                 </td>
                 <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
-                  ${getGuruStageHtml(1, `Membimbing eksplorasi konsep ${u.shortTitle} dan meluruskan pemahaman awal.`)}
+                  <div style="${noPara}">${sintaks.memahami} <b>Aktivitas Murid:</b> ${nl2br(eksGM.murid)}${istilahInline ? ` <span style="color:#475569;">(Istilah kunci: ${istilahInline}).</span>` : ''}</div>
+                  ${wajibCoreHtml}
+                  ${dimensiStageTags.memahami.join('')}
                 </td>
               </tr>
               <tr>
@@ -4025,11 +4220,11 @@ const coreBlob = [u.pemantik, u.aktivitasEksplorasi, u.aktivitasAplikasi, u.refl
                   <div style="${noPara} font-weight:bold; color:#0f172a;">(${wAplikasikan} menit)</div>
                 </td>
                 <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
-                  <div style="${noPara}">${sintaks.mengaplikasikan} <b>Aktivitas Spesifik:</b> ${nl2br(u.aktivitasAplikasi)} <b>Tagihan:</b> ${esc(u.produkBukti)}</div>
-                  ${dimensiStageTags.mengaplikasikan.join('')}
+                  ${getGuruStageHtml(2, aplGM.guru)}
                 </td>
                 <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
-                  ${getGuruStageHtml(2, `Mendampingi kelompok secara adaptif selama aktivitas ${u.shortTitle}.`)}
+                  <div style="${noPara}">${sintaks.mengaplikasikan} <b>Aktivitas Murid:</b> ${nl2br(aplGM.murid)} <b>Tagihan:</b> ${esc(u.produkBukti)}</div>
+                  ${dimensiStageTags.mengaplikasikan.join('')}
                 </td>
               </tr>
               <tr>
@@ -4038,11 +4233,11 @@ const coreBlob = [u.pemantik, u.aktivitasEksplorasi, u.aktivitasAplikasi, u.refl
                   <div style="${noPara} font-weight:bold; color:#0f172a;">(${wRefleksi} menit)</div>
                 </td>
                 <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
-                  <div style="${noPara}">${sintaks.merefleksikan} ${refleksiBody}${u.asesmenFormatif ? ` <b>Cek Formatif:</b> ${esc(u.asesmenFormatif)}` : ''}</div>
-                  ${dimensiStageTags.merefleksikan.join('')}
+                  ${getGuruStageHtml(3, refGM.guru)}
                 </td>
                 <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
-                  ${getGuruStageHtml(3, `Memfasilitasi umpan balik konstruktif dan penguatan konsep ${u.shortTitle}.`)}
+                  <div style="${noPara}">${sintaks.merefleksikan} <b>Aktivitas Murid:</b> ${nl2br(refGM.murid)}${u.asesmenFormatif ? ` <b>Cek Formatif:</b> ${esc(u.asesmenFormatif)}` : ''}</div>
+                  ${dimensiStageTags.merefleksikan.join('')}
                 </td>
               </tr>
               <tr>
@@ -4051,11 +4246,12 @@ const coreBlob = [u.pemantik, u.aktivitasEksplorasi, u.aktivitasAplikasi, u.refl
                   <div style="${noPara} font-weight:bold; color:#0f172a;">(${wPenutup} menit)</div>
                 </td>
                 <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
-                  <div style="${noPara}">${penutupBody}</div>
-                  ${dimensiStageTags.penutup.join('')}
+                  ${getGuruStageHtml(0, penGM.guru)}
                 </td>
                 <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
-                  ${getGuruStageHtml(0, 'Memberi apresiasi usaha (growth mindset), menyimpulkan materi, dan menutup dengan doa.')}
+                  <div style="${noPara}"><b>[Menggembirakan] Aktivitas Murid:</b> ${nl2br(penGM.murid)}</div>
+                  ${renderCallout('#f0fdf4', '#16a34a', '#14532d', `<b>&#9733; 7 Kebiasaan Anak Indonesia Hebat:</b> ${esc(habitsDisplay)}`)}
+                  ${dimensiStageTags.penutup.join('')}
                 </td>
               </tr>
             </table>`;
@@ -5119,13 +5315,15 @@ table {
         document.getElementById('inJumlahPertemuan').addEventListener('change', (ev) => {
           const n = Math.max(1, Math.min(36, parseInt(ev.target.value, 10) || 1));
           while (state.form.pertemuan.length < n) {
-            state.form.pertemuan.push({
+           state.form.pertemuan.push({
               no: state.form.pertemuan.length + 1,
               durasi: state.form.defaultDurasi || '2 × 40 menit',
               metode: state.form.metodeDefaultUnit || METODE_OPTIONS[0],
               overrideMetode: false,
               alasanOverride: '',
               subMateri: '',
+              kebiasaanHebat: '',
+              iceBreaking: '',
               isAi: false,
             });
           }
@@ -5143,6 +5341,8 @@ table {
   overrideMetode: false,
   alasanOverride: '',
   subMateri: '',
+  kebiasaanHebat: '',
+  iceBreaking: '',
   isAi: false,
 });
           renderPertemuanEditor();
@@ -5186,7 +5386,7 @@ document.getElementById('autoMetodeBtn').addEventListener('click', () => {
           const lines = document.getElementById('bulkSubText').value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
           if (!lines.length) return;
           state.form.pertemuan = lines.slice(0, 36).map((line, i) => ({
-            ...(state.form.pertemuan[i] || { durasi: state.form.defaultDurasi || '2 × 40 menit', metode: state.form.metodeDefaultUnit || METODE_OPTIONS[0], overrideMetode: false, alasanOverride: '', isAi: false }),
+            ...(state.form.pertemuan[i] || { durasi: state.form.defaultDurasi || '2 × 40 menit', metode: state.form.metodeDefaultUnit || METODE_OPTIONS[0], overrideMetode: false, alasanOverride: '', kebiasaanHebat: '', iceBreaking: '', isAi: false }),
               no: i + 1,
             subMateri: line,
           }));
