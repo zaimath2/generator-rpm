@@ -5920,7 +5920,7 @@ document.getElementById('pertemuanListMount').addEventListener('click', (ev) => 
         });
 
         // Tab 4 Asesmen & Lampiran
-        const bindNestedSafe = (id, group, key) => {
+        const bindNested = (id, group, key) => {
           const el = document.getElementById(id);
           if (!el) return;
           el.addEventListener('input', (ev) => {
@@ -5932,12 +5932,17 @@ document.getElementById('pertemuanListMount').addEventListener('click', (ev) => 
         bindNested('inMedia', 'mediaAlatSumber', 'media');
         bindNested('inAlatBahan', 'mediaAlatSumber', 'alatBahan');
         bindNested('inSumberBelajar', 'mediaAlatSumber', 'sumberBelajar');
-        bindNestedSafe('inDesainLintas', 'desainPembelajaran', 'lintasDisiplin');
-        bindNestedSafe('inDesainKemitraan', 'desainPembelajaran', 'kemitraan');
-        bindNestedSafe('inDesainLingkungan', 'desainPembelajaran', 'lingkungan');
-        bindNestedSafe('inDesainDigital', 'desainPembelajaran', 'pemanfaatanDigital');
-        bindNestedSafe('inDesainLiterasi', 'desainPembelajaran', 'literasi');
-        bindNestedSafe('inDesainNumerasi', 'desainPembelajaran', 'numerasi');
+        bindNested('inDesainLintas', 'desainPembelajaran', 'lintasDisiplin');
+        bindNested('inDesainKemitraan', 'desainPembelajaran', 'kemitraan');
+        bindNested('inDesainLingkungan', 'desainPembelajaran', 'lingkungan');
+        bindNested('inDesainDigital', 'desainPembelajaran', 'pemanfaatanDigital');
+        bindNested('inDesainLiterasi', 'desainPembelajaran', 'literasi');
+        bindNested('inDesainNumerasi', 'desainPembelajaran', 'numerasi');
+        bindNested('inDifKonten', 'diferensiasi', 'konten');
+        bindNested('inDifProses', 'diferensiasi', 'proses');
+        bindNested('inDifProduk', 'diferensiasi', 'produk');
+        bindNested('inRemedial', 'diferensiasi', 'remedial');
+        bindNested('inPengayaan', 'diferensiasi', 'pengayaan');
 
         document.getElementById('syncKktpFromTpBtn').addEventListener('click', () => {
           const lines = state.form.tujuanPembelajaran.split('\n').map((l) => l.replace(/^\d+[\.\)]\s*/, '').trim()).filter(Boolean);
