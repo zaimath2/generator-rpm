@@ -3889,6 +3889,131 @@ function renderPertemuanEditor() {
       // -----------------------------------------------------------
       // BUILD DOKUMEN RESMI (FORMAT GENERATOR (10) — PRATINJAU, PDF & WORD)
       // -----------------------------------------------------------
+function countRectLines(range) {
+        const rects = Array.from(range.getClientRects()).filter((r) => r.width > 1 && r.height > 1);
+        if (!rects.length) return 0;
+        const lineCenters = [];
+        rects.forEach((r) => {
+          const midY = r.top + r.height / 2;
+          const threshold = Math.max(4, r.height * 0.55);
+          if (!lineCenters.some((cy) => Math.abs(cy - midY) < threshold)) {
+            lineCenters.push(midY);
+          }
+        });
+        return lineCenters.length;
+      }
+
+      function getMaxParagraphLines(el) {
+        const nodes = Array.from(el.childNodes);
+        let bucket = [];
+        let maxLines = 0;
+
+        const flush = () => {
+          const hasText = bucket.some((n) => (n.textContent || '').trim().length > 0);
+          if (hasText) {
+            const range = document.createRange();
+            range.setStartBefore(bucket[0]);
+            range.setEndAfter(bucket[bucket.length - 1]);
+            const lines = countRectLines(range);
+            if (lines > maxLines) maxLines = lines;
+          }
+          bucket = [];
+        };
+
+        nodes.forEach((node) => {
+          if (node.nodeName === 'BR') flush();
+          else bucket.push(node);
+        });
+        flush();
+        return maxLines;
+      }
+
+      function applyAutoJustify(root, { forWord = false } = {}) {
+        if (!root) return;
+        const hasBlockChild = (el) => Boolean(el.querySelector('table, div, p, ul, ol, li, h1, h2, h3'));
+        const addJustifyStyle = (el) => {
+          const raw = (el.getAttribute('style') || '').trim();
+          if (/text-align\s*:\s*(justify|center|right)/i.test(raw)) return;
+          const cleaned = raw.replace(/text-align\s*:\s*(left|start)\s*;?/gi, '').trim();
+          const sep = cleaned && !cleaned.endsWith(';') ? '; ' : (cleaned ? ' ' : '');
+          // Memakai setAttribute agar deklarasi mso-* untuk Word tidak terhapus CSSOM
+          el.setAttribute('style', `${cleaned}${sep}text-align:justify; text-justify:inter-word;`);
+        };
+
+        root.querySelectorAll('div, p, li, td').forEach((el) => {
+          if (el.classList.contains('MsoNormal')) return;
+          if (el.closest('div[style*="page-break-inside"]')) return; // lewati blok tanda tangan
+          if (hasBlockChild(el)) return;
+          if (!(el.textContent || '').trim()) return;
+if (el.getBoundingClientRect().width < 150) return;
+            
+          const computedAlign = window.getComputedStyle(el).textAlign;
+          if (computedAlign === 'center' || computedAlign === 'right') return;
+
+          const maxLines = getMaxParagraphLines(el);
+          if (maxLines <= 2) return;
+
+          const hasDirectBr = Array.from(el.childNodes).some((n) => n.nodeName === 'BR');
+          if (!hasDirectBr || !forWord) {
+            addJustifyStyle(el);
+            return;
+          }
+
+          // Khusus Word: hindari peregangan baris pendek sebelum <br> dengan memecah per segmen
+          if (el.querySelector('b br, i br, em br, strong br, span br, a br')) return;
+
+          const segments = [];
+          let bucket = [];
+          Array.from(el.childNodes).forEach((node) => {
+            if (node.nodeName === 'BR') {
+              segments.push(bucket);
+              bucket = [];
+            } else {
+              bucket.push(node);
+            }
+          });
+          segments.push(bucket);
+
+          const shouldJustifySeg = segments.map((nodes) => {
+            const hasText = nodes.some((n) => (n.textContent || '').trim().length > 0);
+            if (!hasText) return false;
+            const range = document.createRange();
+            range.setStartBefore(nodes[0]);
+            range.setEndAfter(nodes[nodes.length - 1]);
+            return countRectLines(range) > 2;
+          });
+
+          const segBaseStyle = 'margin:0; margin-top:0pt; margin-bottom:0pt; mso-margin-top-alt:0pt; mso-margin-bottom-alt:0pt; mso-para-margin-top:0gd; mso-para-margin-bottom:0gd; line-height:1.15;';
+          const frag = document.createDocumentFragment();
+          segments.forEach((nodes, idx) => {
+            const segDiv = document.createElement('div');
+            const alignCss = shouldJustifySeg[idx] ? ' text-align:justify; text-justify:inter-word;' : '';
+            segDiv.setAttribute('style', `${segBaseStyle}${alignCss}`);
+            nodes.forEach((n) => segDiv.appendChild(n));
+            if (!nodes.length) segDiv.innerHTML = '&nbsp;';
+            frag.appendChild(segDiv);
+          });
+          el.innerHTML = '';
+          el.appendChild(frag);
+        });
+      }
+
+      function applyAutoJustifyToWordHtml(docBody, isF4 = false) {
+        const measurer = document.createElement('div');
+        measurer.setAttribute(
+          'style',
+          `position:fixed; left:-99999px; top:0; visibility:hidden; pointer-events:none; box-sizing:border-box; width:${isF4 ? '16.42cm' : '15.92cm'}; font-family:Calibri, Arial, sans-serif; font-size:9.5pt; line-height:1.15; color:#0f172a;`
+        );
+        measurer.innerHTML = docBody;
+        document.body.appendChild(measurer);
+        try {
+          applyAutoJustify(measurer, { forWord: true });
+          return measurer.innerHTML;
+        } finally {
+          measurer.remove();
+        }
+      }
+        
       function buildRpmDocumentHtml(forWord = false) {
         const f = state.form;
         const s = window.AppAuth?.school || {};
@@ -4470,7 +4595,7 @@ function renderPertemuanEditor() {
               <tr>
                 <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Alokasi Pertemuan &amp; Durasi</td>
                 <td style="border:${borderCell} padding:6px 10px; vertical-align:top;">
-                  <div style="${noPara} text-align:justify; font-weight:bold; color:#0f172a; padding-bottom:2px;">${safeUnits.length} Pertemuan (Total ${totalJp} JP / ~${totalMenitAll} menit)</div>
+                  <div style="${noPara} font-weight:bold; color:#0f172a; padding-bottom:2px;">${safeUnits.length} Pertemuan (Total ${totalJp} JP / ~${totalMenitAll} menit)</div>
                   ${alokasiDetailHtml}
                 </td>
               </tr>
@@ -4718,7 +4843,7 @@ function renderPertemuanEditor() {
                     <div style="${noPara} font-weight:bold;">Guru Mata Pelajaran</div>
                     ${ttdSpace(state.assets.ttdGuru)}
                     <div style="${noPara} font-weight:bold; text-decoration:underline;">${esc(namaGuru)}</div>
-                    <div style="${noPara}">NIP/NUPTK. ${esc(nipGuru)}</div>
+                    <div style="${noPara}">NIP. ${esc(nipGuru)}</div>
                   </td>
                 </tr>
               </table>
@@ -4733,6 +4858,7 @@ function renderPertemuanEditor() {
         const paper = document.getElementById('previewPaper');
         paper.classList.toggle('is-f4', state.form.ukuranKertas === 'F4');
         paper.innerHTML = buildRpmDocumentHtml(false);
+        applyAutoJustify(paper);
         document.getElementById('previewBadge').textContent = `${state.form.ukuranKertas} · Portrait`;
         document.getElementById('printPageStyle').textContent = state.form.ukuranKertas === 'F4'
           ? '@page { size: 215mm 330mm; margin: 10mm 11mm; }'
@@ -4813,7 +4939,8 @@ table {
 <div class="WordSection1">`;
 
           const postHtml = `</div></body></html>`;
-          const fullHtml = preHtml + docBody + postHtml;
+          const justifiedBody = applyAutoJustifyToWordHtml(docBody, isF4);
+          const fullHtml = preHtml + justifiedBody + postHtml;
           const blob = new Blob(['\ufeff', fullHtml], { type: 'application/msword;charset=utf-8' });
 
           const safeMapel = String(mapel).replace(/[^a-zA-Z0-9]/g, '_');
@@ -4924,7 +5051,13 @@ table {
         document.getElementById('toggleFixBtn').addEventListener('click', handleToggleFixStatus);
         document.getElementById('exportWordBtn').addEventListener('click', exportWord);
         document.getElementById('printPdfBtn').addEventListener('click', () => {
-          document.getElementById('printRoot').innerHTML = buildRpmDocumentHtml(false);
+          const printRoot = document.getElementById('printRoot');
+          const printW = state.form.ukuranKertas === 'F4' ? '193mm' : '188mm';
+          printRoot.innerHTML = buildRpmDocumentHtml(false);
+          // Ukur saat elemen aktif di lebar cetak asli (10mm/11mm margin), lalu kembalikan ke CSS
+          printRoot.setAttribute('style', `display:block; position:fixed; left:-99999px; top:0; width:${printW}; visibility:hidden;`);
+          applyAutoJustify(printRoot);
+          printRoot.removeAttribute('style');
           setTimeout(() => window.print(), 200);
         });
 
