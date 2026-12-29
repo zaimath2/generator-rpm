@@ -672,6 +672,7 @@ const metodeDefaultUnit = 'Discovery Learning';
           tempatTanggal: todayPlaceDate(),
           tujuanPembelajaran: '',
           dimensiProfilLulusan: [...DEFAULT_DIMENSI],
+          penonjolanKarakter: '',
           ekspektasi: 'Peserta didik menunjukkan pemahaman mendalam, kemandirian dalam bernalar kritis, serta mampu mengomunikasikan solusi pemecahan masalah secara kolaboratif dengan penuh percaya diri.',
           rhkId: RHK_DATA[0].id,
           indikatorKinerja: [RHK_DATA[0].indikator[0], RHK_DATA[0].indikator[1]],
@@ -694,6 +695,14 @@ pertemuan: [
   { no: 1, durasi: defaultDurasi, metode: metodeDefaultUnit, overrideMetode: false, alasanOverride: '', subMateri: '', kebiasaanHebat: '', iceBreaking: '', isAi: false },
   { no: 2, durasi: defaultDurasi, metode: metodeDefaultUnit, overrideMetode: false, alasanOverride: '', subMateri: '', kebiasaanHebat: '', iceBreaking: '', isAi: false },
 ],
+          desainPembelajaran: {
+            lintasDisiplin: '',
+            kemitraan: '',
+            lingkungan: '',
+            pemanfaatanDigital: '',
+            literasi: '',
+            numerasi: '',
+          },
           mediaAlatSumber: {
             media: 'Slide visual, lembar aktivitas/LKPD kontekstual, papan tulis',
             alatBahan: 'Spidol, penggaris/alat peraga relevan, gawai guru (opsional)',
@@ -2288,6 +2297,9 @@ const atpBlock = buildAtpContextBlock();
         if (task === 'glosarium') {
           return `${ctx}\n\nTUGAS: Susun 6 sampai 10 istilah inti dari materi "${f.judulMateri}" (sesuai keilmuan ${getActiveMapel()}) beserta definisi ringkas, akurat, dan mudah dipahami siswa ${f.kelasLabel}.\nBalas HANYA JSON:\n{ "glosarium": [{ "istilah": "...", "definisi": "..." }] }`;
         }
+          if (task === 'desain') {
+          return `${ctx}\n\nTUGAS: Susun secara operasional & spesifik untuk materi "${f.judulMateri}" (${getActiveMapel()}):\n1. "penonjolanKarakter": pemetaan tiap Dimensi Profil Lulusan pilihan (${f.dimensiProfilLulusan.join(', ') || '-'}) terhadap kegiatan pembelajaran konkret di kelas.\n2. "desainPembelajaran": Lintas Disiplin Ilmu, Kemitraan Pembelajaran, Lingkungan Pembelajaran, Pemanfaatan Digital (dengan opsi alternatif bila sarpras terbatas), Integrasi Keterampilan Literasi, dan Integrasi Keterampilan Numerasi.\nBalas HANYA JSON:\n{\n  "penonjolanKarakter": [{ "dimensi": "...", "kegiatan": "Penjelasan penonjolan karakter & aktivitas konkret siswa" }],\n  "desainPembelajaran": {\n    "lintasDisiplin": "...",\n    "kemitraan": "...",\n    "lingkungan": "...",\n    "pemanfaatanDigital": "...",\n    "literasi": "...",\n    "numerasi": "..."\n  }\n}`;
+        }
 
         // DEFAULT: full
         const depthRule = f.kedalamanOutput === 'ringkas'
@@ -2332,6 +2344,17 @@ const atpBlock = buildAtpContextBlock();
       "istilahKunci": ["..."]
     }
   ],
+  "penonjolanKarakter": [
+    { "dimensi": "Penalaran Kritis", "kegiatan": "Penonjolan karakter & aktivitas konkret yang melatih dimensi ini pada pertemuan terkait" }
+  ],
+  "desainPembelajaran": {
+    "lintasDisiplin": "Keterkaitan nyata materi dengan 1–2 mata pelajaran lain",
+    "kemitraan": "Peran kolaborasi guru, siswa/tutor sebaya, orang tua, atau narasumber/komunitas lokal",
+    "lingkungan": "Penataan ruang, iklim kelas aman/inklusif, dan konteks belajar fisik/sosial",
+    "pemanfaatanDigital": "Aplikasi/media digital spesifik beserta alternatif luring bila sarpras terbatas",
+    "literasi": "Aktivitas literasi konkret (membaca, menyimak, menelaah sumber, atau menulis/presentasi terkait topik)",
+    "numerasi": "Aktivitas numerasi konkret (data, tabel, grafik, pola, waktu, perbandingan, atau estimasi terkait topik)"
+  },
   "mediaAlatSumber": { "media": "...", "alatBahan": "...", "sumberBelajar": "..." },
   "diferensiasi": { "konten": "...", "proses": "...", "produk": "...", "remedial": "...", "pengayaan": "..." },
   "rubrikKktp": [
@@ -2517,6 +2540,28 @@ const atpBlock = buildAtpContextBlock();
             alatBahan: String(m.alatBahan || state.form.mediaAlatSumber.alatBahan || '').trim(),
             sumberBelajar: String(m.sumberBelajar || state.form.mediaAlatSumber.sumberBelajar || '').trim(),
           };
+        }
+
+        if ((task === 'full' || task === 'desain') && data.penonjolanKarakter) {
+          const normKarakter = normalizePenonjolanKarakterText(data.penonjolanKarakter);
+          if (normKarakter) {
+            state.form.penonjolanKarakter = normKarakter;
+            appliedParts.push('penonjolan karakter');
+          }
+        }
+
+        if ((task === 'full' || task === 'desain') && data.desainPembelajaran && typeof data.desainPembelajaran === 'object') {
+          const dp = data.desainPembelajaran;
+          const prevDp = state.form.desainPembelajaran || {};
+          state.form.desainPembelajaran = {
+            lintasDisiplin: String(dp.lintasDisiplin || prevDp.lintasDisiplin || '').trim(),
+            kemitraan: String(dp.kemitraan || prevDp.kemitraan || '').trim(),
+            lingkungan: String(dp.lingkungan || prevDp.lingkungan || '').trim(),
+            pemanfaatanDigital: String(dp.pemanfaatanDigital || prevDp.pemanfaatanDigital || '').trim(),
+            literasi: String(dp.literasi || prevDp.literasi || '').trim(),
+            numerasi: String(dp.numerasi || prevDp.numerasi || '').trim(),
+          };
+          appliedParts.push('desain ekosistem & integrasi');
         }
 
         if ((task === 'full' || task === 'kktp') && Array.isArray(data.rubrikKktp) && data.rubrikKktp.length) {
@@ -2794,6 +2839,7 @@ const atpBlock = buildAtpContextBlock();
           tempatTanggal: cfg.tempatTanggal || fresh.tempatTanggal,
           tujuanPembelajaran: p.tujuanPembelajaran || '',
           dimensiProfilLulusan: Array.isArray(p.dimensiProfilLulusan) ? p.dimensiProfilLulusan : fresh.dimensiProfilLulusan,
+          penonjolanKarakter: normalizePenonjolanKarakterText(p.penonjolanKarakter),
           ekspektasi: p.ekspektasi || fresh.ekspektasi,
           rhkId: p.rhkId || fresh.rhkId,
           indikatorKinerja: Array.isArray(p.indikatorKinerja) ? p.indikatorKinerja : fresh.indikatorKinerja,
@@ -2807,6 +2853,9 @@ const atpBlock = buildAtpContextBlock();
           konteksLokal: p.konteksLokal || '',
           instruksiKhusus: p.instruksiKhusus || '',
           pertemuan: Array.isArray(p.pertemuan) && p.pertemuan.length ? p.pertemuan : fresh.pertemuan,
+          desainPembelajaran: p.desainPembelajaran && typeof p.desainPembelajaran === 'object'
+            ? { ...fresh.desainPembelajaran, ...p.desainPembelajaran }
+            : fresh.desainPembelajaran,
           mediaAlatSumber: p.mediaAlatSumber && typeof p.mediaAlatSumber === 'object' ? { ...fresh.mediaAlatSumber, ...p.mediaAlatSumber } : fresh.mediaAlatSumber,
           diferensiasi: p.diferensiasi && typeof p.diferensiasi === 'object' ? { ...fresh.diferensiasi, ...p.diferensiasi } : fresh.diferensiasi,
           rubrikKktp: Array.isArray(p.rubrikKktp) ? p.rubrikKktp : [],
@@ -2891,14 +2940,15 @@ state.form.pertemuan = rawPert.map((item, idx) => {
             kedalamanOutput: f.kedalamanOutput,
             gayaAsesmen: f.gayaAsesmen,
             dimensiProfilLulusan: [...f.dimensiProfilLulusan],
+            penonjolanKarakter: (f.penonjolanKarakter || '').trim(),
             rhkId: f.rhkId,
             rhkTitle: rhk.title,
             indikatorKinerja: [...f.indikatorKinerja],
             tujuanPembelajaran: f.tujuanPembelajaran.trim(),
               metodeDefaultUnit: f.metodeDefaultUnit,
             metodeCadanganUnit: f.metodeCadanganUnit,
-            metodeKetigaUnit: f.metodeKetigaUnit || '',
             pertemuan: f.pertemuan.map((p, idx) => ({ ...p, no: idx + 1 })),
+            desainPembelajaran: { ...f.desainPembelajaran },
             mediaAlatSumber: { ...f.mediaAlatSumber },
             diferensiasi: { ...f.diferensiasi },
             rubrikKktp: [...f.rubrikKktp],
@@ -3388,6 +3438,14 @@ function renderPertemuanEditor() {
 }
       function renderLampiranEditors() {
         const locked = isLocked();
+        const dpVal = state.form.desainPembelajaran || {};
+        const setIfExist = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+        setIfExist('inDesainLintas', dpVal.lintasDisiplin);
+        setIfExist('inDesainKemitraan', dpVal.kemitraan);
+        setIfExist('inDesainLingkungan', dpVal.lingkungan);
+        setIfExist('inDesainDigital', dpVal.pemanfaatanDigital);
+        setIfExist('inDesainLiterasi', dpVal.literasi);
+        setIfExist('inDesainNumerasi', dpVal.numerasi);
         document.getElementById('inMedia').value = state.form.mediaAlatSumber.media || '';
         document.getElementById('inAlatBahan').value = state.form.mediaAlatSumber.alatBahan || '';
         document.getElementById('inSumberBelajar').value = state.form.mediaAlatSumber.sumberBelajar || '';
@@ -3521,6 +3579,8 @@ function renderPertemuanEditor() {
         document.getElementById('inGayaAsesmen').value = f.gayaAsesmen;
         document.getElementById('inKonteksLokal').value = f.konteksLokal;
         document.getElementById('inInstruksiKhusus').value = f.instruksiKhusus;
+        const elKarakter = document.getElementById('inPenonjolanKarakter');
+        if (elKarakter) elKarakter.value = f.penonjolanKarakter || '';
 
         renderDimensiAndRhk();
         renderColorPresets();
@@ -3682,6 +3742,26 @@ function renderPertemuanEditor() {
         return map[dim] || { tahap: 'memahami', aksi: `Menunjukkan sikap positif saat mempelajari ${t}.` };
       }
 
+function normalizePenonjolanKarakterText(raw) {
+        if (!raw) return '';
+        if (Array.isArray(raw)) {
+          return raw
+            .map((it) => {
+              if (typeof it === 'string') return it.trim();
+              if (it && typeof it === 'object') {
+                const dim = String(it.dimensi || it.nama || '').trim();
+                const ket = String(it.penonjolan || it.kegiatan || it.penerapan || it.deskripsi || '').trim();
+                if (dim && ket) return `${dim}: ${ket}`;
+                return dim || ket;
+              }
+              return '';
+            })
+            .filter(Boolean)
+            .join('\n');
+        }
+        return String(raw).trim();
+      }
+        
         function parseGuruMurid(rawText, fallbackGuru = '', fallbackMurid = '') {
         const clean = String(rawText || '').trim();
         if (!clean) {
@@ -4445,10 +4525,88 @@ if (el.getBoundingClientRect().width < 150) return;
         const colRightTerms = topGlosariumTerms.slice(glosariumMid)
           .map((item) => `<div style="${noPara}"><b>&bull; ${esc(item.term)}:</b> ${esc(item.definition)}</div>`).join('');
 
-        // Daftar Indikator RHK PMM (Bagian 7)
+        // Daftar Indikator RHK PMM (Bagian 1 & 8)
         const indikatorListHtml = f.indikatorKinerja.length > 0
           ? `<ol style="${noPara} margin-left:18pt; padding:0;">` + f.indikatorKinerja.map((ind) => `<li style="${noPara}">${esc(ind)}</li>`).join('') + `</ol>`
           : `<div style="${noPara} color:#64748b; font-style:italic;">Tidak ada indikator kinerja guru yang dicentang.</div>`;
+
+        // Penonjolan Karakter sesuai Dimensi Profil Lulusan & Kegiatan Pembelajaran (Bagian 2)
+        const tahapLabelMap = {
+          pendahuluan: 'Pendahuluan',
+          memahami: 'Inti – Memahami',
+          mengaplikasikan: 'Inti – Mengaplikasikan',
+          merefleksikan: 'Inti – Merefleksikan',
+          penutup: 'Penutup',
+        };
+        const customKarakterLines = String(f.penonjolanKarakter || '')
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        const penonjolanKarakterHtml = customKarakterLines.length > 0
+          ? customKarakterLines.map((line) => {
+            const cleanLine = line.replace(/^[•\-\*]\s*/, '');
+            const colonIdx = cleanLine.indexOf(':');
+            if (colonIdx > 0 && colonIdx <= 40) {
+              const head = cleanLine.slice(0, colonIdx).trim();
+              const rest = cleanLine.slice(colonIdx + 1).trim();
+              return `<div style="${noPara} padding-bottom:2px;"><b>&bull; ${esc(head)}:</b> ${esc(rest)}</div>`;
+            }
+            return `<div style="${noPara} padding-bottom:2px;">&bull; ${esc(cleanLine)}</div>`;
+          }).join('')
+          : (f.dimensiProfilLulusan.length > 0
+            ? f.dimensiProfilLulusan.map((dim) => {
+              const mapped = getDimensiAksiSiswa(dim, materi);
+              const tahapLbl = tahapLabelMap[mapped.tahap] || 'Kegiatan Inti';
+              const refUnit = mapped.tahap === 'pendahuluan' || mapped.tahap === 'memahami'
+                ? safeUnits[0]
+                : mapped.tahap === 'penutup' || mapped.tahap === 'merefleksikan'
+                  ? safeUnits[safeUnits.length - 1]
+                  : safeUnits[Math.min(1, safeUnits.length - 1)];
+              const refInfo = refUnit ? ` (contoh pada P${refUnit.no}: ${esc(refUnit.shortTitle)})` : '';
+              return `<div style="${noPara} padding-bottom:2px;"><b>&bull; ${esc(dim)}:</b> ${esc(mapped.aksi)} <span style="color:#475569;">[Tahap ${esc(tahapLbl)}${refInfo}]</span></div>`;
+            }).join('')
+            : `<div style="${noPara} color:#64748b; font-style:italic;">Belum ada dimensi profil lulusan yang dipilih.</div>`);
+
+        // Desain Lintas Disiplin, Ekosistem & Integrasi Pembelajaran (Bagian 3)
+        const dp = f.desainPembelajaran || {};
+        const konteksNote = f.konteksLokal.trim() ? `, serta memanfaatkan konteks lokal (${f.konteksLokal.trim()})` : '';
+        const desainItems = [
+          {
+            label: 'Lintas Disiplin Ilmu',
+            val: (dp.lintasDisiplin || '').trim()
+              || `Keterkaitan konsep ${materi} (${mapel}) dengan mata pelajaran relevan di lingkungan belajar peserta didik (mis. pengolahan informasi, komunikasi gagasan, dan konteks sosial/alam sekitar).`,
+          },
+          {
+            label: 'Kemitraan Pembelajaran',
+            val: (dp.kemitraan || '').trim()
+              || `Kolaborasi guru, peserta didik (tutor sebaya/kerja kelompok), orang tua/wali dalam pendampingan belajar di rumah, serta komunitas/narasumber lokal yang relevan dengan ${materi}.`,
+          },
+          {
+            label: 'Lingkungan Pembelajaran',
+            val: (dp.lingkungan || '').trim()
+              || `Ruang kelas fleksibel untuk diskusi kelompok, iklim belajar aman dan inklusif berbasis kesepakatan kelas${konteksNote}.`,
+          },
+          {
+            label: 'Pemanfaatan Digital',
+            val: (dp.pemanfaatanDigital || '').trim()
+              || 'Penggunaan media presentasi visual, sumber belajar digital terkurasi, serta kuis/refleksi daring sesuai ketersediaan sarana (dengan alternatif luring bila perangkat terbatas).',
+          },
+          {
+            label: 'Integrasi Keterampilan Literasi',
+            val: (dp.literasi || '').trim()
+              || `Menelaah teks, instruksi LKPD, atau stimulus kontekstual terkait ${materi}; mencatat istilah kunci; serta menyampaikan argumen lisan dan tulisan secara runtut.`,
+          },
+          {
+            label: 'Integrasi Keterampilan Numerasi',
+            val: (dp.numerasi || '').trim()
+              || `Membaca, mengolah, atau menafsirkan informasi kuantitatif (angka, urutan waktu, tabel, grafik, perbandingan, atau estimasi sederhana) yang relevan dengan ${materi}.`,
+          },
+        ];
+        const desainRowsHtml = desainItems.map((row, i) => `
+              <tr bgcolor="${i % 2 === 1 ? '#f8fafc' : '#ffffff'}" style="background-color:${i % 2 === 1 ? '#f8fafc' : '#ffffff'};">
+                <td bgcolor="#f8fafc" style="width:28%; background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">${esc(row.label)}</td>
+                <td style="width:72%; border:${borderCell} padding:6px 10px; vertical-align:top;">${nl2br(row.val)}</td>
+              </tr>`).join('');
 
         // Kerangka LKPD (Bagian 6)
         const lkpdSeqText = safeUnits.slice(0, 6).map((u, i) => `P${i + 1}: ${esc(u.shortTitle)}`).join(' &rarr; ')
@@ -4603,12 +4761,20 @@ if (el.getBoundingClientRect().width < 150) return;
                 <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Landasan Regulasi / Konsep</td>
                 <td style="border:${borderCell} padding:6px 10px; color:${theme.accentText}; font-weight:bold;">${esc(f.landasanRegulasi)}</td>
               </tr>
-              <tr>
+             <tr>
                 <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Rencana Hasil</td>
                 <td style="border:${borderCell} padding:6px 10px;">
                   <div style="${noPara} color:${theme.primarySub}; font-weight:bold;">Ekspektasi pada Peserta Didik</div>
                   <div style="${noPara}">${esc(f.ekspektasi)}</div>
                 </td>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Rencana Hasil Kerja (RHK) PMM</td>
+                <td style="border:${borderCell} padding:6px 10px; color:${theme.accentStrongText}; font-weight:bold; vertical-align:top;">${esc(rhk.title)}</td>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Indikator Kinerja Terkait</td>
+                <td style="border:${borderCell} padding:6px 10px; font-size:${fsSmall}; vertical-align:top;">${indikatorListHtml}</td>
               </tr>
               <tr>
                 <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Guru &amp; Kepala Sekolah</td>
@@ -4628,11 +4794,15 @@ if (el.getBoundingClientRect().width < 150) return;
                 </td>
               </tr>
               <tr>
-                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:5px 10px; font-weight:bold; width:26%;">Dimensi Profil Lulusan</td>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:5px 10px; font-weight:bold; width:26%; vertical-align:top;">Dimensi Profil Lulusan</td>
                 <td colspan="3" style="border:${borderCell} padding:5px 10px;">${dimensiBadgesHtml}</td>
               </tr>
               <tr>
-                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:5px 10px; font-weight:bold;">Rencana Integrasi RHK PMM</td>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:5px 10px; font-weight:bold; vertical-align:top;">Penonjolan Karakter<br><span style="font-weight:normal; font-size:${forWord ? '7.5pt' : '9px'}; color:#64748b;">(Dimensi &amp; Kegiatan Belajar)</span></td>
+                <td colspan="3" style="border:${borderCell} padding:5px 10px; vertical-align:top;">${penonjolanKarakterHtml}</td>
+              </tr>
+              <tr>
+                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:5px 10px; font-weight:bold; vertical-align:top;">Rencana Integrasi RHK PMM</td>
                 <td colspan="3" style="border:${borderCell} padding:5px 10px; color:${theme.accentStrongText}; font-weight:bold;">${esc(rhk.title)}</td>
               </tr>
               <tr bgcolor="${theme.primarySubheadBg}" style="background-color:${theme.primarySubheadBg}; color:${theme.primarySubheadText};">
@@ -4645,11 +4815,26 @@ if (el.getBoundingClientRect().width < 150) return;
             </table>
             ${tableSpacer(9)}
 
-            <!-- BAGIAN 3: PETA JALAN PEMBAGIAN SUB-MATERI & STRATEGI -->
+            <!-- BAGIAN 3: DESAIN LINTAS DISIPLIN, EKOSISTEM & INTEGRASI PEMBELAJARAN -->
+            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall}; page-break-inside:avoid;">
+              <tr>
+                <td colspan="2" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
+                  <div style="${noPara}">3. DESAIN LINTAS DISIPLIN, EKOSISTEM &amp; INTEGRASI PEMBELAJARAN</div>
+                </td>
+              </tr>
+              <tr bgcolor="${theme.primarySubheadBg}" style="background-color:${theme.primarySubheadBg}; color:${theme.primarySubheadText};">
+                <th style="border:${borderCell} padding:4px 8px; width:28%; text-align:left;">Komponen</th>
+                <th style="border:${borderCell} padding:4px 8px; width:72%; text-align:left;">Penerapan Spesifik dalam Pembelajaran</th>
+              </tr>
+              ${desainRowsHtml}
+            </table>
+            ${tableSpacer(9)}
+
+            <!-- BAGIAN 4: PETA JALAN PEMBAGIAN SUB-MATERI & STRATEGI -->
             <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall};">
               <tr>
                 <td colspan="6" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
-                  <div style="${noPara}">3. PETA JALAN PEMBAGIAN SUB-MATERI &amp; STRATEGI (PERTEMUAN 1&ndash;${safeUnits.length})</div>
+                  <div style="${noPara}">4. PETA JALAN PEMBAGIAN SUB-MATERI &amp; STRATEGI (PERTEMUAN 1&ndash;${safeUnits.length})</div>
                 </td>
               </tr>
               <tr bgcolor="${theme.primarySubheadBg}" style="background-color:${theme.primarySubheadBg}; color:${theme.primarySubheadText};">
@@ -4664,11 +4849,11 @@ if (el.getBoundingClientRect().width < 150) return;
             </table>
             ${tableSpacer(9)}
 
-            <!-- BAGIAN 4: LANGKAH-LANGKAH PEMBELAJARAN MENDALAM (PER PERTEMUAN) -->
+            <!-- BAGIAN 5: LANGKAH-LANGKAH PEMBELAJARAN MENDALAM (PER PERTEMUAN) -->
             <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; margin-bottom:${forWord ? '0' : '6px'};">
               <tr>
                 <td bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
-                  <div style="${noPara}">4. LANGKAH-LANGKAH PEMBELAJARAN MENDALAM (PER PERTEMUAN)</div>
+                  <div style="${noPara}">5. LANGKAH-LANGKAH PEMBELAJARAN MENDALAM (PER PERTEMUAN)</div>
                 </td>
               </tr>
             </table>
@@ -4676,11 +4861,11 @@ if (el.getBoundingClientRect().width < 150) return;
             ${pengalamanBelajarHtml}
             ${tableSpacer(9)}
 
-            <!-- BAGIAN 5: ASESMEN PEMBELAJARAN & RUBRIK KKTP -->
+            <!-- BAGIAN 6: ASESMEN PEMBELAJARAN & RUBRIK KKTP -->
             <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '8px'}; border:${borderOuter} font-size:${fsSmall};">
               <tr>
                 <td colspan="3" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
-                  <div style="${noPara}">5. ASESMEN PEMBELAJARAN &amp; RUBRIK KKTP</div>
+                  <div style="${noPara}">6. ASESMEN PEMBELAJARAN &amp; RUBRIK KKTP</div>
                 </td>
               </tr>
               <tr bgcolor="${theme.primarySubheadBg}" style="background-color:${theme.primarySubheadBg}; color:${theme.primarySubheadText};">
@@ -4738,11 +4923,11 @@ if (el.getBoundingClientRect().width < 150) return;
             </table>
             ${tableSpacer(9)}
 
-            <!-- BAGIAN 6: TINDAK LANJUT, REFLEKSI, KERANGKA LKPD & GLOSARIUM -->
+            <!-- BAGIAN 7: TINDAK LANJUT, REFLEKSI, KERANGKA LKPD & GLOSARIUM -->
             <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '8px'}; border:${borderOuter} font-size:${fsSmall};">
               <tr>
                 <td colspan="2" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
-                  <div style="${noPara}">6. TINDAK LANJUT, REFLEKSI, KERANGKA LKPD &amp; GLOSARIUM</div>
+                  <div style="${noPara}">7. TINDAK LANJUT, REFLEKSI, KERANGKA LKPD &amp; GLOSARIUM</div>
                 </td>
               </tr>
               <tr>
@@ -4806,11 +4991,11 @@ if (el.getBoundingClientRect().width < 150) return;
             </table>
             ${tableSpacer(9)}
 
-            <!-- BAGIAN 7: INTEGRASI KINERJA PMM & PENGESAHAN -->
+            <!-- BAGIAN 8: INTEGRASI KINERJA PMM & PENGESAHAN -->
             <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall};">
               <tr>
                 <td colspan="2" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
-                  <div style="${noPara}">7. INTEGRASI KINERJA PMM &amp; PENGESAHAN</div>
+                  <div style="${noPara}">8. INTEGRASI KINERJA PMM &amp; PENGESAHAN</div>
                 </td>
               </tr>
               <tr>
@@ -5217,6 +5402,12 @@ table {
           markDirty();
           schedulePreview();
         });
+        document.getElementById('inPenonjolanKarakter')?.addEventListener('input', (ev) => {
+          state.form.penonjolanKarakter = ev.target.value;
+          markDirty();
+          schedulePreview();
+        });
+          
         document.getElementById('toggleAllDimensiBtn').addEventListener('click', () => {
           const cbs = [...document.querySelectorAll('.cb-dim')];
           const next = !cbs.every((c) => c.checked);
@@ -5729,8 +5920,10 @@ document.getElementById('pertemuanListMount').addEventListener('click', (ev) => 
         });
 
         // Tab 4 Asesmen & Lampiran
-        const bindNested = (id, group, key) => {
-          document.getElementById(id).addEventListener('input', (ev) => {
+        const bindNestedSafe = (id, group, key) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('input', (ev) => {
             state.form[group][key] = ev.target.value;
             markDirty();
             schedulePreview();
@@ -5739,11 +5932,12 @@ document.getElementById('pertemuanListMount').addEventListener('click', (ev) => 
         bindNested('inMedia', 'mediaAlatSumber', 'media');
         bindNested('inAlatBahan', 'mediaAlatSumber', 'alatBahan');
         bindNested('inSumberBelajar', 'mediaAlatSumber', 'sumberBelajar');
-        bindNested('inDifKonten', 'diferensiasi', 'konten');
-        bindNested('inDifProses', 'diferensiasi', 'proses');
-        bindNested('inDifProduk', 'diferensiasi', 'produk');
-        bindNested('inRemedial', 'diferensiasi', 'remedial');
-        bindNested('inPengayaan', 'diferensiasi', 'pengayaan');
+        bindNestedSafe('inDesainLintas', 'desainPembelajaran', 'lintasDisiplin');
+        bindNestedSafe('inDesainKemitraan', 'desainPembelajaran', 'kemitraan');
+        bindNestedSafe('inDesainLingkungan', 'desainPembelajaran', 'lingkungan');
+        bindNestedSafe('inDesainDigital', 'desainPembelajaran', 'pemanfaatanDigital');
+        bindNestedSafe('inDesainLiterasi', 'desainPembelajaran', 'literasi');
+        bindNestedSafe('inDesainNumerasi', 'desainPembelajaran', 'numerasi');
 
         document.getElementById('syncKktpFromTpBtn').addEventListener('click', () => {
           const lines = state.form.tujuanPembelajaran.split('\n').map((l) => l.replace(/^\d+[\.\)]\s*/, '').trim()).filter(Boolean);
