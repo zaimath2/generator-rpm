@@ -355,7 +355,9 @@ function ratakanMetodeUnit(mode = '2') {
   'Jaga konsistensi metode/strategi pembelajaran: Gunakan maksimal 1 model untuk unit ≤4 pertemuan, maksimal 2 model untuk 5–7 pertemuan, dan maksimal 3 model untuk ≥8 pertemuan. Susun secara berfase (hindari pergantian bolak-balik tanpa alasan pedagogis), dan tempatkan PjBL—jika dipakai—di blok akhir (PjBL hanya di akhir bila ada produk), pastikan judul dan fokus tiap pertemuan berbeda/berjenjang, dan jangan pernah memberi label "Praktikum / Eksperimen" pada topik yang tidak aman, tidak etis, atau murni abstrak/teoretis di SMP (gunakan simulasi, studi kasus, atau kajian literatur).',
   'HINDARI kalimat klise atau generik seperti "diskusikan bersama teman secara aktif" tanpa menyebut topik, artefak, atau aktivitas nyata.',
   'Pada setiap tahap pembelajaran mendalam (pendahuluan, memahami, mengaplikasikan, merefleksikan, penutup), bedakan secara eksplisit Aktivitas Guru dan Aktivitas Murid (format baris Guru: ... dan Murid: ...). Hubungkan tiap pertemuan secara natural dengan 1–2 dari 7 Kebiasaan Anak Indonesia Hebat. Sertakan ice breaking yang sesuai topik pertemuan hanya secara selektif (tidak semua pertemuan harus memiliki ice breaking). Tetap lengkapi pertanyaan pemantik terbuka (HOTS), bukti belajar nyata, asesmen formatif terukur, diferensiasi, serta sinkronisasi nomor pertemuan pada distribusi TP.',
-  'Kembalikan HANYA satu objek JSON valid sesuai skema yang diminta di user prompt, tanpa teks pembuka/penutup, tanpa komentar, dan tanpa blok markdown.',
+  'Untuk setiap tahap pertemuan (apersepsi, eksplorasi, aplikasi, refleksi, penutup), tulis skenario mengajar yang MENGALIR, UTUH, DAN REALISTIS seperti jalannya kelas sesungguhnya (bukan satu kalimat singkat atau ringkasan kaku). Sertakan contoh kalimat sapaan/instruksi guru dalam tanda kutip, respons nyata murid, dan transisi yang halus antarkegiatan.',
+  'Format isi masing-masing field aktivitas menggunakan blok "Guru:" dan "Murid:" yang dipisahkan baris baru (\\n di dalam JSON) dengan beberapa kalimat atau baris berurutan yang sinkron satu sama lain.',
+'Kembalikan HANYA satu objek JSON valid sesuai skema yang diminta di user prompt, tanpa teks pembuka/penutup, tanpa komentar, dan tanpa blok markdown.',
 ].join('\n');
 
       // -----------------------------------------------------------
@@ -2265,12 +2267,12 @@ const atpBlock = buildAtpContextBlock();
     "metode": "Tulis PERSIS salah satu nama metode dari daftar resmi di atas",
     "alasanMetode": "1 kalimat singkat mengapa metode ini paling cocok untuk sub-materi pertemuan ini",
     "pemantik": "Pertanyaan terbuka menggugah rasa ingin tahu & relevan konteks siswa",
-    "apersepsi": "Tulis tepat 2 baris: Guru: ...\\nMurid: ... (pengait pengetahuan awal & diagnostik singkat 3-5 menit)",
-    "eksplorasi": "Tulis tepat 2 baris: Guru: ...\\nMurid: ... (Tahap Memahami sesuai elemen wajib metode terpilih)",
-    "aplikasi": "Tulis tepat 2 baris: Guru: ...\\nMurid: ... (Tahap Mengaplikasikan berdiferensiasi sesuai metode terpilih)",
-    "refleksi": "Tulis tepat 2 baris: Guru: ...\\nMurid: ... (Tahap Merefleksikan & metakognisi)",
+    "apersepsi": "Tulis skenario Pendahuluan lengkap berurutan dalam blok Guru: dan Murid: (pisahkan langkah dengan \\n). Guru: (1) mengucapkan salam hangat beserta contoh kalimat sapaan, (2) mempersilakan ketua kelas memimpin doa, (3) mengabsen kehadiran/presensi sambil menanyakan kabar & kesiapan fisik-emosional siswa, (4) mengingatkan kesepakatan kelas & memberi ice breaking/motivasi singkat, (5) melakukan apersepsi yang mengaitkan materi sebelumnya/pengalaman sehari-hari, (6) melontarkan pertanyaan pemantik lisan, (7) menyampaikan tujuan pembelajaran, manfaat, serta gambaran alur kegiatan & penilaian. Murid: tulis respons kronologis yang selaras untuk tiap langkah tersebut.",
+    "eksplorasi": "Tulis skenario Inti – Memahami lengkap berurutan dalam blok Guru: dan Murid: (pisahkan dengan \\n). Jabarkan cara guru menampilkan stimulus/kasus konkret, memandu pengamatan/membaca, bertanya penuntun, dan meluruskan miskonsepsi; serta aktivitas murid mengamati, mencatat konsep/istilah kunci, bertanya, dan membangun pemahaman awal sesuai metode terpilih.",
+    "aplikasi": "Tulis skenario Inti – Mengaplikasikan lengkap berurutan dalam blok Guru: dan Murid: (pisahkan dengan \\n). Jabarkan pembagian kelompok/peran, instruksi LKPD/tugas nyata, pemantauan berkeliling & scaffolding diferensiasi oleh guru; serta alur diskusi, kolaborasi, pengerjaan tugas, dan penyusunan bukti belajar oleh murid sesuai metode terpilih.",
+    "refleksi": "Tulis skenario Inti – Merefleksikan lengkap berurutan dalam blok Guru: dan Murid: (pisahkan dengan \\n). Jabarkan cara guru memandu presentasi/pameran karya, memfasilitasi tanya jawab & umpan balik sejawat, dan melakukan cek formatif; serta aktivitas murid memaparkan temuan, saling menanggapi dengan santun, dan merevisi pemahamannya.",
     "asesmenFormatif": "Cara cek ketercapaian + kriteria singkat",
-    "penutup": "Tulis tepat 2 baris: Guru: ...\\nMurid: ... (simpulan bersama, apresiasi, & tindak lanjut)",
+    "penutup": "Tulis skenario Penutup lengkap berurutan dalam blok Guru: dan Murid: (pisahkan dengan \\n). Guru: (1) memandu murid menyimpulkan intisari pelajaran bersama, (2) memfasilitasi refleksi akhir perasaan & pengalaman belajar (mis. exit ticket/lisan), (3) memberi apresiasi usaha (growth mindset), (4) menyampaikan pesan tindak lanjut/persiapan pertemuan berikutnya, (5) mengajak berdoa pulang & menutup dengan salam. Murid: tulis respons kronologis yang selaras.",
     "produkBukti": "Artefak/LKPD nyata yang dihasilkan siswa",
     "diferensiasiSingkat": "Bentuk scaffolding bagi yang perlu bimbingan & tantangan bagi yang cepat",
     "kebiasaanHebat": "Pilih 1–2 kebiasaan paling relevan dari 7 Kebiasaan Anak Indonesia Hebat + kaitan nyata dengan topik pertemuan",
@@ -2331,12 +2333,12 @@ const atpBlock = buildAtpContextBlock();
       "fokus": "...",
       "metode": "...",
       "pemantik": "...",
-      "apersepsi": "Guru: ...\\nMurid: ...",
-      "eksplorasi": "Guru: ...\\nMurid: ...",
-      "aplikasi": "Guru: ...\\nMurid: ...",
-      "refleksi": "Guru: ...\\nMurid: ...",
+      "apersepsi": "Blok Guru: dan Murid: mengalir lengkap (salam hangat + contoh kalimat, doa dipimpin ketua kelas, presensi/absen & cek kesiapan, kesepakatan kelas/motivasi, apersepsi, pertanyaan pemantik, tujuan & manfaat belajar). Pisahkan langkah dengan \\n.",
+      "eksplorasi": "Blok Guru: dan Murid: mengalir lengkap untuk tahap Memahami sesuai metode terpilih (stimulus, pengamatan, pertanyaan penuntun, klarifikasi konsep). Pisahkan langkah dengan \\n.",
+      "aplikasi": "Blok Guru: dan Murid: mengalir lengkap untuk tahap Mengaplikasikan sesuai metode terpilih (pembagian peran/LKPD, pendampingan/scaffolding guru, kerja aktif & bukti belajar murid). Pisahkan langkah dengan \\n.",
+      "refleksi": "Blok Guru: dan Murid: mengalir lengkap untuk tahap Merefleksikan (presentasi, umpan balik sejawat, penguatan konsep, cek formatif). Pisahkan langkah dengan \\n.",
       "asesmenFormatif": "...",
-      "penutup": "Guru: ...\\nMurid: ...",
+      "penutup": "Blok Guru: dan Murid: mengalir lengkap untuk Penutup (simpulan bersama, refleksi akhir perasaan/pengalaman belajar, apresiasi growth mindset, tindak lanjut/materi berikutnya, doa & salam penutup). Pisahkan langkah dengan \\n.",
       "produkBukti": "...",
       "diferensiasiSingkat": "...",
       "kebiasaanHebat": "Gemar Belajar: ...; Bermasyarakat: ...",
@@ -3762,59 +3764,6 @@ function normalizePenonjolanKarakterText(raw) {
         return String(raw).trim();
       }
         
-        function parseGuruMurid(rawText, fallbackGuru = '', fallbackMurid = '') {
-        const clean = String(rawText || '').trim();
-        if (!clean) {
-          return { guru: String(fallbackGuru || '').trim(), murid: String(fallbackMurid || '').trim() };
-        }
-        const reGuru = /(?:^|\n)\s*(?:\*\*)?(?:Aktivitas\s+)?Guru(?:\*\*)?\s*:\s*/i;
-        const reMurid = /(?:^|\n)\s*(?:\*\*)?(?:Aktivitas\s+)?(?:Murid|Siswa|Peserta\s+Didik)(?:\*\*)?\s*:\s*/i;
-        const gMatch = clean.match(reGuru);
-        const mMatch = clean.match(reMurid);
-        if (gMatch && mMatch) {
-          const firstIdx = Math.min(gMatch.index, mMatch.index);
-          const lead = clean.slice(0, firstIdx).trim();
-          const gStart = gMatch.index + gMatch[0].length;
-          const mStart = mMatch.index + mMatch[0].length;
-          const guru = gMatch.index < mMatch.index
-            ? clean.slice(gStart, mMatch.index).trim()
-            : clean.slice(gStart).trim();
-          const murid = mMatch.index < gMatch.index
-            ? clean.slice(mStart, gMatch.index).trim()
-            : clean.slice(mStart).trim();
-          return {
-            guru: guru || String(fallbackGuru || '').trim(),
-            murid: [lead, murid].filter(Boolean).join('\n') || String(fallbackMurid || '').trim(),
-          };
-        }
-        if (gMatch && !mMatch) {
-          const lead = clean.slice(0, gMatch.index).trim();
-          const guru = clean.slice(gMatch.index + gMatch[0].length).trim();
-          return {
-            guru: guru || String(fallbackGuru || '').trim(),
-            murid: lead || String(fallbackMurid || '').trim(),
-          };
-        }
-        if (mMatch && !gMatch) {
-          const lead = clean.slice(0, mMatch.index).trim();
-          const murid = clean.slice(mMatch.index + mMatch[0].length).trim();
-          return {
-            guru: lead || String(fallbackGuru || '').trim(),
-            murid: murid || String(fallbackMurid || '').trim(),
-          };
-        }
-        const inlineMatch = clean.match(/Aktivitas\s+Guru\s*:\s*(.+?)\s+Aktivitas\s+(?:Murid|Siswa|Peserta\s+Didik)\s*:\s*(.+)/i);
-        if (inlineMatch) {
-          return {
-            guru: inlineMatch[1].trim() || String(fallbackGuru || '').trim(),
-            murid: inlineMatch[2].trim() || String(fallbackMurid || '').trim(),
-          };
-        }
-        return {
-          guru: String(fallbackGuru || '').trim(),
-          murid: clean,
-        };
-      }
 
       function normalizeKebiasaanText(raw) {
         if (!raw) return '';
@@ -3869,6 +3818,146 @@ function normalizePenonjolanKarakterText(raw) {
         return pasangan[idx % pasangan.length];
       }
 
+
+        function parseGuruMurid(raw, fallbackGuru = '', fallbackMurid = '') {
+        const txt = String(raw || '').trim();
+        if (!txt) return { guru: fallbackGuru, murid: fallbackMurid };
+
+        const lines = txt.split(/\r?\n/);
+        const guruLines = [];
+        const muridLines = [];
+        let currentRole = null;
+        let foundLabel = false;
+
+        const guruHeader = /^(?:\*\*|__)?(?:Aktivitas\s+)?Guru\s*(?::\s*(?:\*\*|__)?|(?:\*\*|__)\s*:)\s*(.*)$/i;
+        const muridHeader = /^(?:\*\*|__)?(?:Aktivitas\s+)?(?:Murid|Siswa|Peserta\s+Didik)\s*(?::\s*(?:\*\*|__)?|(?:\*\*|__)\s*:)\s*(.*)$/i;
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) continue;
+          const gm = line.match(guruHeader);
+          if (gm) {
+            foundLabel = true;
+            currentRole = 'guru';
+            if (gm[1].trim()) guruLines.push(gm[1].trim());
+            continue;
+          }
+          const mm = line.match(muridHeader);
+          if (mm) {
+            foundLabel = true;
+            currentRole = 'murid';
+            if (mm[1].trim()) muridLines.push(mm[1].trim());
+            continue;
+          }
+          if (currentRole === 'guru') guruLines.push(line);
+          else if (currentRole === 'murid') muridLines.push(line);
+        }
+
+        if (foundLabel) {
+          return {
+            guru: guruLines.join('\n').trim() || fallbackGuru,
+            murid: muridLines.join('\n').trim() || fallbackMurid,
+          };
+        }
+        return { guru: fallbackGuru, murid: txt };
+      }
+
+      function ensureOpeningFlow(guruText, muridText, ctx) {
+        const splitClean = (s) => String(s || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const gLines = splitClean(guruText);
+        const mLines = splitClean(muridText);
+        const combined = `${guruText} ${muridText}`.toLowerCase();
+
+        const hasSalam = /\bsalam\b|assalamu|selamat\s+(pagi|siang|sore)|menyapa/.test(combined);
+        const hasDoa = /\bdoa\b|\bberdoa\b|berdo['’]a/.test(combined);
+        const hasAbsen = /\babsen\b|mengabsen|presensi|kehadiran|\bhadir\b/.test(combined);
+        const hasPemantik = /pemantik|pernahkah|mengapa|bagaimana|apa\s+yang\s+terjadi/.test(combined);
+        const hasTujuan = /tujuan\s+pembelajaran|target\s+(?:belajar|tp)|menyampaikan\s+tujuan/.test(combined);
+
+        const openG = [];
+        const openM = [];
+
+        if (!hasSalam) {
+          openG.push('Guru memasuki kelas dengan ramah, tersenyum, dan mengucapkan salam pembuka ("Assalamu\'alaikum warahmatullahi wabarakatuh / Selamat pagi, anak-anak. Apa kabar semuanya hari ini?").');
+          openM.push('Murid duduk tenang menghadap guru, menjawab salam dengan serempak dan sopan, serta menanggapi sapaan guru dengan penuh semangat.');
+        }
+        if (!hasDoa) {
+          openG.push('Guru mengajak seluruh murid menundukkan kepala sejenak dan mempersilakan ketua kelas atau perwakilan memimpin doa sesuai agama dan keyakinan masing-masing.');
+          openM.push('Ketua kelas memimpin doa pembuka sementara seluruh murid berdoa dengan khusyuk dan tertib sebelum memulai pelajaran.');
+        }
+        if (!hasAbsen) {
+          const absG = 'Guru memeriksa kehadiran (presensi) dengan memanggil nama murid, mengecek alasan murid yang tidak hadir bila ada, serta memastikan kesiapan alat tulis, kebersihan meja, dan kondisi emosional murid sambil mengingatkan kesepakatan kelas.';
+          const absM = 'Murid mengacungkan tangan dan menjawab "hadir" saat namanya dipanggil, menyampaikan kabar teman yang berhalangan hadir bila mengetahui, lalu merapikan meja dan menyiapkan buku serta perlengkapan belajar.';
+          if (openG.length > 0 || (!hasSalam && !hasDoa)) {
+            openG.push(absG);
+            openM.push(absM);
+          } else {
+            gLines.splice(Math.min(1, gLines.length), 0, absG);
+            mLines.splice(Math.min(1, mLines.length), 0, absM);
+          }
+        }
+
+        const outG = [...openG, ...gLines];
+        const outM = [...openM, ...mLines];
+
+        if (!hasPemantik && ctx.pemantik) {
+          outG.push(`Guru mengajukan pertanyaan pemantik secara lisan: "${ctx.pemantik}" lalu memberi waktu berpikir sejenak kepada beberapa murid.`);
+          outM.push('Murid menyimak pertanyaan pemantik, mengangkat tangan, dan menyampaikan jawaban atau dugaan spontan berdasarkan pengalaman mereka.');
+        }
+        if (!hasTujuan && ctx.tpLabel) {
+          outG.push(`Guru menyampaikan tujuan pembelajaran hari ini (${ctx.tpLabel} pada materi ${ctx.shortTitle}), manfaatnya dalam kehidupan sehari-hari, serta gambaran singkat kegiatan dan cara penilaian yang akan dilakukan.`);
+          outM.push('Murid menyimak target belajar yang disampaikan guru, mencatat poin penting di buku catatan, dan memastikan diri memahami hal yang akan dicapai hari ini.');
+        }
+
+        return {
+          guru: outG.join('\n'),
+          murid: outM.join('\n'),
+        };
+      }
+
+      function ensureClosingFlow(guruText, muridText, ctx) {
+        const splitClean = (s) => String(s || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const gLines = splitClean(guruText);
+        const mLines = splitClean(muridText);
+        const combined = `${guruText} ${muridText}`.toLowerCase();
+
+        const hasSimpulan = /simpulan|kesimpulan|merangkum|rangkuman|intisari/.test(combined);
+        const hasRefleksi = /refleksi|perasaan|pesan|kesulitan|hal\s+menarik|exit\s+ticket/.test(combined);
+        const hasDoaSalam = /\bdoa\b|\bberdoa\b|\bsalam\b/.test(combined);
+
+        if (!hasSimpulan) {
+          gLines.unshift(`Guru membimbing murid bersama-sama menyimpulkan poin inti dan istilah kunci (${ctx.istilahPlain}) yang telah dipelajari hari ini.`);
+          mLines.unshift('Murid secara sukarela menyampaikan kembali inti materi dengan bahasa sendiri serta melengkapi catatan rangkuman bersama teman.');
+        }
+        if (!hasRefleksi) {
+          gLines.push('Guru memandu refleksi singkat di akhir pelajaran ("Bagian mana yang paling kalian pahami hari ini, hal apa yang masih menantang, dan bagaimana perasaan kalian selama belajar?") serta memberi apresiasi atas usaha dan keberanian murid mencoba.');
+          mLines.push('Murid membagikan refleksi perasaan, hal baru yang dipelajari, dan kendala yang masih dirasakan (lisan atau exit ticket), lalu saling memberi tepuk tangan apresiasi.');
+        }
+        if (ctx.jembatanPlain && !combined.includes('pertemuan berikutnya') && !combined.includes('tindak lanjut')) {
+          gLines.push(ctx.jembatanPlain);
+          mLines.push('Murid menyimak dan mencatat arahan tindak lanjut maupun persiapan yang perlu dilakukan untuk pertemuan selanjutnya.');
+        }
+        if (!hasDoaSalam) {
+          gLines.push('Guru mengajak murid merapikan tempat duduk dan alat belajar, memimpin/mempersilakan doa penutup bersama, lalu mengucapkan salam penutup dengan hangat.');
+          mLines.push('Murid merapikan buku dan area duduknya, berdoa penutup dengan tertib, kemudian menjawab salam guru dengan sopan.');
+        }
+
+        return {
+          guru: gLines.join('\n'),
+          murid: mLines.join('\n'),
+        };
+      }
+
+      function formatFlowHtml(text, noParaStyle) {
+        const lines = String(text || '')
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        if (!lines.length) return `<div style="${noParaStyle}">-</div>`;
+        return lines
+          .map((line, i) => `<div style="${noParaStyle}${i < lines.length - 1 ? ' padding-bottom:4px;' : ''}">${esc(line)}</div>`)
+          .join('');
+      }
       function getSintaksMetode(metode, topic, mapel) {
         const key = String(metode || '').toLowerCase();
         const t = esc(topic || 'materi');
@@ -4253,6 +4342,134 @@ if (el.getBoundingClientRect().width < 150) return;
         }).join('');
 
         // Bagian 4: Langkah Pembelajaran Mendalam per Pertemuan
+        const formatFlowHtml = (text, noParaStyle, firstPrefixHtml = '') => {
+          const lines = String(text || '')
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter(Boolean);
+          if (!lines.length) {
+            return `<div style="${noParaStyle} font-size:${fsSmall}; color:#0f172a;">${firstPrefixHtml}-</div>`;
+          }
+          return lines
+            .map((line, i) => {
+              const prefix = i === 0 ? firstPrefixHtml : '';
+              const padTop = i > 0 ? ' padding-top:4px;' : '';
+              return `<div style="${noParaStyle}${padTop} font-size:${fsSmall}; color:#0f172a;">${prefix}${esc(line)}</div>`;
+            })
+            .join('');
+        };
+
+        const ensureOpeningFlow = (guruText, muridText, ctx) => {
+          const splitClean = (s) => String(s || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+          const gLines = splitClean(guruText);
+          const mLines = splitClean(muridText);
+          const combined = `${guruText} ${muridText}`.toLowerCase();
+
+          const hasSalam = /\bsalam\b|assalamu|selamat\s+(?:pagi|siang|sore)|menyapa/i.test(combined);
+          const hasDoa = /\bdoa\b|\bberdoa\b|berdo['’]a/i.test(combined);
+          const hasAbsen = /\babsen\b|mengabsen|presensi|kehadiran|daftar\s+hadir/i.test(combined);
+          const hasPemantik = /pemantik/i.test(combined)
+            || (Boolean(ctx.pemantik) && ctx.pemantik.length > 10 && combined.includes(ctx.pemantik.toLowerCase().slice(0, 25)));
+          const hasTujuan = /tujuan\s+pembelajaran|target\s+(?:belajar|tp)|menyampaikan\s+(?:tujuan|target)/i.test(combined);
+          const hasIce = /ice\s*breaking|peregangan|tepuk\s+fokus|permainan\s+singkat/i.test(combined);
+
+          const openG = [];
+          const openM = [];
+
+          if (!hasSalam) {
+            openG.push(`Guru memasuki kelas dengan ramah, tersenyum, dan mengucapkan salam pembuka ("Assalamu'alaikum warahmatullahi wabarakatuh / Selamat pagi, anak-anak. Apa kabar semuanya hari ini?").`);
+            openM.push('Murid duduk tenang menghadap guru, menjawab salam dengan serempak dan sopan, serta menanggapi sapaan guru dengan penuh semangat.');
+          }
+          if (!hasDoa) {
+            openG.push('Guru mengajak seluruh murid menundukkan kepala sejenak dan mempersilakan ketua kelas atau perwakilan memimpin doa sesuai agama dan keyakinan masing-masing.');
+            openM.push('Ketua kelas memimpin doa pembuka sementara seluruh murid berdoa dengan khusyuk dan tertib sebelum memulai pelajaran.');
+          }
+
+          const absG = 'Guru memeriksa kehadiran (presensi) dengan memanggil nama murid, mengecek kabar teman yang berhalangan hadir bila ada, serta memastikan kesiapan alat tulis, kebersihan meja, dan kondisi emosional murid sambil mengingatkan kesepakatan kelas.';
+          const absM = 'Murid mengacungkan tangan dan menjawab "hadir" saat namanya dipanggil, menyampaikan kabar teman yang tidak masuk bila mengetahui, lalu merapikan meja dan menyiapkan buku serta perlengkapan belajar.';
+
+          if (!hasAbsen) {
+            if (openG.length > 0 || (!hasSalam && !hasDoa)) {
+              openG.push(absG);
+              openM.push(absM);
+            } else {
+              let insertIdxG = gLines.findIndex((l) => /\bdoa\b|\bberdoa\b|berdo['’]a/i.test(l));
+              if (insertIdxG === -1) insertIdxG = gLines.findIndex((l) => /\bsalam\b|assalamu|selamat\s+(?:pagi|siang|sore)|menyapa/i.test(l));
+              gLines.splice(insertIdxG >= 0 ? insertIdxG + 1 : 0, 0, absG);
+
+              let insertIdxM = mLines.findIndex((l) => /\bdoa\b|\bberdoa\b|berdo['’]a/i.test(l));
+              if (insertIdxM === -1) insertIdxM = mLines.findIndex((l) => /\bsalam\b|assalamu|selamat\s+(?:pagi|siang|sore)|sapaan/i.test(l));
+              mLines.splice(insertIdxM >= 0 ? insertIdxM + 1 : 0, 0, absM);
+            }
+          }
+
+          const outG = [...openG, ...gLines];
+          const outM = [...openM, ...mLines];
+
+          if (ctx.hasIceBreaking && !hasIce) {
+            outG.push('Guru memandu ice breaking singkat yang terkait dengan topik agar suasana kelas segar dan murid siap berkonsentrasi.');
+          }
+          if (!hasPemantik && ctx.pemantik) {
+            outG.push(`Guru mengajukan pertanyaan pemantik secara lisan: "${ctx.pemantik}" lalu memberi jeda berpikir sejenak kepada murid.`);
+            outM.push('Murid menyimak pertanyaan pemantik, mengangkat tangan, dan menyampaikan dugaan atau jawaban spontan berdasarkan pengalaman sehari-hari.');
+          }
+          if (!hasTujuan && ctx.tpLabel) {
+            outG.push(`Guru menyampaikan tujuan pembelajaran hari ini (${ctx.tpLabel} pada materi ${ctx.shortTitle}), manfaatnya bagi kehidupan sehari-hari, serta gambaran alur kegiatan dan cara penilaian yang akan dilakukan.`);
+            outM.push('Murid menyimak target belajar yang disampaikan guru, mencatat poin penting di buku catatan, dan memastikan diri memahami capaian yang dituju hari ini.');
+          }
+
+          return {
+            guru: outG.join('\n'),
+            murid: outM.join('\n'),
+          };
+        };
+
+        const ensureClosingFlow = (guruText, muridText, ctx) => {
+          const splitClean = (s) => String(s || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+          const gLines = splitClean(guruText);
+          const mLines = splitClean(muridText);
+          const combined = `${guruText} ${muridText}`.toLowerCase();
+
+          const hasSimpulan = /simpulan|kesimpulan|merangkum|rangkuman|intisari/i.test(combined);
+          const hasRefleksi = /refleksi|perasaan|exit\s*ticket|bagian\s+mana\s+yang\s+(?:paling|masih)|tantangan|kesulitan/i.test(combined);
+          const hasJembatan = /pertemuan\s+(?:berikutnya|selanjutnya)|tindak\s+lanjut|minggu\s+depan|pengayaan|remedial/i.test(combined);
+          const hasDoaSalam = /\bdoa\b|\bberdoa\b|berdo['’]a|\bsalam\b/i.test(combined);
+
+          const insertBeforeClosing = (arr, item) => {
+            const doaIdx = arr.findIndex((l) => /\bdoa\b|\bberdoa\b|berdo['’]a|salam\s+penutup|menutup\s+(?:pelajaran|kelas|pembelajaran)/i.test(l));
+            if (doaIdx >= 0) arr.splice(doaIdx, 0, item);
+            else arr.push(item);
+          };
+
+          if (!hasSimpulan) {
+            gLines.unshift(`Guru membimbing murid bersama-sama menyimpulkan poin inti dan istilah kunci (${ctx.istilahPlain}) yang telah dipelajari hari ini.`);
+            mLines.unshift('Murid secara sukarela menyampaikan kembali inti materi dengan bahasa sendiri serta melengkapi catatan rangkuman bersama teman.');
+          }
+          if (!hasRefleksi) {
+            insertBeforeClosing(
+              gLines,
+              'Guru memandu refleksi akhir pembelajaran ("Bagian mana yang paling kalian pahami hari ini, bagian mana yang masih terasa menantang, dan bagaimana perasaan kalian selama belajar?") serta memberikan apresiasi atas usaha dan keberanian murid mencoba (growth mindset).'
+            );
+            insertBeforeClosing(
+              mLines,
+              'Murid membagikan refleksi perasaan, hal baru yang dipelajari, dan kendala yang masih dirasakan (secara lisan atau exit ticket), lalu saling memberi tepuk tangan apresiasi.'
+            );
+          }
+          if (!hasJembatan) {
+            insertBeforeClosing(gLines, ctx.guruJembatan);
+            insertBeforeClosing(mLines, ctx.muridJembatan);
+          }
+          if (!hasDoaSalam) {
+            gLines.push('Guru mengajak murid merapikan buku dan area duduk, mempersilakan doa penutup bersama, lalu mengucapkan salam penutup dengan hangat.');
+            mLines.push('Murid merapikan perlengkapan belajar dan meja masing-masing, berdoa penutup dengan tertib, kemudian menjawab salam guru dengan sopan.');
+          }
+
+          return {
+            guru: gLines.join('\n'),
+            murid: mLines.join('\n'),
+          };
+        };
+
         const pengalamanBelajarHtml = safeUnits.map((u, idx) => {
           const tpObj = u.tp || fallbackTp;
           const tMenit = parseDurationInfo(u.durasi).totalMenit;
@@ -4262,16 +4479,6 @@ if (el.getBoundingClientRect().width < 150) return;
           const wMemahami = round5(wInti * 0.30);
           const wAplikasikan = round5(wInti * 0.45);
           const wRefleksi = Math.max(5, wInti - wMemahami - wAplikasikan);
-
-          const apersepsiText = u.apersepsi
-            ? nl2br(u.apersepsi)
-            : (idx === 0
-              ? `Guru melakukan apersepsi kontekstual sebagai asesmen diagnostik awal untuk memetakan kesiapan belajar <b>${esc(materi)}</b>.`
-              : `Menghubungkan kembali temuan pertemuan sebelumnya (<b>${esc(safeUnits[idx - 1].shortTitle)}</b>) menuju topik baru hari ini.`);
-
-          const jembatanBerikutnya = idx < safeUnits.length - 1
-            ? `Guru memberi gambaran singkat materi pertemuan berikutnya: <b>${esc(safeUnits[idx + 1].shortTitle)}</b>.`
-            : `Guru menginformasikan tindak lanjut hasil asesmen sumatif (pengayaan/remedial) serta apresiasi penuntasan unit <b>${esc(materi)}</b>.`;
 
           const renderCallout = (bg, borderColor, textColor, innerHtml) => {
             if (forWord) {
@@ -4302,7 +4509,7 @@ if (el.getBoundingClientRect().width < 150) return;
           });
 
           const getGuruStageHtml = (indIdx, aksiGuruUtama) => {
-            const baseActionHtml = `<div style="${noPara} font-size:${fsSmall}; color:#0f172a;"><b>Aktivitas Guru:</b> ${nl2br(aksiGuruUtama)}</div>`;
+            const baseActionHtml = formatFlowHtml(aksiGuruUtama, noPara, '<b>Aktivitas Guru:</b> ');
             if (f.indikatorKinerja.length > 0) {
               const picked = f.indikatorKinerja[indIdx % f.indikatorKinerja.length];
               const aksiRhk = getAksiGuruFromRhkIndikator(picked, u.shortTitle);
@@ -4318,6 +4525,7 @@ if (el.getBoundingClientRect().width < 150) return;
             ? ''
             : renderCallout('#f8fafc', theme.primaryMain, '#0f172a', metodeContract.fallbackTrigger(esc(u.shortTitle)));
           const istilahInline = u.istilahKunci.map((k) => `<b>${esc(k)}</b>`).join(', ');
+          const istilahPlain = u.istilahKunci.join(', ') || u.shortTitle;
 
           const habitsDisplay = u.kebiasaanHebat || getKebiasaanFallback(idx, u.shortTitle);
           const iceHtml = u.iceBreaking
@@ -4325,45 +4533,52 @@ if (el.getBoundingClientRect().width < 150) return;
             : '';
 
           const guruJembatan = idx < safeUnits.length - 1
-            ? `Menyampaikan gambaran singkat materi pertemuan berikutnya: ${safeUnits[idx + 1].shortTitle}.`
-            : `Menyampaikan tindak lanjut hasil asesmen sumatif (pengayaan/remedial) serta apresiasi penuntasan unit ${materi}.`;
+            ? `Guru menyampaikan gambaran singkat materi pertemuan berikutnya (${safeUnits[idx + 1].shortTitle}) serta mengingatkan persiapan yang perlu dibawa.`
+            : `Guru menyampaikan tindak lanjut hasil asesmen sumatif (pengayaan/remedial) serta memberikan apresiasi atas tuntasnya seluruh rangkaian unit ${materi}.`;
           const muridJembatan = idx < safeUnits.length - 1
-            ? `Menyimak gambaran materi pertemuan berikutnya: ${safeUnits[idx + 1].shortTitle}.`
-            : `Mencatat rencana tindak lanjut (pengayaan/remedial) untuk unit ${materi}.`;
+            ? `Murid menyimak dan mencatat gambaran serta persiapan untuk pertemuan berikutnya (${safeUnits[idx + 1].shortTitle}).`
+            : `Murid menyimak dan mencatat rencana tindak lanjut (pengayaan/remedial) untuk unit ${materi}.`;
 
-          const pendGM = parseGuruMurid(
+          const rawPendGM = parseGuruMurid(
             u.apersepsi,
             idx === 0
-              ? `Membuka kelas dengan salam, doa, cek kesiapan belajar, apersepsi diagnostik awal untuk memetakan kesiapan materi ${materi}, dan menyampaikan target ${tpObj.label}.`
-              : `Membuka kelas dengan salam, doa, cek kesiapan, mengaitkan temuan pertemuan sebelumnya (${safeUnits[idx - 1].shortTitle}) dengan topik hari ini, serta menyampaikan target ${tpObj.label}.`,
+              ? `Guru melakukan apersepsi kontekstual sebagai asesmen diagnostik awal dengan mengaitkan pengalaman sehari-hari murid menuju materi ${materi}, lalu menggali pemahaman awal secara lisan.`
+              : `Guru mengajak murid mengulas kembali temuan pada pertemuan sebelumnya (${safeUnits[idx - 1].shortTitle}) dan mengaitkannya secara langsung dengan topik baru hari ini (${u.shortTitle}).`,
             idx === 0
-              ? `Menjawab salam, berdoa, menyiapkan diri, merespons pertanyaan pemantik, dan menyimak target ${tpObj.label}.`
-              : `Menjawab salam, berdoa, membagikan ingatan dari pertemuan ${safeUnits[idx - 1].shortTitle}, merespons pemantik, dan menyimak target ${tpObj.label}.`
+              ? `Murid menceritakan pengalaman atau pengetahuan awal mereka yang berkaitan dengan ${materi} secara aktif.`
+              : `Murid menjawab pertanyaan ulasan mengenai ${safeUnits[idx - 1].shortTitle} dan menyimak keterkaitannya dengan topik baru hari ini.`
           );
+          const pendGM = ensureOpeningFlow(rawPendGM.guru, rawPendGM.murid, {
+            shortTitle: u.shortTitle,
+            tpLabel: tpObj.label,
+            pemantik: u.pemantik,
+            hasIceBreaking: Boolean(u.iceBreaking),
+          });
 
           const eksGM = parseGuruMurid(
             u.aktivitasEksplorasi,
-            `Membimbing eksplorasi konsep ${u.shortTitle} dan meluruskan miskonsepsi awal siswa.`,
-            `Mengamati contoh kontekstual terkait ${u.shortTitle} dan mendiskusikannya bersama kelompok.`
+            `Guru menampilkan stimulus atau contoh kontekstual terkait ${u.shortTitle}, memandu pengamatan murid, serta mengajukan pertanyaan penuntun untuk membangun pemahaman konsep inti.\nGuru memantau pemahaman awal murid, mencatat kata kunci di papan tulis, dan meluruskan miskonsepsi yang muncul.`,
+            `Murid mengamati contoh kontekstual terkait ${u.shortTitle} dengan saksama, mencatat konsep dan istilah penting, serta mengajukan pertanyaan bila ada hal yang belum dipahami.\nMurid mendiskusikan dugaan awal bersama teman sebangku atau kelompok kecil dan menyimak klarifikasi guru.`
           );
 
           const aplGM = parseGuruMurid(
             u.aktivitasAplikasi,
-            `Mendampingi kelompok secara adaptif selama aktivitas dan memastikan tiap murid terlibat aktif pada ${u.shortTitle}.`,
-            `Menyelesaikan aktivitas eksplorasi/LKPD mengenai ${u.shortTitle}.`
+            `Guru membagi murid ke dalam kelompok heterogen, menjelaskan peran masing-masing anggota, serta memaparkan langkah kerja LKPD/tugas terkait ${u.shortTitle}.\nGuru berkeliling memantau dinamika diskusi, memberi pertanyaan pemandu, dan memberikan pendampingan (scaffolding) sesuai kebutuhan belajar tiap kelompok.`,
+            `Murid berbagi peran dalam kelompok, berkolaborasi mengerjakan aktivitas eksplorasi/LKPD mengenai ${u.shortTitle}, dan saling membantu anggota yang mengalami kesulitan.\nMurid memeriksa kembali ketepatan hasil kerja kelompok sebelum menyusunnya menjadi bukti belajar yang siap dipaparkan.`
           );
 
           const refGM = parseGuruMurid(
             u.refleksi,
-            `Memfasilitasi umpan balik konstruktif, mengajukan pertanyaan metakognitif, dan menguatkan konsep inti ${u.shortTitle}.`,
-            `Merefleksikan pemahaman kunci atas ${u.shortTitle} dan kesulitan yang berhasil diatasi.`
+            `Guru memfasilitasi perwakilan kelompok untuk mempresentasikan hasil kerja, mengatur alur tanya jawab, dan mengarahkan umpan balik sejawat yang santun.\nGuru mengajukan pertanyaan metakognitif untuk mengecek proses berpikir murid serta memberikan penguatan konsep inti atas ${u.shortTitle}.`,
+            `Murid mempresentasikan temuan atau hasil kerja kelompok secara jelas, menanggapi pertanyaan dan saran teman dengan terbuka, serta mengapresiasi karya kelompok lain.\nMurid merefleksikan pemahaman kunci atas ${u.shortTitle}, mencatat kesulitan yang berhasil diatasi, dan memperbaiki bagian yang masih keliru.`
           );
 
-          const penGM = parseGuruMurid(
-            u.penutup,
-            `Memandu simpulan bersama, memberi apresiasi usaha (growth mindset), menyampaikan tindak lanjut. ${guruJembatan} Menutup dengan doa dan salam.`,
-            `Merangkum istilah kunci (${u.istilahKunci.join(', ') || u.shortTitle}), menerima apresiasi, dan berdoa bersama. ${muridJembatan}`
-          );
+          const rawPenGM = parseGuruMurid(u.penutup, '', '');
+          const penGM = ensureClosingFlow(rawPenGM.guru, rawPenGM.murid, {
+            istilahPlain,
+            guruJembatan,
+            muridJembatan,
+          });
 
           return `
             <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall}; page-break-inside:avoid;">
@@ -4400,7 +4615,7 @@ if (el.getBoundingClientRect().width < 150) return;
                   ${getGuruStageHtml(0, pendGM.guru)}
                 </td>
                 <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
-                  <div style="${noPara}"><b>[Berkesadaran] Aktivitas Murid:</b> ${nl2br(pendGM.murid)}</div>
+                  ${formatFlowHtml(pendGM.murid, noPara, '<b>[Berkesadaran] Aktivitas Murid:</b> ')}
                   ${iceHtml}
                   ${dimensiStageTags.pendahuluan.join('')}
                 </td>
@@ -4414,7 +4629,9 @@ if (el.getBoundingClientRect().width < 150) return;
                   ${getGuruStageHtml(1, eksGM.guru)}
                 </td>
                 <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
-                  <div style="${noPara}">${sintaks.memahami} <b>Aktivitas Murid:</b> ${nl2br(eksGM.murid)}${istilahInline ? ` <span style="color:#475569;">(Istilah kunci: ${istilahInline}).</span>` : ''}</div>
+                  <div style="${noPara} padding-bottom:3px; font-size:${fsSmall};">${sintaks.memahami}</div>
+                  ${formatFlowHtml(eksGM.murid, noPara, '<b>Aktivitas Murid:</b> ')}
+                  ${istilahInline ? `<div style="${noPara} padding-top:4px; font-size:${fsSmall}; color:#475569;"><b>Istilah kunci:</b> ${istilahInline}.</div>` : ''}
                   ${wajibCoreHtml}
                   ${dimensiStageTags.memahami.join('')}
                 </td>
@@ -4428,7 +4645,9 @@ if (el.getBoundingClientRect().width < 150) return;
                   ${getGuruStageHtml(2, aplGM.guru)}
                 </td>
                 <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
-                  <div style="${noPara}">${sintaks.mengaplikasikan} <b>Aktivitas Murid:</b> ${nl2br(aplGM.murid)} <b>Tagihan:</b> ${esc(u.produkBukti)}</div>
+                  <div style="${noPara} padding-bottom:3px; font-size:${fsSmall};">${sintaks.mengaplikasikan}</div>
+                  ${formatFlowHtml(aplGM.murid, noPara, '<b>Aktivitas Murid:</b> ')}
+                  ${u.produkBukti ? `<div style="${noPara} padding-top:4px; font-size:${fsSmall}; color:#0f172a;"><b>Tagihan:</b> ${esc(u.produkBukti)}</div>` : ''}
                   ${dimensiStageTags.mengaplikasikan.join('')}
                 </td>
               </tr>
@@ -4441,7 +4660,9 @@ if (el.getBoundingClientRect().width < 150) return;
                   ${getGuruStageHtml(3, refGM.guru)}
                 </td>
                 <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
-                  <div style="${noPara}">${sintaks.merefleksikan} <b>Aktivitas Murid:</b> ${nl2br(refGM.murid)}${u.asesmenFormatif ? ` <b>Cek Formatif:</b> ${esc(u.asesmenFormatif)}` : ''}</div>
+                  <div style="${noPara} padding-bottom:3px; font-size:${fsSmall};">${sintaks.merefleksikan}</div>
+                  ${formatFlowHtml(refGM.murid, noPara, '<b>Aktivitas Murid:</b> ')}
+                  ${u.asesmenFormatif ? `<div style="${noPara} padding-top:4px; font-size:${fsSmall}; color:#0f172a;"><b>Cek Formatif:</b> ${esc(u.asesmenFormatif)}</div>` : ''}
                   ${dimensiStageTags.merefleksikan.join('')}
                 </td>
               </tr>
@@ -4454,7 +4675,7 @@ if (el.getBoundingClientRect().width < 150) return;
                   ${getGuruStageHtml(0, penGM.guru)}
                 </td>
                 <td style="border:${borderCell} padding:5px 8px; vertical-align:top;">
-                  <div style="${noPara}"><b>[Menggembirakan] Aktivitas Murid:</b> ${nl2br(penGM.murid)}</div>
+                  ${formatFlowHtml(penGM.murid, noPara, '<b>[Menggembirakan] Aktivitas Murid:</b> ')}
                   ${renderCallout('#f0fdf4', '#16a34a', '#14532d', `<b>&#9733; 7 Kebiasaan Anak Indonesia Hebat:</b> ${esc(habitsDisplay)}`)}
                   ${dimensiStageTags.penutup.join('')}
                 </td>
