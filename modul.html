@@ -234,12 +234,15 @@
             <div class="tp-chip-list hidden" id="tpSuggestionsBox"></div>
           </div>
 
-          <div class="sec-box">
+         <div class="sec-box">
             <div class="sec-box-head">
               <h3>8 Dimensi Profil Lulusan</h3>
               <button type="button" class="btn btn-sm btn-ghost" id="toggleAllDimensiBtn">Pilih Semua</button>
             </div>
             <div class="check-grid" id="dimensiMount"></div>
+            <label class="f-field f-col-full" style="margin-top:8px;">Penonjolan Karakter &amp; Kegiatan Pembelajaran (opsional — otomatis terisi jika dikosongkan)
+              <textarea id="inPenonjolanKarakter" rows="3" placeholder="1 baris per dimensi, mis:&#10;Penalaran Kritis: Menganalisis kasus ... pada tahap Memahami"></textarea>
+            </label>
           </div>
 
           <div class="sec-box">
@@ -485,6 +488,33 @@
 
         <!-- TAB 4: ASESMEN, DIFERENSIASI, LKPD & GLOSARIUM -->
         <div class="ed-body hidden" id="edtab-lengkap">
+          <div class="sec-box">
+            <div class="sec-box-head">
+              <h3>Desain Lintas Disiplin, Ekosistem &amp; Integrasi</h3>
+              <button type="button" class="btn btn-sm btn-secondary" data-aitask="desain">✨ AI Isi</button>
+            </div>
+            <div class="f-grid">
+              <label class="f-field f-col-full">Lintas Disiplin Ilmu
+                <textarea id="inDesainLintas" rows="2" placeholder="Keterkaitan materi dengan mata pelajaran lain..."></textarea>
+              </label>
+              <label class="f-field f-col-full">Kemitraan Pembelajaran
+                <textarea id="inDesainKemitraan" rows="2" placeholder="Kolaborasi guru, tutor sebaya, orang tua, narasumber lokal..."></textarea>
+              </label>
+              <label class="f-field f-col-full">Lingkungan Pembelajaran
+                <textarea id="inDesainLingkungan" rows="2" placeholder="Penataan ruang, budaya belajar aman/inklusif, konteks lokal..."></textarea>
+              </label>
+              <label class="f-field f-col-full">Pemanfaatan Digital
+                <textarea id="inDesainDigital" rows="2" placeholder="Media/aplikasi digital + alternatif luring..."></textarea>
+              </label>
+              <label class="f-field f-col-full">Integrasi Keterampilan Literasi
+                <textarea id="inDesainLiterasi" rows="2" placeholder="Aktivitas membaca, menelaah sumber, menulis/presentasi..."></textarea>
+              </label>
+              <label class="f-field f-col-full">Integrasi Keterampilan Numerasi
+                <textarea id="inDesainNumerasi" rows="2" placeholder="Aktivitas data, tabel, grafik, perbandingan, estimasi..."></textarea>
+              </label>
+            </div>
+          </div>
+
           <div class="sec-box">
             <div class="sec-box-head">
               <h3>Media, Alat &amp; Sumber Belajar</h3>
