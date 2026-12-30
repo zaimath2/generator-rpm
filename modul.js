@@ -41,11 +41,11 @@
     fallbackTrigger: (topic) => `<b>[Trigger Masalah Nyata – PBL]</b> Siswa mencermati kasus/fenomena kontekstual terkait <b>${topic}</b> yang memuat persoalan nyata untuk dipecahkan, merumuskan pertanyaan masalah utama, menganalisis penyebabnya berdasarkan bukti/data, lalu merancang usulan solusi kelompok.`,
   },
   'Pembelajaran Berbasis Proyek (PjBL)': {
-    wajibLabel: 'Pertanyaan pendorong & produk proyek',
-    triggerWajib: 'Pertanyaan pendorong (driving question), spesifikasi produk/artefak nyata, tahapan/jadwal pengerjaan, monitoring guru, dan uji/presentasi produk.',
-    promptRule: 'WAJIB di Kegiatan Inti: awali dengan PERTANYAAN PENDORONG (driving question) yang menantang, tentukan spesifikasi PRODUK/ARTEFAK nyata di "eksplorasi", susun tahapan jadwal kerja & cek progres (monitoring guru) di "aplikasi", lalu tutup dengan uji/presentasi produk di "refleksi" & "produkBukti".',
+    wajibLabel: 'Pertanyaan pendorong, proyek bermanfaat & koridor SMP',
+    triggerWajib: 'Pertanyaan pendorong dekat dengan dunia SMP, produk/aksi nyata dengan penerima manfaat jelas (diri/kelas/sekolah/keluarga), biaya rendah & aman, jadwal kerja realistis JP (40 mnt/JP), monitoring guru, unsur literasi (panduan/infografis/teks ringkas) & numerasi (estimasi waktu/biaya/ukuran/data kecil), serta uji/presentasi produk.',
+    promptRule: 'WAJIB di Kegiatan Inti: awali dengan PERTANYAAN PENDORONG (driving question) berbasis masalah nyata di lingkungan murid SMP. Di "eksplorasi", tetapkan spesifikasi PRODUK/AKSI yang langsung bermanfaat bagi pengguna jelas (sebut siapa penerima manfaatnya), wajib hemat biaya (bahan lokal/daur ulang), aman, dan memuat literasi (sumber bacaan/panduan/komunikasi pesan) serta numerasi realistis (estimasi anggaran/waktu/ukuran/data survei kecil). Di "aplikasi", susun jadwal pengerjaan realistis sesuai JP (40 mnt/JP) + monitoring guru + alternatif tanpa laptop/internet. Tutup dengan uji kebermanfaatan/presentasi produk di "refleksi" & "produkBukti".',
     checkRegex: /pertanyaan pendorong|driving question|proyek|produk|prototipe|artefak|jadwal|desain|rancangan|pameran|poster|karya|purwarupa/i,
-    fallbackTrigger: (topic) => `<b>[Driving Question &amp; Produk – PjBL]</b> Berangkat dari pertanyaan pendorong "Bagaimana merancang karya/solusi nyata untuk menjawab tantangan <b>${topic}</b>?", siswa merencanakan spesifikasi produk, menyusun jadwal tahapan kerja dengan pemantauan guru, menghasilkan prototipe/artefak akhir, dan mempresentasikannya untuk umpan balik.`,
+    fallbackTrigger: (topic) => `<b>[Driving Question &amp; Proyek Bermanfaat – PjBL SMP]</b> Berangkat dari pertanyaan pendorong terkait tantangan nyata <b>${topic}</b> di sekitar murid SMP, siswa merancang produk/aksi aplikatif berbiaya rendah dan aman dengan penerima manfaat jelas, menyusun estimasi waktu/bahan/data sederhana serta jadwal kerja bertahap dengan pemantauan guru, lalu menguji dan mempresentasikan hasilnya untuk umpan balik.`,
   },
   'Discovery Learning': {
     wajibLabel: 'Stimulus & penemuan pola mandiri',
@@ -357,7 +357,10 @@ function ratakanMetodeUnit(mode = '2') {
   'Pada setiap tahap pembelajaran mendalam (pendahuluan, memahami, mengaplikasikan, merefleksikan, penutup), bedakan secara eksplisit Aktivitas Guru dan Aktivitas Murid (format baris Guru: ... dan Murid: ...). Hubungkan tiap pertemuan secara natural dengan 1–2 dari 7 Kebiasaan Anak Indonesia Hebat. Sertakan ice breaking yang sesuai topik pertemuan hanya secara selektif (tidak semua pertemuan harus memiliki ice breaking). Tetap lengkapi pertanyaan pemantik terbuka (HOTS), bukti belajar nyata, asesmen formatif terukur, diferensiasi, serta sinkronisasi nomor pertemuan pada distribusi TP.',
   'Untuk setiap tahap pertemuan (apersepsi, eksplorasi, aplikasi, refleksi, penutup), tulis DESKRIPSI KEGIATAN yang dilakukan guru dan murid secara lengkap, kronologis, dan mengalir seperti gambaran aktivitas kelas yang utuh (bukan ringkasan satu kalimat singkat).',
   'Tuliskan dalam bentuk narasi tindakan nyata (misalnya guru menyapa, memandu doa, memeriksa kehadiran, dan seterusnya), BUKAN naskah dialog atau kata-kata langsung guru dalam tanda kutip. DILARANG menulis ucapan literal atau kutipan percakapan guru/murid.',
-  'Format isi masing-masing field aktivitas menggunakan blok "Guru:" dan "Murid:" yang dipisahkan baris baru (\\n di dalam JSON) dengan beberapa kalimat atau baris berurutan yang sinkron satu sama lain.','Kembalikan HANYA satu objek JSON valid sesuai skema yang diminta di user prompt, tanpa teks pembuka/penutup, tanpa komentar, dan tanpa blok markdown.',
+  'Format isi masing-masing field aktivitas menggunakan blok "Guru:" dan "Murid:" yang dipisahkan baris baru (\\n di dalam JSON) dengan beberapa kalimat atau baris berurutan yang sinkron satu sama lain.',
+          'Integrasikan LITERASI dan NUMERASI secara organik dan fungsional (bukan sekadar label tempelan) sesuai koridor SMP Fase D: gunakan stimulus autentik singkat (teks 1–3 paragraf, poster/infografis, berita lokal, tabel, diagram, atau daftar jadwal/harga) dan penalaran berbasis data, perbandingan, persentase/rasio, estimasi waktu, atau anggaran sederhana yang relevan dengan materi — DILARANG memaksakan rumus/hitungan yang tidak nyambung pada mapel non-hitung.',
+  'Setiap proyek, produk, atau unjuk kerja (terutama PjBL) WAJIB berada dalam koridor murid SMP: (a) berangkat dari masalah dekat keseharian remaja/kelas/sekolah/keluarga, (b) menghasilkan manfaat atau aksi nyata dengan penerima manfaat yang jelas (bukan makalah/kliping untuk dikumpul lalu dibuang), (c) ramah biaya/memanfaatkan bahan lokal atau daur ulang serta aman secara fisik dan etis, (d) realistis tuntas dalam alokasi JP SMP (40 menit/JP) dan punya opsi tanpa laptop/internet.',
+          'Kembalikan HANYA satu objek JSON valid sesuai skema yang diminta di user prompt, tanpa teks pembuka/penutup, tanpa komentar, dan tanpa blok markdown.',
 ].join('\n');
 
       // -----------------------------------------------------------
@@ -2149,6 +2152,72 @@ state.form.pertemuan = Array.from({ length: count }, (_, idx) => {
       // -----------------------------------------------------------
       // PROMPT ENGINE & JSON PARSER KELAS AHLI
       // -----------------------------------------------------------
+const RUMPUN_LITNUM_GUIDE = {
+        matematika: {
+          literasi: 'Membaca kritis narasi soal cerita/infografis/struk/label kemasan, membedakan informasi penting dan pengecoh, lalu menuliskan alasan pemilihan strategi.',
+          numerasi: 'Estimasi masuk akal, representasi ganda (verbal–tabel–grafik–simbol), perbandingan rasio/persentase/skala, serta pemeriksaan kewajaran hasil hitung.',
+          proyekSmp: 'Contoh aman & berguna: rencana anggaran jajan/tabungan mingguan, denah skala pojok baca kelas, atau infografis survei kecil kelas (mis. pemilahan sampah/waktu layar).',
+        },
+        bahasa: {
+          literasi: 'Memahami teks multimodal autentik ramah remaja (cerita, berita pendek, poster, dialog), membedakan fakta–opini, menilai sumber, anotasi, dan sunting sebaya.',
+          numerasi: 'Organik tanpa rumus dipaksakan: membaca grafik/angka pendukung di artikel atau infografis, menghitung struktur/durasi/jumlah kata/alokasi tampil, atau merekap hasil survei minat baca kelas.',
+          proyekSmp: 'Contoh aman & berguna: mading/buletin mini anti-hoaks sekolah, panduan etika chat grup kelas, atau buku saku tips belajar/cerita inspiratif untuk adik kelas.',
+        },
+        sains: {
+          literasi: 'Membaca teks fenomena/artikel sains populer pendek, label bahan/komposisi, prosedur keselamatan (K3), dan menyusun argumen sebab-akibat berbasis bukti (klaim–bukti–alasan).',
+          numerasi: 'Pengukuran dengan satuan baku, pencatatan tabel data berulang, pembacaan tren grafik sederhana, rata-rata/selisih/persentase sederhana, dan identifikasi anomali data.',
+          proyekSmp: 'Contoh aman & berguna: penyaring air/kompos skala botol bekas, audit penggunaan listrik/air kelas + papan panduan hemat energi, atau model 3D dari kardus/barang bekas (untuk topik abstrak).',
+        },
+        sosial: {
+          literasi: 'Menganalisis sumber berita pendek, peta tematik, kronologi, dan dua sudut pandang berbeda untuk memilah fakta, asumsi, serta dampak sosial-ekonomi.',
+          numerasi: 'Membaca peta berskala, tabel penduduk/ekonomi sederhana, garis waktu/selisih tahun, grafik tren harga, serta perhitungan untung-rugi/anggaran belanja harian sederhana.',
+          proyekSmp: 'Contoh aman & berguna: peta potensi kuliner/produk lokal sekitar sekolah, panduan belanja bijak remaja, atau infografis perbandingan tren data lingkungan sekitar.',
+        },
+        agama: {
+          literasi: 'Memahami makna teks/kisah teladan/dalil secara kontekstual (bukan hafalan semata), menelaah dilema etika remaja, dan merumuskan pesan kebaikan yang inklusif.',
+          numerasi: 'Organik & relevan: jadwal/rekap pembiasaan baik 7 hari, hitung sederhana pembagian waktu ibadah–belajar–istirahat, estimasi manfaat infaq/berbagi alat tulis, atau perhitungan zakat/ketentuan dasar bila memang masuk materi.',
+          proyekSmp: 'Contoh aman & berguna: jurnal pembiasaan kebaikan 7 hari, kartu pengingat adab bermedia sosial/pergaulan remaja, atau aksi berbagi alat tulis sederhana bersama kelas.',
+        },
+        ppkn: {
+          literasi: 'Membaca kasus pelanggaran/penerapan norma, ringkasan aturan sekolah/publik, membedakan fakta–opini dalam debat sehat, dan merangkum kesepakatan demokratis.',
+          numerasi: 'Membaca grafik/data partisipasi sederhana, rekap suara musyawarah (jumlah & persentase), serta membandingkan proporsi hak–kewajiban atau jadwal piket adil.',
+          proyekSmp: 'Contoh aman & berguna: piagam kesepakatan kelas anti-perundungan hasil musyawarah, panduan hak–kewajiban di mading/grup kelas, atau kotak aspirasi kelas beserta rekap hasilnya.',
+        },
+        pjok: {
+          literasi: 'Membaca kartu pos gerak, instruksi keselamatan, serta informasi gizi/hidrasi/cedera ringan pada poster atau label minuman/makanan kemasan.',
+          numerasi: 'Menghitung denyut nadi per menit, repetisi/set/durasi latihan aman, pencatatan jarak/waktu tempuh, dan rekap target kebugaran mingguan siswa.',
+          proyekSmp: 'Contoh aman & berguna: kartu latihan peregangan 5–10 menit di sela belajar, panduan peregangan ringan aman di rumah tanpa alat mahal, atau pelacak kebugaran mingguan pribadi.',
+        },
+        seni: {
+          literasi: 'Menganalisis pesan visual/lirik/cerita karya, membaca referensi teknik/tutorial singkat, serta menulis label kurasi dan ulasan apresiasi dengan santun.',
+          numerasi: 'Mengukur proporsi/skala/pola ritme atau birama, merencanakan jumlah bahan, serta menghitung estimasi biaya produksi & harga jual ramah kantong untuk bazar kelas.',
+          proyekSmp: 'Contoh aman & berguna: karya daur ulang bernilai guna (wadah alat tulis, pembatas buku edukasi, tas kain sederhana), poster kampanye kebersihan sekolah, atau label produk mini.',
+        },
+        informatika: {
+          literasi: 'Literasi digital & cek fakta (memilah berita valid vs hoaks, keamanan kata sandi, etika AI), membaca dokumentasi/instruksi singkat, dan menulis alur algoritma yang jelas.',
+          numerasi: 'Logika pola & urutan, perhitungan biner/satuan data dasar bila sesuai materi, estimasi langkah efisiensi algoritma, serta pengolahan tabel data/pengeluaran sederhana di spreadsheet (atau manual/unplugged).',
+          proyekSmp: 'Contoh aman & berguna: panduan visual keamanan akun & anti-penipuan digital untuk keluarga/teman, lembar cek fakta berita viral (cetak/unplugged), atau purwarupa tabel jadwal/uang saku.',
+        },
+        umum: {
+          literasi: 'Memahami teks stimulus autentik singkat (artikel/infografis/kasus nyata), mengidentifikasi gagasan utama dan bukti, lalu mengomunikasikan simpulan secara runtut.',
+          numerasi: 'Membaca angka/tabel/jadwal/data sederhana, melakukan perbandingan atau estimasi masuk akal, dan mengaitkannya dengan pengambilan keputusan sehari-hari.',
+          proyekSmp: 'Contoh aman & berguna: panduan praktis satu halaman, kartu bantu belajar teman sebaya, atau rencana aksi harian 1 minggu yang langsung bermanfaat di kelas/rumah.',
+        },
+      };
+
+      const METODE_LITNUM_HOOK = {
+        'Pembelajaran Berbasis Masalah (PBL)': 'Gunakan stimulus masalah berupa teks kasus singkat + data/angka nyata (tabel/jadwal/harga/grafik) agar solusi murid didukung bukti, bukan tebakan.',
+        'Pembelajaran Berbasis Proyek (PjBL)': 'Integrasikan bacaan panduan/infografis sebagai produk literasi serta estimasi biaya, waktu, ukuran, atau rekap data uji coba sebagai numerasi proyek.',
+        'Discovery Learning': 'Sajikan stimulus awal berupa contoh kontras, teks pendek, atau deret/tabel data agar murid menemukan pola dan menyimpulkan konsep sendiri.',
+        'Inquiry Learning': 'Arahkan murid mencari bukti dari sumber bacaan ringkas & data pengamatan/tabel untuk menguji hipotesis dan menyusun kesimpulan berbasis bukti.',
+        'Kooperatif / Jigsaw': 'Beri tiap kelompok ahli kartu bacaan/data/infografis berbeda sehingga proses saling mengajar melibatkan merangkum teks dan menjelaskan makna angka/grafik.',
+        'Flipped Classroom': 'Berikan bahan pra-kelas singkat (maks. 1 halaman atau video ≤5 menit) disertai 1–2 pertanyaan literasi/cek data sebelum diskusi aktif di kelas.',
+        'Gamifikasi': 'Rancang pos tantangan yang memadukan teka-teki bacaan/informasi tersirat dan tantangan hitung/estimasi cepat atau membaca tabel skor/lencana.',
+        'Ceramah Interaktif & Diskusi': 'Selingi paparan singkat dengan 1 stimulus teks/infografis/grafik untuk dianalisis cepat bersama melalui think-pair-share atau polling kelas.',
+        'Praktikum / Eksperimen': 'Wajibkan membaca prosedur & aturan K3 dengan teliti (literasi) serta mencatat pengukuran/perhitungan/tabel data pengamatan (numerasi).',
+        'Unjuk Kerja / Evaluasi': 'Nilai kejelasan komunikasi lisan/tulis berbasis bukti (literasi) dan ketepatan penyajian data/ukuran/waktu/rubrik skor (numerasi).',
+      };
+        
       function buildContextSummary(options = {}) {
         const autoMetodeIdx = Number.isInteger(options?.autoMetodeIdx) ? options.autoMetodeIdx : null;
         const f = state.form;
@@ -2156,6 +2225,7 @@ state.form.pertemuan = Array.from({ length: count }, (_, idx) => {
         const fase = getFaseLetter(f.kelasLabel);
         const rumpun = detectRumpunProfile(mapel);
         const rhk = RHK_DATA.find((r) => r.id === f.rhkId) || RHK_DATA[0];
+          const litnum = RUMPUN_LITNUM_GUIDE[rumpun.key] || RUMPUN_LITNUM_GUIDE.umum;
         const pertLines = f.pertemuan.map((p, i) => {
           const m = getEffectiveMetode(p, f);
           const c = getMetodeContract(m);
@@ -2164,6 +2234,8 @@ state.form.pertemuan = Array.from({ length: count }, (_, idx) => {
           }
           const note = p.overrideMetode ? ` [OVERRIDE: ${p.alasanOverride || 'alasan khusus guru'}]` : ' [Default unit]';
           return `  - P${i + 1} (${p.durasi || f.defaultDurasi}, metode WAJIB: ${m}${note}): ${p.subMateri || '(tentukan sub-materi paling logis & berurutan)'}\n    ↳ Syarat inti P${i + 1}: ${c.promptRule}`;
+            const litnumHook = METODE_LITNUM_HOOK[m] || 'Sertakan stimulus teks/infografis singkat dan penalaran berbasis data/ukuran yang relevan.';
+          return `  - P${i + 1} (${p.durasi || f.defaultDurasi}, metode WAJIB: ${m}${note}): ${p.subMateri || '(tentukan sub-materi paling logis & berurutan)'}\n    ↳ Syarat inti P${i + 1}: ${c.promptRule}\n    ↳ Integrasi LitNum (${m}): ${litnumHook}`;
         }).join('\n');
           
 const atpBlock = buildAtpContextBlock();
@@ -2202,6 +2274,15 @@ const atpBlock = buildAtpContextBlock();
           `- Metode Prioritas: ${rumpun.metode.join(', ')}`,
           `- WAJIB HINDARI: ${rumpun.hindari}`,
           '',
+          `STANDAR LITERASI, NUMERASI & PROYEK APLIKATIF (KORIDOR SMP FASE D — ${f.kelasLabel}):`,
+          `- Penguatan Literasi (${rumpun.label}): ${litnum.literasi}`,
+          `- Penguatan Numerasi (${rumpun.label}): ${litnum.numerasi}`,
+          `- Arahan Proyek / Produk Aplikatif: ${litnum.proyekSmp}`,
+          '- Batasan Koridor SMP (WAJIB DIPATUHI):',
+          '  1. Stimulus bacaan ringkas & dekat dunia remaja (1–3 paragraf, poster, berita lokal, chat/pengumuman, tabel/diagram sederhana — bukan jurnal/teori SMA-kuliah).',
+          '  2. Numerasi harus natural dan bermanfaat untuk memahami materi (bukan soal rumus yang dipaksakan pada topik non-hitung).',
+          '  3. Bila ada proyek/produk: wajib menyebut siapa penerima manfaatnya (diri, teman kelas, keluarga, atau sekolah), hemat biaya/pakai bahan bekas atau lokal, aman secara fisik/etis, tuntas dalam alokasi JP SMP (40 mnt/JP), dan tersedia opsi tanpa laptop/internet.',
+          '  4. Jangan memaksakan proyek besar di setiap pertemuan; bila sub-materi lebih cocok konseptual, cukup gunakan mini-produk/aksi nyata sederhana.',
           
           `Tujuan Pembelajaran saat ini:\n${f.tujuanPembelajaran.trim() || '(belum diisi — susun bertahap C2-C6)'}`,
           `Rencana Pertemuan (${f.pertemuan.length} pertemuan):\n${pertLines}`,
@@ -2237,6 +2318,7 @@ const atpBlock = buildAtpContextBlock();
               ? [`- Selaraskan TP hanya dengan sub-materi pertemuan yang sudah ditulis guru: ${f.pertemuan.map((p) => (p.subMateri || '').trim()).filter(Boolean).join('; ')}.`]
               : []),
             `- Urutkan secara progresif dari pemahaman dasar menuju aplikasi/analisis/karya (C2 → C6 sesuai target ${f.targetKognitif}).`,
+              `- Jika selaras dengan materi dan bagian CP, rumuskan TP agar mendorong penalaran literasi (memahami/menilai teks/info) atau numerasi (data/tabel/ukuran/estimasi) pada konteks nyata murid SMP tanpa menambah topik di luar "${materi}".`,
             '',
             `Balas HANYA JSON:\n{ "tujuanPembelajaran": ["Peserta didik mampu ...", "..."] }`,
           ].join('\n');
@@ -2257,6 +2339,8 @@ const atpBlock = buildAtpContextBlock();
             'Pastikan langkah "eksplorasi", "aplikasi", dan "refleksi" secara NYATA memuat elemen wajib dari metode yang kamu pilih (agar indikator keselarasan terpenuhi).',
             `Pastikan langkah pertemuan mematuhi panduan rumpun: ${rumpun.pedagogi}`,
             `Hindari: ${rumpun.hindari}`,
+              'WAJIB sebutkan secara spesifik STIMULUS LITERASI dan/atau NUMERASI yang dipakai di "eksplorasi" (mis. jenis teks/berita/tabel/grafik/data angka konkret, bukan sekadar tulisan "membaca teks/menganalisis data") serta aktivitas olah informasi/data di "aplikasi" yang sesuai metode terpilih.',
+'Jika pertemuan ini memuat proyek/produk/karya, pastikan "produkBukti" menyebutkan artefak yang benar-benar bermanfaat, aman, rendah biaya, jelas siapa pengguna/penerima manfaatnya, dan realistis selesai dalam waktu JP SMP (40 menit/JP).',
             'Balas HANYA JSON:',
             `{
   "pertemuan": [{
@@ -2288,7 +2372,7 @@ const atpBlock = buildAtpContextBlock();
           return `${ctx}\n\nTUGAS: Susun rubrik KKTP 4 skala yang spesifik dan dapat diamati untuk setiap Tujuan Pembelajaran (minimal 3 baris jika TP belum banyak), sesuai arah asesmen ${rumpun.label}: ${rumpun.asesmen}\nBalas HANYA JSON:\n{\n  "rubrikKktp": [{\n    "tp": "...",\n    "perluBimbingan": "Deskripsi konkret kemampuan awal (skor 1)",\n    "cukup": "Deskripsi capaian parsial (skor 2)",\n    "baik": "Deskripsi tuntas mandiri sesuai indikator (skor 3)",\n    "sangatBaik": "Deskripsi penguasaan mendalam/HOTS/transfer konteks (skor 4)"\n  }]\n}`;
         }
         if (task === 'asesmen') {
-          return `${ctx}\n\nTUGAS: Susun 5 sampai 6 soal/instrumen asesmen kontekstual berkualitas (kombinasi Diagnostik/Formatif/Sumatif sesuai gaya asesmen, berlevel Bloom variatif) lengkap dengan kunci jawaban atau pedoman penskoran.\nPatuhi karakteristik asesmen ${rumpun.label}: ${rumpun.asesmen}\nHindari: ${rumpun.hindari}\nBalas HANYA JSON:\n{\n  "bankSoalAsesmen": [{\n    "nomor": 1,\n    "jenis": "Diagnostik | Formatif | Sumatif",\n    "level": "C2 | C3 | C4 | C5 | C6",\n    "pertanyaan": "...",\n    "jawabanAtauKunci": "..."\n  }]\n}`;
+          return `${ctx}\n\nTUGAS: Susun 5 sampai 6 soal/instrumen asesmen kontekstual berkualitas (kombinasi Diagnostik/Formatif/Sumatif sesuai gaya asesmen, berlevel Bloom variatif) lengkap dengan kunci jawaban atau pedoman penskoran.\nPatuhi karakteristik asesmen ${rumpun.label}: ${rumpun.asesmen}\nHindari: ${rumpun.hindari}\nGaya AKM Koridor SMP: minimal 2–3 soal WAJIB diawali stimulus kontekstual nyata (cuplikan teks 1–2 paragraf, tabel data sederhana, jadwal, perbandingan harga/persentase, atau ilustrasi kasus remaja SMP) yang melatih literasi membaca dan/atau numerasi — bukan hafalan definisi semata.\nBalas HANYA JSON:\n{\n  "bankSoalAsesmen": [{\n    "nomor": 1,\n    "jenis": "Diagnostik | Formatif | Sumatif",\n    "level": "C2 | C3 | C4 | C5 | C6",\n    "pertanyaan": "...",\n    "jawabanAtauKunci": "..."\n  }]\n}`;
         }
         if (task === 'lkpd') {
           return `${ctx}\n\nTUGAS: Susun garis besar LKPD siap pakai untuk masing-masing pertemuan (maksimal ${Math.min(n, 6)} LKPD utama yang paling penting).\nIkuti struktur LKPD khas ${rumpun.label}: ${rumpun.lkpd}\nPastikan seluruh instruksi bersifat deskriptif-operasional (tanpa naskah dialog langsung). Isi "pertanyaanDiskusiRefleksi" dan "latihanTerstruktur" hanya jika relevan dengan kegiatan pertemuan tersebut; bila tidak diperlukan, isi string kosong "".\nBalas HANYA JSON:\n{\n  "lkpd": [{\n    "pertemuanNo": 1,\n    "judul": "...",\n    "tujuanSingkat": "...",\n    "fokusLiterasi": "Aktivitas membaca, memahami teks/stimulus, anotasi, atau meringkas informasi pada LKPD",\n    "fokusNumerasi": "Aktivitas mengolah angka, data, tabel, pola, grafik, pengukuran, atau estimasi pada LKPD (jika topik non-hitung, tulis integrasi numerasi sederhana yang relevan)",\n    "alatBahan": "...",\n    "petunjukBelajar": "Petunjuk belajar bernomor 1..3 (pembagian peran, alokasi waktu, cara pengisian LKPD)",\n    "langkahKerja": "Langkah kerja bernomor 1..4 yang operasional",\n    "pertanyaanPanduan": "2-3 pertanyaan penuntun berpikir kritis",\n    "pertanyaanDiskusiRefleksi": "Opsional: 2-3 pertanyaan diskusi kelompok & refleksi belajar siswa (kosongkan jika tidak ada)",\n    "latihanTerstruktur": "Opsional: latihan soal/tugas bertingkat singkat sesuai tujuan (kosongkan jika tidak ada)"\n  }]\n}`;
@@ -2318,7 +2402,8 @@ const atpBlock = buildAtpContextBlock();
          'WAJIB PERTAHANKAN metode yang sudah ditetapkan guru pada setiap pertemuan di atas. Jangan mengganti label metode. Untuk SETIAP pertemuan, kegiatan inti (eksplorasi & aplikasi) WAJIB secara nyata memuat elemen/trigger sesuai "Syarat inti" metode tersebut — label metode tidak boleh berdiri sendiri.',
           'Pastikan aktivitas setiap pertemuan, LKPD, asesmen, dan rubrik KKTP secara eksplisit mematuhi Panduan Pedagogi Khusus Rumpun di atas, serta mencerminkan Indikator Kinerja Guru & Dimensi Profil Lulusan yang dipilih.',
           `BATAS CAKUPAN WAJIB: Turunkan "tujuanPembelajaran", "subMateri", "rubrikKktp", "bankSoalAsesmen", "lkpd", dan "glosarium" HANYA dari bagian/klausa CP yang membahas "${f.judulMateri.trim() || '-'}". JANGAN memasukkan topik saudara lain yang berada dalam kalimat CP yang sama.`,
-          'FORMAT AKTIVITAS GURU & MURID (WAJIB): Pada SETIAP field "apersepsi", "eksplorasi", "aplikasi", "refleksi", dan "penutup", tulis tepat 2 baris terpisah memakai awalan:\nGuru: (aksi konkret guru — memberi contoh, memantau, bertanya, meluruskan miskonsepsi)\nMurid: (aksi konkret murid sesuai sintaks metode & topik pertemuan)',
+          'WAJIB tampilkan integrasi LITERASI dan NUMERASI yang nyata dan serasi dari TP → stimulus & aktivitas tiap pertemuan → LKPD (fokusLiterasi & fokusNumerasi) → soal asesmen berstimulus. Jika ada PjBL/proyek, pastikan masuk koridor SMP (relevan, bermanfaat bagi penerima yang jelas, aman, hemat biaya, selesai dalam JP 40 mnt/JP). Bila field desainPembelajaran ikut diminta, isi bagian literasi & numerasi dengan aktivitas konkret unit ini, bukan definisi umum.',
+            'FORMAT AKTIVITAS GURU & MURID (WAJIB): Pada SETIAP field "apersepsi", "eksplorasi", "aplikasi", "refleksi", dan "penutup", tulis tepat 2 baris terpisah memakai awalan:\nGuru: (aksi konkret guru — memberi contoh, memantau, bertanya, meluruskan miskonsepsi)\nMurid: (aksi konkret murid sesuai sintaks metode & topik pertemuan)',
           `7 KEBIASAAN ANAK INDONESIA HEBAT (WAJIB): Pada field "kebiasaanHebat" tiap pertemuan, pilih 1–2 kebiasaan paling relevan dari (${TUJUH_KEBIASAAN_LIST.join(', ')}) lalu jelaskan kaitan nyatanya dengan topik/aktivitas pertemuan (format: "Nama Kebiasaan: penerapan konkret; ..."). Jangan memaksakan ketujuhnya sekaligus.`,
           'ICE BREAKING KONTEKSTUAL (SELEKTIF — TIDAK SEMUA PERTEMUAN): Isi "iceBreaking" HANYA pada sekitar 30–50% pertemuan (mis. pembukaan unit, transisi ke topik berat/abstrak, atau jeda sebelum proyek/unjuk kerja). Pada pertemuan lainnya WAJIB isi string kosong "". Bila diisi, wajib relevan langsung dengan topik pertemuan (bukan generik seperti tepuk semangat biasa), format: "Nama Aktivitas (2–5 menit): instruksi singkat terkait topik...".',
           '',
