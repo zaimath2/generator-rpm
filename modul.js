@@ -355,9 +355,9 @@ function ratakanMetodeUnit(mode = '2') {
   'Jaga konsistensi metode/strategi pembelajaran: Gunakan maksimal 1 model untuk unit ≤4 pertemuan, maksimal 2 model untuk 5–7 pertemuan, dan maksimal 3 model untuk ≥8 pertemuan. Susun secara berfase (hindari pergantian bolak-balik tanpa alasan pedagogis), dan tempatkan PjBL—jika dipakai—di blok akhir (PjBL hanya di akhir bila ada produk), pastikan judul dan fokus tiap pertemuan berbeda/berjenjang, dan jangan pernah memberi label "Praktikum / Eksperimen" pada topik yang tidak aman, tidak etis, atau murni abstrak/teoretis di SMP (gunakan simulasi, studi kasus, atau kajian literatur).',
   'HINDARI kalimat klise atau generik seperti "diskusikan bersama teman secara aktif" tanpa menyebut topik, artefak, atau aktivitas nyata.',
   'Pada setiap tahap pembelajaran mendalam (pendahuluan, memahami, mengaplikasikan, merefleksikan, penutup), bedakan secara eksplisit Aktivitas Guru dan Aktivitas Murid (format baris Guru: ... dan Murid: ...). Hubungkan tiap pertemuan secara natural dengan 1–2 dari 7 Kebiasaan Anak Indonesia Hebat. Sertakan ice breaking yang sesuai topik pertemuan hanya secara selektif (tidak semua pertemuan harus memiliki ice breaking). Tetap lengkapi pertanyaan pemantik terbuka (HOTS), bukti belajar nyata, asesmen formatif terukur, diferensiasi, serta sinkronisasi nomor pertemuan pada distribusi TP.',
-  'Untuk setiap tahap pertemuan (apersepsi, eksplorasi, aplikasi, refleksi, penutup), tulis skenario mengajar yang MENGALIR, UTUH, DAN REALISTIS seperti jalannya kelas sesungguhnya (bukan satu kalimat singkat atau ringkasan kaku). Sertakan contoh kalimat sapaan/instruksi guru dalam tanda kutip, respons nyata murid, dan transisi yang halus antarkegiatan.',
-  'Format isi masing-masing field aktivitas menggunakan blok "Guru:" dan "Murid:" yang dipisahkan baris baru (\\n di dalam JSON) dengan beberapa kalimat atau baris berurutan yang sinkron satu sama lain.',
-'Kembalikan HANYA satu objek JSON valid sesuai skema yang diminta di user prompt, tanpa teks pembuka/penutup, tanpa komentar, dan tanpa blok markdown.',
+  'Untuk setiap tahap pertemuan (apersepsi, eksplorasi, aplikasi, refleksi, penutup), tulis DESKRIPSI KEGIATAN yang dilakukan guru dan murid secara lengkap, kronologis, dan mengalir seperti gambaran aktivitas kelas yang utuh (bukan ringkasan satu kalimat singkat).',
+  'Tuliskan dalam bentuk narasi tindakan nyata (misalnya guru menyapa, memandu doa, memeriksa kehadiran, dan seterusnya), BUKAN naskah dialog atau kata-kata langsung guru dalam tanda kutip. DILARANG menulis ucapan literal atau kutipan percakapan guru/murid.',
+  'Format isi masing-masing field aktivitas menggunakan blok "Guru:" dan "Murid:" yang dipisahkan baris baru (\\n di dalam JSON) dengan beberapa kalimat atau baris berurutan yang sinkron satu sama lain.','Kembalikan HANYA satu objek JSON valid sesuai skema yang diminta di user prompt, tanpa teks pembuka/penutup, tanpa komentar, dan tanpa blok markdown.',
 ].join('\n');
 
       // -----------------------------------------------------------
@@ -2267,12 +2267,12 @@ const atpBlock = buildAtpContextBlock();
     "metode": "Tulis PERSIS salah satu nama metode dari daftar resmi di atas",
     "alasanMetode": "1 kalimat singkat mengapa metode ini paling cocok untuk sub-materi pertemuan ini",
     "pemantik": "Pertanyaan terbuka menggugah rasa ingin tahu & relevan konteks siswa",
-    "apersepsi": "Tulis skenario Pendahuluan lengkap berurutan dalam blok Guru: dan Murid: (pisahkan langkah dengan \\n). Guru: (1) mengucapkan salam hangat beserta contoh kalimat sapaan, (2) mempersilakan ketua kelas memimpin doa, (3) mengabsen kehadiran/presensi sambil menanyakan kabar & kesiapan fisik-emosional siswa, (4) mengingatkan kesepakatan kelas & memberi ice breaking/motivasi singkat, (5) melakukan apersepsi yang mengaitkan materi sebelumnya/pengalaman sehari-hari, (6) melontarkan pertanyaan pemantik lisan, (7) menyampaikan tujuan pembelajaran, manfaat, serta gambaran alur kegiatan & penilaian. Murid: tulis respons kronologis yang selaras untuk tiap langkah tersebut.",
-    "eksplorasi": "Tulis skenario Inti – Memahami lengkap berurutan dalam blok Guru: dan Murid: (pisahkan dengan \\n). Jabarkan cara guru menampilkan stimulus/kasus konkret, memandu pengamatan/membaca, bertanya penuntun, dan meluruskan miskonsepsi; serta aktivitas murid mengamati, mencatat konsep/istilah kunci, bertanya, dan membangun pemahaman awal sesuai metode terpilih.",
-    "aplikasi": "Tulis skenario Inti – Mengaplikasikan lengkap berurutan dalam blok Guru: dan Murid: (pisahkan dengan \\n). Jabarkan pembagian kelompok/peran, instruksi LKPD/tugas nyata, pemantauan berkeliling & scaffolding diferensiasi oleh guru; serta alur diskusi, kolaborasi, pengerjaan tugas, dan penyusunan bukti belajar oleh murid sesuai metode terpilih.",
-    "refleksi": "Tulis skenario Inti – Merefleksikan lengkap berurutan dalam blok Guru: dan Murid: (pisahkan dengan \\n). Jabarkan cara guru memandu presentasi/pameran karya, memfasilitasi tanya jawab & umpan balik sejawat, dan melakukan cek formatif; serta aktivitas murid memaparkan temuan, saling menanggapi dengan santun, dan merevisi pemahamannya.",
+    "apersepsi": "Tulis deskripsi kegiatan Pendahuluan lengkap berurutan dalam blok Guru: dan Murid: (pisahkan langkah dengan \\n), TANPA kutipan kata-kata/dialog langsung guru. Guru: (1) membuka pelajaran dengan sapaan hangat dan salam, (2) mempersilakan ketua kelas memimpin doa bersama, (3) melakukan presensi/cek kehadiran serta meninjau kesiapan belajar dan kondisi emosional murid, (4) mengingatkan kesepakatan kelas serta memberi motivasi atau ice breaking singkat bila relevan, (5) melakukan apersepsi yang mengaitkan materi sebelumnya/pengalaman sehari-hari, (6) mengajukan pertanyaan pemantik terkait topik, (7) menyampaikan tujuan pembelajaran, manfaat, serta gambaran alur kegiatan dan penilaian. Murid: tulis deskripsi aktivitas murid secara kronologis yang selaras untuk tiap langkah tersebut.",
+    "eksplorasi": "Tulis deskripsi kegiatan Inti – Memahami lengkap berurutan dalam blok Guru: dan Murid: (pisahkan dengan \\n), TANPA kutipan dialog langsung. Jabarkan tindakan guru menampilkan stimulus/kasus konkret, memandu pengamatan/membaca, memberi pertanyaan penuntun, dan meluruskan miskonsepsi; serta aktivitas murid mengamati, mencatat konsep/istilah kunci, bertanya, dan membangun pemahaman awal sesuai metode terpilih.",
+    "aplikasi": "Tulis deskripsi kegiatan Inti – Mengaplikasikan lengkap berurutan dalam blok Guru: dan Murid: (pisahkan dengan \\n), TANPA kutipan dialog langsung. Jabarkan pembagian kelompok/peran, penyampaian instruksi LKPD/tugas nyata, pemantauan berkeliling & scaffolding diferensiasi oleh guru; serta alur diskusi, kolaborasi, pengerjaan tugas, dan penyusunan bukti belajar oleh murid sesuai metode terpilih.",
+    "refleksi": "Tulis deskripsi kegiatan Inti – Merefleksikan lengkap berurutan dalam blok Guru: dan Murid: (pisahkan dengan \\n), TANPA kutipan dialog langsung. Jabarkan tindakan guru memandu presentasi/pameran karya, memfasilitasi tanya jawab & umpan balik sejawat, dan melakukan cek formatif; serta aktivitas murid memaparkan temuan, saling menanggapi dengan santun, dan merevisi pemahamannya.",
     "asesmenFormatif": "Cara cek ketercapaian + kriteria singkat",
-    "penutup": "Tulis skenario Penutup lengkap berurutan dalam blok Guru: dan Murid: (pisahkan dengan \\n). Guru: (1) memandu murid menyimpulkan intisari pelajaran bersama, (2) memfasilitasi refleksi akhir perasaan & pengalaman belajar (mis. exit ticket/lisan), (3) memberi apresiasi usaha (growth mindset), (4) menyampaikan pesan tindak lanjut/persiapan pertemuan berikutnya, (5) mengajak berdoa pulang & menutup dengan salam. Murid: tulis respons kronologis yang selaras.",
+    "penutup": "Tulis deskripsi kegiatan Penutup lengkap berurutan dalam blok Guru: dan Murid: (pisahkan dengan \\n), TANPA kutipan dialog langsung. Guru: (1) membimbing murid menyimpulkan intisari pelajaran bersama, (2) memfasilitasi refleksi akhir atas pemahaman, kendala, dan pengalaman belajar, (3) memberikan apresiasi atas usaha murid (growth mindset), (4) menyampaikan tindak lanjut/persiapan pertemuan berikutnya, (5) mengajak berdoa penutup dan mengakhiri kelas dengan salam. Murid: tulis deskripsi aktivitas murid secara kronologis yang selaras.",
     "produkBukti": "Artefak/LKPD nyata yang dihasilkan siswa",
     "diferensiasiSingkat": "Bentuk scaffolding bagi yang perlu bimbingan & tantangan bagi yang cepat",
     "kebiasaanHebat": "Pilih 1–2 kebiasaan paling relevan dari 7 Kebiasaan Anak Indonesia Hebat + kaitan nyata dengan topik pertemuan",
@@ -2333,12 +2333,12 @@ const atpBlock = buildAtpContextBlock();
       "fokus": "...",
       "metode": "...",
       "pemantik": "...",
-      "apersepsi": "Blok Guru: dan Murid: mengalir lengkap (salam hangat + contoh kalimat, doa dipimpin ketua kelas, presensi/absen & cek kesiapan, kesepakatan kelas/motivasi, apersepsi, pertanyaan pemantik, tujuan & manfaat belajar). Pisahkan langkah dengan \\n.",
-      "eksplorasi": "Blok Guru: dan Murid: mengalir lengkap untuk tahap Memahami sesuai metode terpilih (stimulus, pengamatan, pertanyaan penuntun, klarifikasi konsep). Pisahkan langkah dengan \\n.",
-      "aplikasi": "Blok Guru: dan Murid: mengalir lengkap untuk tahap Mengaplikasikan sesuai metode terpilih (pembagian peran/LKPD, pendampingan/scaffolding guru, kerja aktif & bukti belajar murid). Pisahkan langkah dengan \\n.",
-      "refleksi": "Blok Guru: dan Murid: mengalir lengkap untuk tahap Merefleksikan (presentasi, umpan balik sejawat, penguatan konsep, cek formatif). Pisahkan langkah dengan \\n.",
+      "apersepsi": "Blok Guru: dan Murid: berupa deskripsi kegiatan Pendahuluan lengkap (sapaan dan salam pembuka, doa bersama dipimpin ketua kelas, presensi/cek kehadiran dan kesiapan belajar, kesepakatan kelas/motivasi, apersepsi, pengajuan pertanyaan pemantik, penyampaian tujuan dan manfaat belajar), tanpa kutipan dialog langsung guru. Pisahkan langkah dengan \\n.",
+      "eksplorasi": "Blok Guru: dan Murid: berupa deskripsi kegiatan Inti – Memahami lengkap sesuai metode terpilih (penyajian stimulus, pengamatan, pertanyaan penuntun, klarifikasi konsep), tanpa kutipan dialog langsung. Pisahkan langkah dengan \\n.",
+      "aplikasi": "Blok Guru: dan Murid: berupa deskripsi kegiatan Inti – Mengaplikasikan lengkap sesuai metode terpilih (pembagian peran/LKPD, pendampingan/scaffolding guru, kerja aktif & penyusunan bukti belajar murid), tanpa kutipan dialog langsung. Pisahkan langkah dengan \\n.",
+      "refleksi": "Blok Guru: dan Murid: berupa deskripsi kegiatan Inti – Merefleksikan lengkap (presentasi, umpan balik sejawat, penguatan konsep, cek formatif), tanpa kutipan dialog langsung. Pisahkan langkah dengan \\n.",
       "asesmenFormatif": "...",
-      "penutup": "Blok Guru: dan Murid: mengalir lengkap untuk Penutup (simpulan bersama, refleksi akhir perasaan/pengalaman belajar, apresiasi growth mindset, tindak lanjut/materi berikutnya, doa & salam penutup). Pisahkan langkah dengan \\n.",
+      "penutup": "Blok Guru: dan Murid: berupa deskripsi kegiatan Penutup lengkap (simpulan bersama, refleksi akhir pemahaman/pengalaman belajar, apresiasi growth mindset, tindak lanjut/materi berikutnya, doa & salam penutup), tanpa kutipan dialog langsung. Pisahkan langkah dengan \\n.",
       "produkBukti": "...",
       "diferensiasiSingkat": "...",
       "kebiasaanHebat": "Gemar Belajar: ...; Bermasyarakat: ...",
@@ -3862,92 +3862,117 @@ function normalizePenonjolanKarakterText(raw) {
         return { guru: fallbackGuru, murid: txt };
       }
 
-      function ensureOpeningFlow(guruText, muridText, ctx) {
-        const splitClean = (s) => String(s || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-        const gLines = splitClean(guruText);
-        const mLines = splitClean(muridText);
-        const combined = `${guruText} ${muridText}`.toLowerCase();
+     const ensureOpeningFlow = (guruText, muridText, ctx) => {
+          const splitClean = (s) => String(s || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+          const gLines = splitClean(guruText);
+          const mLines = splitClean(muridText);
+          const combined = `${guruText} ${muridText}`.toLowerCase();
 
-        const hasSalam = /\bsalam\b|assalamu|selamat\s+(pagi|siang|sore)|menyapa/.test(combined);
-        const hasDoa = /\bdoa\b|\bberdoa\b|berdo['’]a/.test(combined);
-        const hasAbsen = /\babsen\b|mengabsen|presensi|kehadiran|\bhadir\b/.test(combined);
-        const hasPemantik = /pemantik|pernahkah|mengapa|bagaimana|apa\s+yang\s+terjadi/.test(combined);
-        const hasTujuan = /tujuan\s+pembelajaran|target\s+(?:belajar|tp)|menyampaikan\s+tujuan/.test(combined);
+          const hasSalam = /\bsalam\b|assalamu|selamat\s+(?:pagi|siang|sore)|menyapa/i.test(combined);
+          const hasDoa = /\bdoa\b|\bberdoa\b|berdo['’]a/i.test(combined);
+          const hasAbsen = /\babsen\b|mengabsen|presensi|kehadiran|daftar\s+hadir/i.test(combined);
+          const hasPemantik = /pemantik/i.test(combined)
+            || (Boolean(ctx.pemantik) && ctx.pemantik.length > 10 && combined.includes(ctx.pemantik.toLowerCase().slice(0, 25)));
+          const hasTujuan = /tujuan\s+pembelajaran|target\s+(?:belajar|tp)|menyampaikan\s+(?:tujuan|target)/i.test(combined);
+          const hasIce = /ice\s*breaking|peregangan|tepuk\s+fokus|permainan\s+singkat/i.test(combined);
 
-        const openG = [];
-        const openM = [];
+          const openG = [];
+          const openM = [];
 
-        if (!hasSalam) {
-          openG.push('Guru memasuki kelas dengan ramah, tersenyum, dan mengucapkan salam pembuka ("Assalamu\'alaikum warahmatullahi wabarakatuh / Selamat pagi, anak-anak. Apa kabar semuanya hari ini?").');
-          openM.push('Murid duduk tenang menghadap guru, menjawab salam dengan serempak dan sopan, serta menanggapi sapaan guru dengan penuh semangat.');
-        }
-        if (!hasDoa) {
-          openG.push('Guru mengajak seluruh murid menundukkan kepala sejenak dan mempersilakan ketua kelas atau perwakilan memimpin doa sesuai agama dan keyakinan masing-masing.');
-          openM.push('Ketua kelas memimpin doa pembuka sementara seluruh murid berdoa dengan khusyuk dan tertib sebelum memulai pelajaran.');
-        }
-        if (!hasAbsen) {
-          const absG = 'Guru memeriksa kehadiran (presensi) dengan memanggil nama murid, mengecek alasan murid yang tidak hadir bila ada, serta memastikan kesiapan alat tulis, kebersihan meja, dan kondisi emosional murid sambil mengingatkan kesepakatan kelas.';
-          const absM = 'Murid mengacungkan tangan dan menjawab "hadir" saat namanya dipanggil, menyampaikan kabar teman yang berhalangan hadir bila mengetahui, lalu merapikan meja dan menyiapkan buku serta perlengkapan belajar.';
-          if (openG.length > 0 || (!hasSalam && !hasDoa)) {
-            openG.push(absG);
-            openM.push(absM);
-          } else {
-            gLines.splice(Math.min(1, gLines.length), 0, absG);
-            mLines.splice(Math.min(1, mLines.length), 0, absM);
+          if (!hasSalam) {
+            openG.push('Guru memasuki kelas, menyapa murid dengan ramah, mengucapkan salam pembuka, serta menanyakan kabar untuk membangun suasana belajar yang hangat dan kondusif.');
+            openM.push('Murid duduk tenang menghadap guru, menjawab salam dengan tertib dan sopan, serta merespons sapaan guru dengan kesiapan belajar yang positif.');
           }
-        }
+          if (!hasDoa) {
+            openG.push('Guru mengajak seluruh murid bersiap dan mempersilakan ketua kelas atau perwakilan memimpin doa sebelum belajar sesuai agama dan keyakinan masing-masing.');
+            openM.push('Ketua kelas memimpin doa pembuka sementara seluruh murid berdoa dengan khusyuk dan tertib.');
+          }
 
-        const outG = [...openG, ...gLines];
-        const outM = [...openM, ...mLines];
+          const absG = 'Guru melakukan presensi untuk memeriksa kehadiran murid, mengonfirmasi kabar teman yang berhalangan hadir bila ada, meninjau kerapian serta kesiapan alat belajar dan kondisi emosional murid, sekaligus mengingatkan kesepakatan kelas.';
+          const absM = 'Murid mengacungkan tangan dan mengonfirmasi kehadiran saat namanya dipanggil, menyampaikan kabar teman yang tidak masuk bila mengetahui, lalu merapikan meja serta menyiapkan buku dan perlengkapan belajar.';
 
-        if (!hasPemantik && ctx.pemantik) {
-          outG.push(`Guru mengajukan pertanyaan pemantik secara lisan: "${ctx.pemantik}" lalu memberi waktu berpikir sejenak kepada beberapa murid.`);
-          outM.push('Murid menyimak pertanyaan pemantik, mengangkat tangan, dan menyampaikan jawaban atau dugaan spontan berdasarkan pengalaman mereka.');
-        }
-        if (!hasTujuan && ctx.tpLabel) {
-          outG.push(`Guru menyampaikan tujuan pembelajaran hari ini (${ctx.tpLabel} pada materi ${ctx.shortTitle}), manfaatnya dalam kehidupan sehari-hari, serta gambaran singkat kegiatan dan cara penilaian yang akan dilakukan.`);
-          outM.push('Murid menyimak target belajar yang disampaikan guru, mencatat poin penting di buku catatan, dan memastikan diri memahami hal yang akan dicapai hari ini.');
-        }
+          if (!hasAbsen) {
+            if (openG.length > 0 || (!hasSalam && !hasDoa)) {
+              openG.push(absG);
+              openM.push(absM);
+            } else {
+              let insertIdxG = gLines.findIndex((l) => /\bdoa\b|\bberdoa\b|berdo['’]a/i.test(l));
+              if (insertIdxG === -1) insertIdxG = gLines.findIndex((l) => /\bsalam\b|assalamu|selamat\s+(?:pagi|siang|sore)|menyapa/i.test(l));
+              gLines.splice(insertIdxG >= 0 ? insertIdxG + 1 : 0, 0, absG);
 
-        return {
-          guru: outG.join('\n'),
-          murid: outM.join('\n'),
+              let insertIdxM = mLines.findIndex((l) => /\bdoa\b|\bberdoa\b|berdo['’]a/i.test(l));
+              if (insertIdxM === -1) insertIdxM = mLines.findIndex((l) => /\bsalam\b|assalamu|selamat\s+(?:pagi|siang|sore)|sapaan/i.test(l));
+              mLines.splice(insertIdxM >= 0 ? insertIdxM + 1 : 0, 0, absM);
+            }
+          }
+
+          const outG = [...openG, ...gLines];
+          const outM = [...openM, ...mLines];
+
+          if (ctx.hasIceBreaking && !hasIce) {
+            outG.push('Guru memandu ice breaking singkat yang berkaitan dengan topik agar suasana kelas segar dan murid siap berkonsentrasi.');
+            outM.push('Murid mengikuti ice breaking bersama dengan antusias sehingga kembali fokus dan siap memasuki kegiatan inti.');
+          }
+          if (!hasPemantik && ctx.pemantik) {
+            outG.push(`Guru mengajukan pertanyaan pemantik yang berkaitan dengan ${ctx.shortTitle} untuk menggali rasa ingin tahu dan pengalaman awal murid, lalu memberi jeda berpikir sejenak sebelum mempersilakan beberapa tanggapan.`);
+            outM.push('Murid menyimak pertanyaan pemantik, mengangkat tangan, dan menyampaikan dugaan atau jawaban awal berdasarkan pengalaman sehari-hari.');
+          }
+          if (!hasTujuan && ctx.tpLabel) {
+            outG.push(`Guru menyampaikan tujuan pembelajaran hari ini (${ctx.tpLabel} pada materi ${ctx.shortTitle}), mengaitkan manfaatnya dengan kehidupan sehari-hari, serta menjelaskan gambaran alur kegiatan dan bentuk penilaian yang akan dilakukan.`);
+            outM.push('Murid menyimak tujuan belajar, manfaat materi, serta alur kegiatan dan penilaian yang disampaikan guru, lalu mencatat poin penting pada buku catatan.');
+          }
+
+          return {
+            guru: outG.join('\n'),
+            murid: outM.join('\n'),
+          };
         };
-      }
 
-      function ensureClosingFlow(guruText, muridText, ctx) {
-        const splitClean = (s) => String(s || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-        const gLines = splitClean(guruText);
-        const mLines = splitClean(muridText);
-        const combined = `${guruText} ${muridText}`.toLowerCase();
+        const ensureClosingFlow = (guruText, muridText, ctx) => {
+          const splitClean = (s) => String(s || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+          const gLines = splitClean(guruText);
+          const mLines = splitClean(muridText);
+          const combined = `${guruText} ${muridText}`.toLowerCase();
 
-        const hasSimpulan = /simpulan|kesimpulan|merangkum|rangkuman|intisari/.test(combined);
-        const hasRefleksi = /refleksi|perasaan|pesan|kesulitan|hal\s+menarik|exit\s+ticket/.test(combined);
-        const hasDoaSalam = /\bdoa\b|\bberdoa\b|\bsalam\b/.test(combined);
+          const hasSimpulan = /simpulan|kesimpulan|merangkum|rangkuman|intisari/i.test(combined);
+          const hasRefleksi = /refleksi|perasaan|exit\s*ticket|bagian\s+mana\s+yang\s+(?:paling|masih)|tantangan|kesulitan/i.test(combined);
+          const hasJembatan = /pertemuan\s+(?:berikutnya|selanjutnya)|tindak\s+lanjut|minggu\s+depan|pengayaan|remedial/i.test(combined);
+          const hasDoaSalam = /\bdoa\b|\bberdoa\b|berdo['’]a|\bsalam\b/i.test(combined);
 
-        if (!hasSimpulan) {
-          gLines.unshift(`Guru membimbing murid bersama-sama menyimpulkan poin inti dan istilah kunci (${ctx.istilahPlain}) yang telah dipelajari hari ini.`);
-          mLines.unshift('Murid secara sukarela menyampaikan kembali inti materi dengan bahasa sendiri serta melengkapi catatan rangkuman bersama teman.');
-        }
-        if (!hasRefleksi) {
-          gLines.push('Guru memandu refleksi singkat di akhir pelajaran ("Bagian mana yang paling kalian pahami hari ini, hal apa yang masih menantang, dan bagaimana perasaan kalian selama belajar?") serta memberi apresiasi atas usaha dan keberanian murid mencoba.');
-          mLines.push('Murid membagikan refleksi perasaan, hal baru yang dipelajari, dan kendala yang masih dirasakan (lisan atau exit ticket), lalu saling memberi tepuk tangan apresiasi.');
-        }
-        if (ctx.jembatanPlain && !combined.includes('pertemuan berikutnya') && !combined.includes('tindak lanjut')) {
-          gLines.push(ctx.jembatanPlain);
-          mLines.push('Murid menyimak dan mencatat arahan tindak lanjut maupun persiapan yang perlu dilakukan untuk pertemuan selanjutnya.');
-        }
-        if (!hasDoaSalam) {
-          gLines.push('Guru mengajak murid merapikan tempat duduk dan alat belajar, memimpin/mempersilakan doa penutup bersama, lalu mengucapkan salam penutup dengan hangat.');
-          mLines.push('Murid merapikan buku dan area duduknya, berdoa penutup dengan tertib, kemudian menjawab salam guru dengan sopan.');
-        }
+          const insertBeforeClosing = (arr, item) => {
+            const doaIdx = arr.findIndex((l) => /\bdoa\b|\bberdoa\b|berdo['’]a|salam\s+penutup|menutup\s+(?:pelajaran|kelas|pembelajaran)/i.test(l));
+            if (doaIdx >= 0) arr.splice(doaIdx, 0, item);
+            else arr.push(item);
+          };
 
-        return {
-          guru: gLines.join('\n'),
-          murid: mLines.join('\n'),
+          if (!hasSimpulan) {
+            gLines.unshift(`Guru membimbing murid bersama-sama menyimpulkan poin inti dan istilah kunci (${ctx.istilahPlain}) yang telah dipelajari hari ini.`);
+            mLines.unshift('Murid secara sukarela menyampaikan kembali inti materi dengan bahasa sendiri serta melengkapi catatan rangkuman bersama teman.');
+          }
+          if (!hasRefleksi) {
+            insertBeforeClosing(
+              gLines,
+              'Guru memandu refleksi akhir pembelajaran dengan mengajak murid mengidentifikasi bagian materi yang sudah dikuasai, hal yang masih menantang, serta pengalaman dan perasaan selama proses belajar, lalu memberikan apresiasi atas usaha dan partisipasi murid (growth mindset).'
+            );
+            insertBeforeClosing(
+              mLines,
+              'Murid menyampaikan refleksi secara lisan maupun tertulis (melalui exit ticket) mengenai hal baru yang dipahami, kendala yang masih dirasakan, dan pengalaman selama belajar, lalu saling memberikan apresiasi.'
+            );
+          }
+          if (!hasJembatan) {
+            insertBeforeClosing(gLines, ctx.guruJembatan);
+            insertBeforeClosing(mLines, ctx.muridJembatan);
+          }
+          if (!hasDoaSalam) {
+            gLines.push('Guru mengajak murid merapikan buku dan area duduk, mempersilakan doa penutup bersama, lalu mengakhiri pembelajaran dengan salam penutup.');
+            mLines.push('Murid merapikan perlengkapan belajar dan meja masing-masing, berdoa penutup dengan tertib, kemudian menjawab salam penutup guru.');
+          }
+
+          return {
+            guru: gLines.join('\n'),
+            murid: mLines.join('\n'),
+          };
         };
-      }
-
       function formatFlowHtml(text, noParaStyle) {
         const lines = String(text || '')
           .split(/\r?\n/)
