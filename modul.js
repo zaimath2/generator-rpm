@@ -2233,7 +2233,6 @@ const RUMPUN_LITNUM_GUIDE = {
             return `  - P${i + 1} (${p.durasi || f.defaultDurasi}, metode: BEBAS DIPILIH AI sesuai sub-materi; default unit saat ini: ${m}): ${p.subMateri || '(tentukan sub-materi paling logis & berurutan)'}`;
           }
           const note = p.overrideMetode ? ` [OVERRIDE: ${p.alasanOverride || 'alasan khusus guru'}]` : ' [Default unit]';
-          return `  - P${i + 1} (${p.durasi || f.defaultDurasi}, metode WAJIB: ${m}${note}): ${p.subMateri || '(tentukan sub-materi paling logis & berurutan)'}\n    ↳ Syarat inti P${i + 1}: ${c.promptRule}`;
             const litnumHook = METODE_LITNUM_HOOK[m] || 'Sertakan stimulus teks/infografis singkat dan penalaran berbasis data/ukuran yang relevan.';
           return `  - P${i + 1} (${p.durasi || f.defaultDurasi}, metode WAJIB: ${m}${note}): ${p.subMateri || '(tentukan sub-materi paling logis & berurutan)'}\n    ↳ Syarat inti P${i + 1}: ${c.promptRule}\n    ↳ Integrasi LitNum (${m}): ${litnumHook}`;
         }).join('\n');
