@@ -2291,7 +2291,7 @@ const atpBlock = buildAtpContextBlock();
           return `${ctx}\n\nTUGAS: Susun 5 sampai 6 soal/instrumen asesmen kontekstual berkualitas (kombinasi Diagnostik/Formatif/Sumatif sesuai gaya asesmen, berlevel Bloom variatif) lengkap dengan kunci jawaban atau pedoman penskoran.\nPatuhi karakteristik asesmen ${rumpun.label}: ${rumpun.asesmen}\nHindari: ${rumpun.hindari}\nBalas HANYA JSON:\n{\n  "bankSoalAsesmen": [{\n    "nomor": 1,\n    "jenis": "Diagnostik | Formatif | Sumatif",\n    "level": "C2 | C3 | C4 | C5 | C6",\n    "pertanyaan": "...",\n    "jawabanAtauKunci": "..."\n  }]\n}`;
         }
         if (task === 'lkpd') {
-          return `${ctx}\n\nTUGAS: Susun garis besar LKPD siap pakai untuk masing-masing pertemuan (maksimal ${Math.min(n, 6)} LKPD utama yang paling penting).\nIkuti struktur LKPD khas ${rumpun.label}: ${rumpun.lkpd}\nBalas HANYA JSON:\n{\n  "lkpd": [{\n    "pertemuanNo": 1,\n    "judul": "...",\n    "tujuanSingkat": "...",\n    "alatBahan": "...",\n    "langkahKerja": "Langkah bernomor 1..4 yang operasional",\n    "pertanyaanPanduan": "2-3 pertanyaan penuntun berpikir kritis"\n  }]\n}`;
+          return `${ctx}\n\nTUGAS: Susun garis besar LKPD siap pakai untuk masing-masing pertemuan (maksimal ${Math.min(n, 6)} LKPD utama yang paling penting).\nIkuti struktur LKPD khas ${rumpun.label}: ${rumpun.lkpd}\nPastikan seluruh instruksi bersifat deskriptif-operasional (tanpa naskah dialog langsung). Isi "pertanyaanDiskusiRefleksi" dan "latihanTerstruktur" hanya jika relevan dengan kegiatan pertemuan tersebut; bila tidak diperlukan, isi string kosong "".\nBalas HANYA JSON:\n{\n  "lkpd": [{\n    "pertemuanNo": 1,\n    "judul": "...",\n    "tujuanSingkat": "...",\n    "fokusLiterasi": "Aktivitas membaca, memahami teks/stimulus, anotasi, atau meringkas informasi pada LKPD",\n    "fokusNumerasi": "Aktivitas mengolah angka, data, tabel, pola, grafik, pengukuran, atau estimasi pada LKPD (jika topik non-hitung, tulis integrasi numerasi sederhana yang relevan)",\n    "alatBahan": "...",\n    "petunjukBelajar": "Petunjuk belajar bernomor 1..3 (pembagian peran, alokasi waktu, cara pengisian LKPD)",\n    "langkahKerja": "Langkah kerja bernomor 1..4 yang operasional",\n    "pertanyaanPanduan": "2-3 pertanyaan penuntun berpikir kritis",\n    "pertanyaanDiskusiRefleksi": "Opsional: 2-3 pertanyaan diskusi kelompok & refleksi belajar siswa (kosongkan jika tidak ada)",\n    "latihanTerstruktur": "Opsional: latihan soal/tugas bertingkat singkat sesuai tujuan (kosongkan jika tidak ada)"\n  }]\n}`;
         }
         if (task === 'diferensiasi') {
           return `${ctx}\n\nTUGAS: Susun strategi pembelajaran berdiferensiasi konkret (Konten, Proses, Produk), program Remedial, program Pengayaan, serta rekomendasi Media/Alat/Sumber belajar yang realistis untuk ${rumpun.label} (termasuk alternatif bila sarpras terbatas).\nBalas HANYA JSON:\n{\n  "diferensiasi": {\n    "konten": "...",\n    "proses": "...",\n    "produk": "...",\n    "remedial": "...",\n    "pengayaan": "..."\n  },\n  "mediaAlatSumber": {\n    "media": "...",\n    "alatBahan": "...",\n    "sumberBelajar": "..."\n  }\n}`;
@@ -2365,8 +2365,20 @@ const atpBlock = buildAtpContextBlock();
   "bankSoalAsesmen": [
     { "nomor": 1, "jenis": "Formatif", "level": "C4", "pertanyaan": "...", "jawabanAtauKunci": "..." }
   ],
-  "lkpd": [
-    { "pertemuanNo": 1, "judul": "...", "tujuanSingkat": "...", "alatBahan": "...", "langkahKerja": "...", "pertanyaanPanduan": "..." }
+ "lkpd": [
+    {
+      "pertemuanNo": 1,
+      "judul": "...",
+      "tujuanSingkat": "...",
+      "fokusLiterasi": "...",
+      "fokusNumerasi": "...",
+      "alatBahan": "...",
+      "petunjukBelajar": "...",
+      "langkahKerja": "...",
+      "pertanyaanPanduan": "...",
+      "pertanyaanDiskusiRefleksi": "(opsional, kosongkan jika tidak ada)",
+      "latihanTerstruktur": "(opsional, kosongkan jika tidak ada)"
+    }
   ],
   "glosarium": [
     { "istilah": "...", "definisi": "..." }
@@ -2588,18 +2600,22 @@ const atpBlock = buildAtpContextBlock();
           appliedParts.push(`${state.form.bankSoalAsesmen.length} soal asesmen`);
         }
 
-        if ((task === 'full' || task === 'lkpd') && Array.isArray(data.lkpd) && data.lkpd.length) {
+       if ((task === 'full' || task === 'lkpd') && Array.isArray(data.lkpd) && data.lkpd.length) {
           state.form.lkpd = data.lkpd.map((l, idx) => ({
             pertemuanNo: Number(l.pertemuanNo) || idx + 1,
             judul: String(l.judul || `LKPD Pertemuan ${idx + 1}`).trim(),
             tujuanSingkat: String(l.tujuanSingkat || '').trim(),
+            fokusLiterasi: String(l.fokusLiterasi || '').trim(),
+            fokusNumerasi: String(l.fokusNumerasi || '').trim(),
             alatBahan: String(l.alatBahan || '').trim(),
+            petunjukBelajar: String(l.petunjukBelajar || '').trim(),
             langkahKerja: String(l.langkahKerja || '').trim(),
             pertanyaanPanduan: String(l.pertanyaanPanduan || '').trim(),
+            pertanyaanDiskusiRefleksi: String(l.pertanyaanDiskusiRefleksi || '').trim(),
+            latihanTerstruktur: String(l.latihanTerstruktur || '').trim(),
           }));
           appliedParts.push(`${state.form.lkpd.length} LKPD`);
         }
-
         if ((task === 'full' || task === 'glosarium') && Array.isArray(data.glosarium) && data.glosarium.length) {
           state.form.glosarium = data.glosarium.map((g) => ({
             istilah: String(g.istilah || g.term || '').trim(),
@@ -2862,7 +2878,22 @@ const atpBlock = buildAtpContextBlock();
           diferensiasi: p.diferensiasi && typeof p.diferensiasi === 'object' ? { ...fresh.diferensiasi, ...p.diferensiasi } : fresh.diferensiasi,
           rubrikKktp: Array.isArray(p.rubrikKktp) ? p.rubrikKktp : [],
           bankSoalAsesmen: Array.isArray(p.bankSoalAsesmen) ? p.bankSoalAsesmen : [],
-          lkpd: Array.isArray(p.lkpd) ? p.lkpd : [],
+          lkpd: Array.isArray(p.lkpd)
+            ? p.lkpd.map((l, idx) => ({
+                ...l,
+                pertemuanNo: Number(l?.pertemuanNo) || idx + 1,
+                judul: String(l?.judul || '').trim(),
+                tujuanSingkat: String(l?.tujuanSingkat || '').trim(),
+                fokusLiterasi: String(l?.fokusLiterasi || '').trim(),
+                fokusNumerasi: String(l?.fokusNumerasi || '').trim(),
+                alatBahan: String(l?.alatBahan || '').trim(),
+                petunjukBelajar: String(l?.petunjukBelajar || '').trim(),
+                langkahKerja: String(l?.langkahKerja || '').trim(),
+                pertanyaanPanduan: String(l?.pertanyaanPanduan || '').trim(),
+                pertanyaanDiskusiRefleksi: String(l?.pertanyaanDiskusiRefleksi || '').trim(),
+                latihanTerstruktur: String(l?.latihanTerstruktur || '').trim(),
+              }))
+            : [],
           glosarium: Array.isArray(p.glosarium) ? p.glosarium : [],
           aiMeta: p.aiMeta && typeof p.aiMeta === 'object' ? p.aiMeta : fresh.aiMeta,
         };
@@ -3494,7 +3525,7 @@ function renderPertemuanEditor() {
               <textarea rows="2" data-soal-idx="${i}" data-soal-field="jawabanAtauKunci" placeholder="Kunci jawaban / pedoman penskoran..." style="padding:5px; font-size:0.73rem; border:1px solid #cbd5e1; border-radius:6px;" ${locked ? 'disabled' : ''}>${esc(s.jawabanAtauKunci)}</textarea>
             </div>`).join('');
 
-        // LKPD
+      // LKPD
         const lkpdMount = document.getElementById('lkpdEditorMount');
         lkpdMount.innerHTML = !state.form.lkpd.length
           ? '<p class="muted" style="font-size:0.76rem; margin:0;">Belum ada garis besar LKPD. Klik "✨ AI Isi" atau "+ LKPD".</p>'
@@ -3508,8 +3539,15 @@ function renderPertemuanEditor() {
                 <input type="text" data-lkpd-idx="${i}" data-lkpd-field="judul" value="${esc(l.judul)}" placeholder="Judul LKPD" style="padding:5px; font-size:0.75rem; border:1px solid #cbd5e1; border-radius:6px;" ${locked ? 'disabled' : ''}>
                 <input type="text" data-lkpd-idx="${i}" data-lkpd-field="alatBahan" value="${esc(l.alatBahan)}" placeholder="Alat/Bahan" style="padding:5px; font-size:0.75rem; border:1px solid #cbd5e1; border-radius:6px;" ${locked ? 'disabled' : ''}>
               </div>
+              <div class="f-grid">
+                <textarea rows="2" data-lkpd-idx="${i}" data-lkpd-field="fokusLiterasi" placeholder="Fokus Literasi LKPD..." style="padding:5px; font-size:0.74rem; border:1px solid #cbd5e1; border-radius:6px;" ${locked ? 'disabled' : ''}>${esc(l.fokusLiterasi)}</textarea>
+                <textarea rows="2" data-lkpd-idx="${i}" data-lkpd-field="fokusNumerasi" placeholder="Fokus Numerasi LKPD..." style="padding:5px; font-size:0.74rem; border:1px solid #cbd5e1; border-radius:6px;" ${locked ? 'disabled' : ''}>${esc(l.fokusNumerasi)}</textarea>
+              </div>
+              <textarea rows="2" data-lkpd-idx="${i}" data-lkpd-field="petunjukBelajar" placeholder="Petunjuk belajar..." style="padding:5px; font-size:0.74rem; border:1px solid #cbd5e1; border-radius:6px;" ${locked ? 'disabled' : ''}>${esc(l.petunjukBelajar)}</textarea>
               <textarea rows="2" data-lkpd-idx="${i}" data-lkpd-field="langkahKerja" placeholder="Langkah kerja..." style="padding:5px; font-size:0.74rem; border:1px solid #cbd5e1; border-radius:6px;" ${locked ? 'disabled' : ''}>${esc(l.langkahKerja)}</textarea>
               <textarea rows="2" data-lkpd-idx="${i}" data-lkpd-field="pertanyaanPanduan" placeholder="Pertanyaan panduan..." style="padding:5px; font-size:0.74rem; border:1px solid #cbd5e1; border-radius:6px;" ${locked ? 'disabled' : ''}>${esc(l.pertanyaanPanduan)}</textarea>
+              <textarea rows="2" data-lkpd-idx="${i}" data-lkpd-field="pertanyaanDiskusiRefleksi" placeholder="Pertanyaan diskusi &amp; refleksi (opsional — kosongkan jika tidak ada)..." style="padding:5px; font-size:0.74rem; border:1px solid #cbd5e1; border-radius:6px;" ${locked ? 'disabled' : ''}>${esc(l.pertanyaanDiskusiRefleksi)}</textarea>
+              <textarea rows="2" data-lkpd-idx="${i}" data-lkpd-field="latihanTerstruktur" placeholder="Latihan terstruktur (opsional — kosongkan jika tidak ada)..." style="padding:5px; font-size:0.74rem; border:1px solid #cbd5e1; border-radius:6px;" ${locked ? 'disabled' : ''}>${esc(l.latihanTerstruktur)}</textarea>
             </div>`).join('');
 
         // Glosarium
@@ -4898,6 +4936,7 @@ if (el.getBoundingClientRect().width < 150) return;
             </table>`
           : '';
 
+        const hasLkpdText = (v) => String(v || '').trim().length > 0;
         const lampiranLkpdHtml = f.lkpd.length > 0
           ? `
             ${tableSpacer(10)}
@@ -4911,11 +4950,16 @@ if (el.getBoundingClientRect().width < 150) return;
             ${tableSpacer(5)}
             ${f.lkpd.map((l) => `
               <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '8px'}; border:${borderOuter} font-size:${fsSmall}; page-break-inside:avoid;">
-                <tr><td colspan="2" bgcolor="${theme.dark}" style="background-color:${theme.dark}; color:${theme.darkText}; padding:4px 8px; font-weight:bold;">P${esc(l.pertemuanNo)} &mdash; ${esc(l.judul)}</td></tr>
-                ${l.tujuanSingkat ? `<tr><td width="22%" bgcolor="#f8fafc" style="width:22%; background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold;">Tujuan</td><td style="border:${borderCell} padding:4px 8px;">${esc(l.tujuanSingkat)}</td></tr>` : ''}
-                ${l.alatBahan ? `<tr><td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold;">Alat/Bahan</td><td style="border:${borderCell} padding:4px 8px;">${esc(l.alatBahan)}</td></tr>` : ''}
-                <tr><td width="22%" bgcolor="#f8fafc" style="width:22%; background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold; vertical-align:top;">Langkah Kerja</td><td style="border:${borderCell} padding:4px 8px;">${nl2br(l.langkahKerja)}</td></tr>
-                ${l.pertanyaanPanduan ? `<tr><td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold; vertical-align:top;">Pertanyaan Panduan</td><td style="border:${borderCell} padding:4px 8px;">${nl2br(l.pertanyaanPanduan)}</td></tr>` : ''}
+                <tr><td colspan="2" bgcolor="${theme.dark}" style="background-color:${theme.dark}; color:${theme.darkText}; padding:4px 8px; font-weight:bold;"><div style="${noPara}">P${esc(l.pertemuanNo)} &mdash; ${esc(l.judul)}</div></td></tr>
+                ${hasLkpdText(l.tujuanSingkat) ? `<tr><td width="24%" bgcolor="#f8fafc" style="width:24%; background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold; vertical-align:top;">Tujuan</td><td style="border:${borderCell} padding:4px 8px; vertical-align:top;"><div style="${noPara}">${esc(l.tujuanSingkat)}</div></td></tr>` : ''}
+                ${hasLkpdText(l.fokusLiterasi) ? `<tr><td width="24%" bgcolor="#f8fafc" style="width:24%; background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold; vertical-align:top;">Fokus Literasi LKPD</td><td style="border:${borderCell} padding:4px 8px; vertical-align:top;"><div style="${noPara}">${nl2br(l.fokusLiterasi)}</div></td></tr>` : ''}
+                ${hasLkpdText(l.fokusNumerasi) ? `<tr><td width="24%" bgcolor="#f8fafc" style="width:24%; background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold; vertical-align:top;">Fokus Numerasi LKPD</td><td style="border:${borderCell} padding:4px 8px; vertical-align:top;"><div style="${noPara}">${nl2br(l.fokusNumerasi)}</div></td></tr>` : ''}
+                ${hasLkpdText(l.alatBahan) ? `<tr><td width="24%" bgcolor="#f8fafc" style="width:24%; background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold; vertical-align:top;">Alat/Bahan</td><td style="border:${borderCell} padding:4px 8px; vertical-align:top;"><div style="${noPara}">${nl2br(l.alatBahan)}</div></td></tr>` : ''}
+                ${hasLkpdText(l.petunjukBelajar) ? `<tr><td width="24%" bgcolor="#f8fafc" style="width:24%; background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold; vertical-align:top;">Petunjuk Belajar</td><td style="border:${borderCell} padding:4px 8px; vertical-align:top;"><div style="${noPara}">${nl2br(l.petunjukBelajar)}</div></td></tr>` : ''}
+                <tr><td width="24%" bgcolor="#f8fafc" style="width:24%; background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold; vertical-align:top;">Langkah Kerja</td><td style="border:${borderCell} padding:4px 8px; vertical-align:top;"><div style="${noPara}">${nl2br(l.langkahKerja)}</div></td></tr>
+                ${hasLkpdText(l.pertanyaanPanduan) ? `<tr><td width="24%" bgcolor="#f8fafc" style="width:24%; background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold; vertical-align:top;">Pertanyaan Panduan</td><td style="border:${borderCell} padding:4px 8px; vertical-align:top;"><div style="${noPara}">${nl2br(l.pertanyaanPanduan)}</div></td></tr>` : ''}
+                ${hasLkpdText(l.pertanyaanDiskusiRefleksi) ? `<tr><td width="24%" bgcolor="#f8fafc" style="width:24%; background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold; vertical-align:top;">Pertanyaan Diskusi &amp; Refleksi</td><td style="border:${borderCell} padding:4px 8px; vertical-align:top;"><div style="${noPara}">${nl2br(l.pertanyaanDiskusiRefleksi)}</div></td></tr>` : ''}
+                ${hasLkpdText(l.latihanTerstruktur) ? `<tr><td width="24%" bgcolor="#f8fafc" style="width:24%; background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold; vertical-align:top;">Latihan Terstruktur</td><td style="border:${borderCell} padding:4px 8px; vertical-align:top;"><div style="${noPara}">${nl2br(l.latihanTerstruktur)}</div></td></tr>` : ''}
               </table>`).join(tableSpacer(6))}`
           : '';
 
@@ -5216,8 +5260,8 @@ if (el.getBoundingClientRect().width < 150) return;
               <tr>
                 <td colspan="2" style="border:${borderCell} padding:6px 10px;">
                   <div style="${noPara} font-weight:bold; color:${theme.primaryTextOnLight};">Kerangka LKPD Terstruktur</div>
-                  <div style="${noPara}">Alur LKPD mengikuti urutan sub-materi inti: ${lkpdSeqText}. Setiap LKPD memuat: (1) Identitas kelompok &amp; tujuan pertemuan, (2) Stimulus &amp; pertanyaan pemantik, (3) Ruang eksplorasi kelompok, (4) Ruang simpulan &amp; refleksi.</div>
-                </td>
+                  <div style="${noPara}">Alur LKPD mengikuti urutan sub-materi inti: ${lkpdSeqText}. Setiap LKPD memuat: (1) Tujuan &amp; identitas kelompok, (2) Fokus Literasi &amp; Numerasi LKPD, (3) Alat/bahan &amp; Petunjuk Belajar, (4) Langkah Kerja &amp; Pertanyaan Panduan, serta (5) Pertanyaan Diskusi &amp; Refleksi dan Latihan Terstruktur bila relevan.</div>
+                  </td>
               </tr>
               ${hasMedia ? `
               <tr>
@@ -6213,7 +6257,19 @@ document.getElementById('pertemuanListMount').addEventListener('click', (ev) => 
           renderLampiranEditors(); markDirty(); schedulePreview();
         });
         document.getElementById('addLkpdBtn').addEventListener('click', () => {
-          state.form.lkpd.push({ pertemuanNo: state.form.lkpd.length + 1, judul: '', tujuanSingkat: '', alatBahan: '', langkahKerja: '', pertanyaanPanduan: '' });
+          state.form.lkpd.push({
+            pertemuanNo: state.form.lkpd.length + 1,
+            judul: '',
+            tujuanSingkat: '',
+            fokusLiterasi: '',
+            fokusNumerasi: '',
+            alatBahan: '',
+            petunjukBelajar: '',
+            langkahKerja: '',
+            pertanyaanPanduan: '',
+            pertanyaanDiskusiRefleksi: '',
+            latihanTerstruktur: '',
+          });
           renderLampiranEditors(); markDirty(); schedulePreview();
         });
         document.getElementById('addGlosBtn').addEventListener('click', () => {
