@@ -3642,11 +3642,11 @@ function renderPertemuanEditor() {
       ]);
 
       const BLOOM_RULES = [
-        { stage: 'kreasi', level: 'C6 Mencipta', verbs: ['merancang', 'membuat', 'menyusun', 'menciptakan', 'menyajikan', 'mengomunikasikan', 'mempresentasikan', 'mendesain', 'menghasilkan', 'mengembangkan', 'membangun', 'menulis', 'memproduksi'] },
+        { stage: 'kreasi', level: 'C6 Mencipta', verbs: ['merancang', 'membuat', 'menyusun', 'menciptakan', 'mendesain', 'menghasilkan', 'mengembangkan', 'membangun', 'memproduksi'] },
         { stage: 'evaluasi', level: 'C5 Mengevaluasi', verbs: ['mengevaluasi', 'menyimpulkan', 'menguji', 'menilai', 'mengkritisi', 'memvalidasi', 'merefleksikan', 'memutuskan', 'mereview', 'memeriksa'] },
-        { stage: 'analisis', level: 'C4 Menganalisis', verbs: ['menganalisis', 'membandingkan', 'membuktikan', 'memecahkan', 'menelaah', 'mengaitkan', 'menguraikan', 'mendeteksi', 'menyelidiki', 'menghubungkan'] },
-        { stage: 'aplikasi', level: 'C3 Menerapkan', verbs: ['menentukan', 'menghitung', 'menerapkan', 'menggunakan', 'memodelkan', 'menyelesaikan', 'mengaplikasikan', 'mempraktikkan', 'mengukur', 'menggambar', 'mengoperasikan', 'menemukan'] },
-        { stage: 'dasar', level: 'C1-C2 Memahami', verbs: ['mengidentifikasi', 'mengenal', 'menyebutkan', 'menjelaskan', 'memahami', 'mendeskripsikan', 'membedakan', 'mengklasifikasikan', 'mengamati', 'menceritakan', 'merangkum'] },
+        { stage: 'analisis', level: 'C4 Menganalisis', verbs: ['menganalisis', 'membuktikan', 'memecahkan', 'menelaah', 'mengaitkan', 'menguraikan', 'mendeteksi', 'menyelidiki', 'menghubungkan'] },
+        { stage: 'aplikasi', level: 'C3 Menerapkan', verbs: ['menentukan', 'menghitung', 'menerapkan', 'menggunakan', 'memodelkan', 'menyelesaikan', 'mengaplikasikan', 'mempraktikkan', 'mengukur', 'menggambar', 'mengoperasikan', 'menemukan', 'menyajikan', 'mengomunikasikan', 'mempresentasikan'] },
+        { stage: 'dasar', level: 'C1-C2 Memahami', verbs: ['mengidentifikasi', 'mengenal', 'menyebutkan', 'menjelaskan', 'memahami', 'mendeskripsikan', 'membedakan', 'membandingkan', 'mengklasifikasikan', 'mengamati', 'menceritakan', 'merangkum', 'membaca', 'menulis', 'merepresentasikan', 'mengurutkan'] },
       ];
 
       function extractKeywordsFromText(text) {
@@ -3656,6 +3656,10 @@ function renderPertemuanEditor() {
 
       function detectBloomStage(text) {
         const low = String(text || '').toLowerCase();
+        // Khusus "menulis" yang menghasilkan karya teks (Bahasa Indonesia/Inggris), tetap C6
+        if (/\bmenulis\s+(?:teks|cerita|puisi|pantun|surat|laporan|artikel|esai|dialog|karangan|narasi|deskripsi|prosedur|eksposisi|persuasi|argumentasi|resensi|pidato|berita|poster|slogan|iklan)\b/i.test(low)) {
+          return { stage: 'kreasi', bloomLevel: 'C6 Mencipta' };
+        }
         for (const rule of BLOOM_RULES) {
           for (const verb of rule.verbs) {
             if (new RegExp(`\\b${verb}\\b`, 'i').test(low)) {
