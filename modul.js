@@ -5251,7 +5251,7 @@ if (el.getBoundingClientRect().width < 150) return;
                   <div style="${noPara}"><b>Kepala Sekolah:</b> ${esc(namaKepsek)} (NIP. ${esc(nipKepsek)})</div>
                 </td>
               </tr>
-              `, 1)}
+              
             </table>
             ${tableSpacer(9)}
 
