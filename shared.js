@@ -344,7 +344,7 @@
             <label>Gelar Depan<input name="gelar_depan" value="${this.escapeHtml(p.gelar_depan || '')}" placeholder="Drs. / H."></label>
             <label>Nama Lengkap<input name="nama_lengkap" required value="${this.escapeHtml(p.nama_lengkap || '')}"></label>
             <label>Gelar Belakang<input name="gelar_belakang" value="${this.escapeHtml(p.gelar_belakang || '')}" placeholder="S.Pd., M.Pd."></label>
-            <label>NIP / NUPTK<input name="nip_nuptk" value="${this.escapeHtml(p.nip_nuptk || '')}"></label>
+            <label>NIP / NIPPPK / NUPTK<input name="nip_nuptk" value="${this.escapeHtml(p.nip_nuptk || '')}"></label>
             <label>Jabatan<input name="jabatan" value="${this.escapeHtml(p.jabatan || '')}"></label>
             <label>Mapel Default<input name="mapel_default" value="${this.escapeHtml(p.mapel_default || '')}" placeholder="Matematika"></label>
             <label class="full-col">Mapel Lain yang Diampu (pisahkan dengan koma)
