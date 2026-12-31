@@ -4807,7 +4807,7 @@ if (el.getBoundingClientRect().width < 150) return;
           return `
            
             <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall};">
-              ${buildRepeatHead(`
+              
               <tr>
                 <td colspan="3" bgcolor="${theme.dark}" style="background-color:${theme.dark}; color:${theme.darkText}; padding:6px 10px; font-weight:bold; font-size:${fsBase};">
                   <div style="${noPara}">Pertemuan ${u.no} &mdash; ${esc(u.title)}</div>
@@ -4826,6 +4826,7 @@ if (el.getBoundingClientRect().width < 150) return;
                   ${u.diferensiasiSingkat ? `<div style="${noPara}"><b>Diferensiasi:</b> ${esc(u.diferensiasiSingkat)}</div>` : ''}
                 </td>
               </tr>
+              ${buildRepeatHead(`
               <tr bgcolor="${theme.primarySubheadBg}" style="background-color:${theme.primarySubheadBg}; color:${theme.primarySubheadText};">
                 <th style="border:${borderCell} padding:4px 6px; width:18%; text-align:left;">Tahap &amp; Waktu</th>
                 <th style="border:${borderCell} padding:4px 8px; width:52%; text-align:left;">Aktivitas Pembelajaran Mendalam &amp; Cerminan Dimensi Lulusan</th>
