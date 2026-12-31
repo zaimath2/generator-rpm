@@ -647,6 +647,11 @@ function getFaseLetter() {
         return `${city}, ${d.getDate()} ${MONTH_ID[d.getMonth()]} ${d.getFullYear()}`;
       }
 
+      function normalizeJenisNipGuru(val) {
+        const v = String(val || '').trim().toUpperCase();
+        return ['NIP', 'NIPPPK', 'NUPTK'].includes(v) ? v : 'NIP';
+      }  
+
       function createEmptyForm() {
         const s = window.AppAuth?.school || {};
         const p = window.AppAuth?.profile || {};
@@ -675,6 +680,7 @@ const metodeDefaultUnit = 'Discovery Learning';
           },
           landasanRegulasi: 'BSKAP Nomor 46 Tahun 2025 (Pedoman Penyusunan Perencanaan Pembelajaran Mendalam, Capaian Pembelajaran, & Karakter Lulusan)',
           tempatTanggal: todayPlaceDate(),
+            jenisNipGuru: normalizeJenisNipGuru(p.jenis_nip),
           tujuanPembelajaran: '',
           dimensiProfilLulusan: [...DEFAULT_DIMENSI],
           penonjolanKarakter: '',
@@ -2939,6 +2945,7 @@ const atpBlock = buildAtpContextBlock();
           atpMeta: p.atpMeta && typeof p.atpMeta === 'object' ? { ...fresh.atpMeta, ...p.atpMeta } : fresh.atpMeta,
           landasanRegulasi: p.landasanRegulasi || fresh.landasanRegulasi,
           tempatTanggal: cfg.tempatTanggal || fresh.tempatTanggal,
+          jenisNipGuru: normalizeJenisNipGuru(cfg.jenisNipGuru || fresh.jenisNipGuru),
           tujuanPembelajaran: p.tujuanPembelajaran || '',
           dimensiProfilLulusan: Array.isArray(p.dimensiProfilLulusan) ? p.dimensiProfilLulusan : fresh.dimensiProfilLulusan,
           penonjolanKarakter: normalizePenonjolanKarakterText(p.penonjolanKarakter),
@@ -3079,6 +3086,7 @@ state.form.pertemuan = rawPert.map((item, idx) => {
               warnaAksen: f.warnaAksen,
               warnaGelap: f.warnaGelap,
               tempatTanggal: f.tempatTanggal.trim(),
+                jenisNipGuru: normalizeJenisNipGuru(f.jenisNipGuru),
             },
             aiMeta: { ...f.aiMeta },
           },
@@ -3691,6 +3699,8 @@ function renderPertemuanEditor() {
         updateAiCpBanner();
         document.getElementById('inRegulasi').value = f.landasanRegulasi;
         document.getElementById('inTempatTanggal').value = f.tempatTanggal;
+          const elJenisNip = document.getElementById('inJenisNipGuru');
+        if (elJenisNip) elJenisNip.value = normalizeJenisNipGuru(f.jenisNipGuru);
         document.getElementById('inTujuan').value = f.tujuanPembelajaran;
         document.getElementById('inEkspektasi').value = f.ekspektasi;
         document.getElementById('inKertas').value = f.ukuranKertas;
@@ -4345,6 +4355,7 @@ if (el.getBoundingClientRect().width < 150) return;
         const satuanPendidikan = s.nama_sekolah || 'Satuan Pendidikan';
         const namaGuru = window.AppAuth.formatGuruName(p) || '-';
         const nipGuru = p.nip_nuptk || '-';
+        const jenisNipGuru = normalizeJenisNipGuru(f.jenisNipGuru || p.jenis_nip);
         const namaKepsek = s.nama_kepsek || '................................';
         const nipKepsek = s.nip_kepsek || '-';
         const tempatTanggal = f.tempatTanggal || todayPlaceDate();
@@ -5261,7 +5272,7 @@ if (el.getBoundingClientRect().width < 150) return;
               <tr>
                 <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Guru &amp; Kepala Sekolah</td>
                 <td style="border:${borderCell} padding:6px 10px; font-size:${fsSmall};">
-                  <div style="${noPara}"><b>Guru:</b> ${esc(namaGuru)} (NIP/NUPTK. ${esc(nipGuru)})</div>
+                  <div style="${noPara}"><b>Guru:</b> ${esc(namaGuru)} (${esc(jenisNipGuru)}. ${esc(nipGuru)})</div>
                   <div style="${noPara}"><b>Kepala Sekolah:</b> ${esc(namaKepsek)} (NIP. ${esc(nipKepsek)})</div>
                 </td>
               </tr>
@@ -5550,7 +5561,7 @@ if (el.getBoundingClientRect().width < 150) return;
                       <div style="${noPara} font-weight:bold; ${keepNextCss}">Guru Mata Pelajaran</div>
                       ${ttdSpace(state.assets.ttdGuru)}
                       <div style="${noPara} font-weight:bold; text-decoration:underline; ${keepNextCss}">${esc(namaGuru)}</div>
-                      <div style="${noPara}">NIP/NUPTK. ${esc(nipGuru)}</div>
+                      <div style="${noPara}">${esc(jenisNipGuru)}. ${esc(nipGuru)}</div>
                     </td>
                   </tr>
                 </tbody>
@@ -5921,6 +5932,14 @@ tr {
         });
         bindSimple('inRegulasi', 'landasanRegulasi');
         bindSimple('inTempatTanggal', 'tempatTanggal');
+        const elJenisNip = document.getElementById('inJenisNipGuru');
+        if (elJenisNip) {
+          elJenisNip.addEventListener('change', (ev) => {
+            state.form.jenisNipGuru = normalizeJenisNipGuru(ev.target.value);
+            markDirty();
+            schedulePreview();
+          });
+        }
         bindSimple('inTujuan', 'tujuanPembelajaran');
         bindSimple('inEkspektasi', 'ekspektasi');
         bindSimple('inKertas', 'ukuranKertas');
