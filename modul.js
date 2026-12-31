@@ -4358,9 +4358,82 @@ if (el.getBoundingClientRect().width < 150) return;
         const borderCell = forWord ? '0.75pt solid #94a3b8;' : '1px solid #cbd5e1;';
         const noPara = 'margin:0; margin-top:0pt; margin-bottom:0pt; mso-margin-top-alt:0pt; mso-margin-bottom-alt:0pt; mso-para-margin-top:0gd; mso-para-margin-bottom:0gd; line-height:1.15;';
 
-        const tableSpacer = (ptHeight = 8) => {
+
+          //page break//
+
+        const keepNextCss = 'page-break-after:avoid; break-after:avoid;';
+        const keepInsideCss = 'page-break-inside:avoid; break-inside:avoid;';
+
+        const tableSpacer = (ptHeight = 8, keepNext = false) => {
           if (!forWord) return '';
-          return `<p class="MsoNormal" style="${noPara} font-size:${ptHeight}pt; line-height:${ptHeight}pt; mso-line-height-rule:exactly;"><span style="font-size:${ptHeight}pt;">&nbsp;</span></p>`;
+          const kn = keepNext ? ` ${keepNextCss}` : '';
+          return `<p class="MsoNormal${keepNext ? ' rpm-keep-next' : ''}" style="${noPara} font-size:${ptHeight}pt; line-height:${ptHeight}pt; mso-line-height-rule:exactly;${kn}"><span style="font-size:${ptHeight}pt;">&nbsp;</span></p>`;
+        };
+
+        const pageBreakHtml = forWord
+          ? `<p class="MsoNormal" style="${noPara} page-break-before:always; font-size:1pt; line-height:1pt; mso-line-height-rule:exactly;"><span style="font-size:1pt;">&nbsp;</span></p>`
+          : `<div class="rpm-page-break" style="page-break-before:always; break-before:page; height:0; margin:0; padding:0; border:0;"></div>`;
+
+        const addInlineCss = (el, cssText) => {
+          if (!el) return;
+          const prev = (el.getAttribute('style') || '').trim();
+          const sep = prev && !prev.endsWith(';') ? '; ' : (prev ? ' ' : '');
+          el.setAttribute('style', `${prev}${sep}${cssText}`);
+        };
+
+        const wrapCellKeepNext = (cell, extraCss = '') => {
+          const blocks = cell.querySelectorAll('p, div');
+          if (blocks.length > 0) {
+            blocks.forEach((b) => addInlineCss(b, `${keepNextCss}${extraCss ? ` ${extraCss}` : ''}`));
+          } else {
+            const wrap = document.createElement('div');
+            wrap.setAttribute('style', `${noPara} ${keepNextCss}${extraCss ? ` ${extraCss}` : ''}`);
+            while (cell.firstChild) wrap.appendChild(cell.firstChild);
+            cell.appendChild(wrap);
+          }
+        };
+
+        const buildRepeatHead = (headRowsHtml) => {
+          if (!headRowsHtml) return '';
+          const tpl = document.createElement('template');
+          tpl.innerHTML = `<table><thead>${headRowsHtml}</thead></table>`;
+          const thead = tpl.content.querySelector('thead');
+          if (!thead) return `<thead>${headRowsHtml}</thead>`;
+          thead.classList.add('rpm-repeat-head');
+          addInlineCss(thead, 'display:table-header-group;');
+          Array.from(thead.children).forEach((tr) => {
+            if (tr.tagName !== 'TR') return;
+            tr.classList.add('rpm-keep-next');
+            addInlineCss(tr, `${keepInsideCss} ${keepNextCss}`);
+            Array.from(tr.children).forEach((cell) => {
+              if (cell.tagName !== 'TD' && cell.tagName !== 'TH') return;
+              addInlineCss(cell, `${keepInsideCss} ${keepNextCss}`);
+              wrapCellKeepNext(cell, keepInsideCss);
+            });
+          });
+          return thead.outerHTML;
+        };
+
+        const buildSafeBody = (bodyRowsHtml, keepFirstCount = 0) => {
+          if (!bodyRowsHtml) return '';
+          const tpl = document.createElement('template');
+          tpl.innerHTML = `<table><tbody>${bodyRowsHtml}</tbody></table>`;
+          const tbody = tpl.content.querySelector('tbody');
+          if (!tbody) return `<tbody>${bodyRowsHtml}</tbody>`;
+          const trs = Array.from(tbody.children).filter((el) => el.tagName === 'TR');
+          trs.forEach((tr, idx) => {
+            addInlineCss(tr, keepInsideCss);
+            if (idx < keepFirstCount && idx < trs.length - 1) {
+              tr.classList.add('rpm-keep-next');
+              addInlineCss(tr, keepNextCss);
+              Array.from(tr.children).forEach((cell) => {
+                if (cell.tagName !== 'TD' && cell.tagName !== 'TH') return;
+                addInlineCss(cell, keepNextCss);
+                wrapCellKeepNext(cell);
+              });
+            }
+          });
+          return tbody.outerHTML;
         };
 
         const tpList = parseTujuanPembelajaran(f.tujuanPembelajaran, materi);
@@ -4732,7 +4805,9 @@ if (el.getBoundingClientRect().width < 150) return;
           });
 
           return `
-            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall}; page-break-inside:avoid;">
+           
+            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall};">
+              ${buildRepeatHead(`
               <tr>
                 <td colspan="3" bgcolor="${theme.dark}" style="background-color:${theme.dark}; color:${theme.darkText}; padding:6px 10px; font-weight:bold; font-size:${fsBase};">
                   <div style="${noPara}">Pertemuan ${u.no} &mdash; ${esc(u.title)}</div>
@@ -4748,15 +4823,16 @@ if (el.getBoundingClientRect().width < 150) return;
                   <div style="${noPara}"><b>Fokus Konsep:</b> ${esc(u.focus)}</div>
                   <div style="${noPara}"><b>Pertanyaan Pemantik:</b> <i>&ldquo;${esc(u.pemantik)}&rdquo;</i></div>
                   <div style="${noPara}"><b>Bukti Belajar / Tagihan:</b> ${esc(u.produkBukti)}</div>
-                  <div style="${noPara}"><b>7 Kebiasaan Anak Indonesia Hebat:</b> ${esc(habitsDisplay)}</div>
                   ${u.diferensiasiSingkat ? `<div style="${noPara}"><b>Diferensiasi:</b> ${esc(u.diferensiasiSingkat)}</div>` : ''}
                 </td>
               </tr>
               <tr bgcolor="${theme.primarySubheadBg}" style="background-color:${theme.primarySubheadBg}; color:${theme.primarySubheadText};">
-                <th style="border:${borderCell} padding:4px 6px; width:16%; text-align:left;">Tahap &amp; Waktu</th>
-                <th style="border:${borderCell} padding:4px 8px; width:42%; text-align:left;">Aktivitas Guru (Fasilitasi &amp; RHK PMM)</th>
-                <th style="border:${borderCell} padding:4px 8px; width:42%; text-align:left;">Aktivitas Murid (Pembelajaran Mendalam &amp; Karakter)</th>
+                <th style="border:${borderCell} padding:4px 6px; width:18%; text-align:left;">Tahap &amp; Waktu</th>
+                <th style="border:${borderCell} padding:4px 8px; width:52%; text-align:left;">Aktivitas Pembelajaran Mendalam &amp; Cerminan Dimensi Lulusan</th>
+                <th style="border:${borderCell} padding:4px 8px; width:30%; text-align:left;">Peran Guru (RHK &amp; Indikator PMM)</th>
               </tr>
+              `)}
+              ${buildSafeBody(`
               <tr>
                 <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:5px 6px; vertical-align:top;">
                   <div style="${noPara} font-weight:bold; color:${theme.primarySub};">Pendahuluan</div>
@@ -4831,6 +4907,7 @@ if (el.getBoundingClientRect().width < 150) return;
                   ${dimensiStageTags.penutup.join('')}
                 </td>
               </tr>
+            `, 0)}
             </table>`;
         }).join(tableSpacer(9));
 
@@ -4997,8 +5074,8 @@ if (el.getBoundingClientRect().width < 150) return;
         // Lampiran Opsional (hanya tampil jika diisi / di-generate di Tab 4 atau Studio AI)
         const lampiranSoalHtml = f.bankSoalAsesmen.length > 0
           ? `
-            ${tableSpacer(10)}
-            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-top:${forWord ? '0' : '12px'}; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall}; page-break-inside:avoid;">
+            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-top:${forWord ? '0' : '12px'}; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall};">
+              ${buildRepeatHead(`
               <tr>
                 <td colspan="4" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
                   <div style="${noPara}">LAMPIRAN A: INSTRUMEN / BANK SOAL ASESMEN &amp; PEDOMAN PENSKORAN</div>
@@ -5010,31 +5087,35 @@ if (el.getBoundingClientRect().width < 150) return;
                 <th style="border:${borderCell} padding:4px 8px; width:43%; text-align:left;">Pertanyaan / Tugas</th>
                 <th style="border:${borderCell} padding:4px 8px; width:36%; text-align:left;">Kunci / Pedoman Skor</th>
               </tr>
-              ${f.bankSoalAsesmen.map((item, i) => `
+              `)}
+              ${buildSafeBody(f.bankSoalAsesmen.map((item, i) => `
                 <tr bgcolor="${i % 2 === 1 ? '#f8fafc' : '#ffffff'}" style="background-color:${i % 2 === 1 ? '#f8fafc' : '#ffffff'};">
                   <td style="border:${borderCell} padding:4px 6px; text-align:center; font-weight:bold; vertical-align:top;">${i + 1}</td>
                   <td style="border:${borderCell} padding:4px 6px; text-align:center; vertical-align:top;">${esc(item.jenis)}<br><b>${esc(item.level)}</b></td>
                   <td style="border:${borderCell} padding:4px 8px; vertical-align:top;">${nl2br(item.pertanyaan)}</td>
                   <td style="border:${borderCell} padding:4px 8px; vertical-align:top;">${nl2br(item.jawabanAtauKunci)}</td>
-                </tr>`).join('')}
+                </tr>`).join(''), 0)}
             </table>`
           : '';
 
         const hasLkpdText = (v) => String(v || '').trim().length > 0;
         const lampiranLkpdHtml = f.lkpd.length > 0
           ? `
-            ${tableSpacer(10)}
-            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-top:${forWord ? '0' : '12px'}; margin-bottom:${forWord ? '0' : '6px'};">
+            ${f.bankSoalAsesmen.length > 0 ? tableSpacer(10) : ''}
+            <table class="rpm-keep-next" width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-top:${forWord ? '0' : '12px'}; margin-bottom:${forWord ? '0' : '6px'}; ${keepInsideCss} ${keepNextCss}">
               <tr>
-                <td bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
-                  <div style="${noPara}">LAMPIRAN B: GARIS BESAR LKPD</div>
+                <td bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px; ${keepNextCss}">
+                  <div style="${noPara} ${keepNextCss}">LAMPIRAN B: GARIS BESAR LKPD</div>
                 </td>
               </tr>
             </table>
-            ${tableSpacer(5)}
+            ${tableSpacer(5, true)}
             ${f.lkpd.map((l) => `
-              <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '8px'}; border:${borderOuter} font-size:${fsSmall}; page-break-inside:avoid;">
+              <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '8px'}; border:${borderOuter} font-size:${fsSmall};">
+                ${buildRepeatHead(`
                 <tr><td colspan="2" bgcolor="${theme.dark}" style="background-color:${theme.dark}; color:${theme.darkText}; padding:4px 8px; font-weight:bold;"><div style="${noPara}">P${esc(l.pertemuanNo)} &mdash; ${esc(l.judul)}</div></td></tr>
+                `)}
+                ${buildSafeBody(`
                 ${hasLkpdText(l.tujuanSingkat) ? `<tr><td width="24%" bgcolor="#f8fafc" style="width:24%; background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold; vertical-align:top;">Tujuan</td><td style="border:${borderCell} padding:4px 8px; vertical-align:top;"><div style="${noPara}">${esc(l.tujuanSingkat)}</div></td></tr>` : ''}
                 ${hasLkpdText(l.fokusLiterasi) ? `<tr><td width="24%" bgcolor="#f8fafc" style="width:24%; background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold; vertical-align:top;">Fokus Literasi LKPD</td><td style="border:${borderCell} padding:4px 8px; vertical-align:top;"><div style="${noPara}">${nl2br(l.fokusLiterasi)}</div></td></tr>` : ''}
                 ${hasLkpdText(l.fokusNumerasi) ? `<tr><td width="24%" bgcolor="#f8fafc" style="width:24%; background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold; vertical-align:top;">Fokus Numerasi LKPD</td><td style="border:${borderCell} padding:4px 8px; vertical-align:top;"><div style="${noPara}">${nl2br(l.fokusNumerasi)}</div></td></tr>` : ''}
@@ -5044,13 +5125,13 @@ if (el.getBoundingClientRect().width < 150) return;
                 ${hasLkpdText(l.pertanyaanPanduan) ? `<tr><td width="24%" bgcolor="#f8fafc" style="width:24%; background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold; vertical-align:top;">Pertanyaan Panduan</td><td style="border:${borderCell} padding:4px 8px; vertical-align:top;"><div style="${noPara}">${nl2br(l.pertanyaanPanduan)}</div></td></tr>` : ''}
                 ${hasLkpdText(l.pertanyaanDiskusiRefleksi) ? `<tr><td width="24%" bgcolor="#f8fafc" style="width:24%; background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold; vertical-align:top;">Pertanyaan Diskusi &amp; Refleksi</td><td style="border:${borderCell} padding:4px 8px; vertical-align:top;"><div style="${noPara}">${nl2br(l.pertanyaanDiskusiRefleksi)}</div></td></tr>` : ''}
                 ${hasLkpdText(l.latihanTerstruktur) ? `<tr><td width="24%" bgcolor="#f8fafc" style="width:24%; background-color:#f8fafc; border:${borderCell} padding:4px 8px; font-weight:bold; vertical-align:top;">Latihan Terstruktur</td><td style="border:${borderCell} padding:4px 8px; vertical-align:top;"><div style="${noPara}">${nl2br(l.latihanTerstruktur)}</div></td></tr>` : ''}
+              `, 0)}
               </table>`).join(tableSpacer(6))}`
           : '';
 
         const ttdSpace = (imgUrl) => imgUrl
-          ? `<div style="${noPara} height:48px; padding:4px 0;"><img src="${esc(imgUrl)}" style="max-height:44px; object-fit:contain;"></div>`
-          : `<div style="${noPara}">&nbsp;</div><div style="${noPara}">&nbsp;</div><div style="${noPara}">&nbsp;</div>`;
-
+          ? `<div style="${noPara} height:48px; padding:4px 0; ${keepInsideCss} ${keepNextCss}"><img src="${esc(imgUrl)}" style="max-height:44px; max-width:100%; height:auto; width:auto; object-fit:contain;"></div>`
+          : `<div style="${noPara} ${keepNextCss}">&nbsp;</div><div style="${noPara} ${keepNextCss}">&nbsp;</div><div style="${noPara} ${keepNextCss}">&nbsp;</div>`;
         return `
           <div style="font-family: Calibri, Arial, sans-serif; color:#0f172a; line-height:1.15; font-size:${fsBase}; ${noPara}">
             <!-- KOP SURAT & LOGO -->
@@ -5089,24 +5170,35 @@ if (el.getBoundingClientRect().width < 150) return;
             </div>
             ${tableSpacer(8)}
 
-            <!-- BAGIAN 1: IDENTITAS -->
-            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsBase};">
+
+
+
+            <!-- BANNER JUDUL DOKUMEN -->
+            <table class="rpm-keep-next" width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '4px'}; border:${borderOuter} ${keepInsideCss} ${keepNextCss}">
               <tr>
-                <td colspan="2" bgcolor="${theme.primaryBanner}" style="background-color:${theme.primaryBanner}; padding:10px 12px;">
+                <td bgcolor="${theme.primaryBanner}" style="background-color:${theme.primaryBanner}; padding:10px 12px; ${keepNextCss}">
                   <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse;">
                     <tr>
-                      <td bgcolor="${theme.dark}" style="background-color:${theme.dark}; color:${theme.darkText}; text-align:center; font-weight:bold; font-size:${forWord ? '11pt' : '12px'}; padding:5px 10px; letter-spacing:1px;">
-                        <div style="${noPara}">DOKUMEN PERENCANAAN PEMBELAJARAN</div>
+                      <td bgcolor="${theme.dark}" style="background-color:${theme.dark}; color:${theme.darkText}; text-align:center; font-weight:bold; font-size:${forWord ? '11pt' : '12px'}; padding:5px 10px; letter-spacing:1px; ${keepNextCss}">
+                        <div style="${noPara} ${keepNextCss}">DOKUMEN PERENCANAAN PEMBELAJARAN</div>
                       </td>
                     </tr>
                   </table>
                 </td>
               </tr>
+            </table>
+            ${tableSpacer(4, true)}
+
+            <!-- BAGIAN 1: IDENTITAS -->
+            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsBase};">
+              ${buildRepeatHead(`
               <tr>
                 <td colspan="2" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px; letter-spacing:0.4px;">
                   <div style="${noPara}">1. IDENTITAS</div>
                 </td>
               </tr>
+              `)}
+              ${buildSafeBody(`
               <tr>
                 <td width="30%" bgcolor="#f8fafc" style="width:30%; background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Nama Satuan Pendidikan</td>
                 <td width="70%" style="width:70%; border:${borderCell} padding:6px 10px;">${esc(satuanPendidikan)}</td>
@@ -5161,40 +5253,49 @@ if (el.getBoundingClientRect().width < 150) return;
                   <div style="${noPara}"><b>Kepala Sekolah:</b> ${esc(namaKepsek)} (NIP. ${esc(nipKepsek)})</div>
                 </td>
               </tr>
+              `, 1)}
             </table>
             ${tableSpacer(9)}
 
-            <!-- BAGIAN 2: IDENTIFIKASI & PEMETAAN TUJUAN PEMBELAJARAN -->
-            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall};">
+           <!-- BAGIAN 2A: IDENTIFIKASI -->
+            <table class="rpm-keep-next" width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '4px'}; border:${borderOuter} font-size:${fsSmall}; ${keepInsideCss} ${keepNextCss}">
+              ${buildRepeatHead(`
               <tr>
-                <td colspan="4" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
+                <td colspan="2" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
                   <div style="${noPara}">2. IDENTIFIKASI &amp; PEMETAAN TUJUAN PEMBELAJARAN</div>
                 </td>
               </tr>
-              <tr>
-                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:5px 10px; font-weight:bold; width:26%; vertical-align:top;">Dimensi Profil Lulusan</td>
-                <td colspan="3" style="border:${borderCell} padding:5px 10px;">${dimensiBadgesHtml}</td>
-              </tr>
-              <tr>
-                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:5px 10px; font-weight:bold; vertical-align:top;">Penonjolan Karakter<br><span style="font-weight:normal; font-size:${forWord ? '7.5pt' : '9px'}; color:#64748b;">(Dimensi &amp; Kegiatan Belajar)</span></td>
-                <td colspan="3" style="border:${borderCell} padding:5px 10px; vertical-align:top;">${penonjolanKarakterHtml}</td>
-              </tr>
-              <tr>
-                <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:5px 10px; font-weight:bold; vertical-align:top;">Rencana Integrasi RHK PMM</td>
-                <td colspan="3" style="border:${borderCell} padding:5px 10px; color:${theme.accentStrongText}; font-weight:bold;">${esc(rhk.title)}</td>
-              </tr>
+              `)}
+              <tbody>
+                <tr class="rpm-keep-next" style="${keepInsideCss} ${keepNextCss}">
+                  <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:5px 10px; font-weight:bold; width:26%; ${keepNextCss}"><div style="${noPara} ${keepNextCss}">Dimensi Profil Lulusan</div></td>
+                  <td style="border:${borderCell} padding:5px 10px; ${keepNextCss}"><div style="${noPara} ${keepNextCss}">${dimensiBadgesHtml}</div></td>
+                </tr>
+                <tr class="rpm-keep-next" style="${keepInsideCss} ${keepNextCss}">
+                  <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:5px 10px; font-weight:bold; ${keepNextCss}"><div style="${noPara} ${keepNextCss}">Rencana Integrasi RHK PMM</div></td>
+                  <td style="border:${borderCell} padding:5px 10px; color:${theme.accentStrongText}; font-weight:bold; ${keepNextCss}"><div style="${noPara} ${keepNextCss}">${esc(rhk.title)}</div></td>
+                </tr>
+              </tbody>
+            </table>
+            ${tableSpacer(4, true)}
+
+            <!-- BAGIAN 2B: PEMETAAN TP -->
+            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall};">
+              ${buildRepeatHead(`
               <tr bgcolor="${theme.primarySubheadBg}" style="background-color:${theme.primarySubheadBg}; color:${theme.primarySubheadText};">
                 <th style="border:${borderCell} padding:4px 6px; width:10%;">TP</th>
                 <th style="border:${borderCell} padding:4px 8px; width:48%; text-align:left;">Bunyi Tujuan Pembelajaran</th>
                 <th style="border:${borderCell} padding:4px 6px; width:18%;">Level Kognitif</th>
                 <th style="border:${borderCell} padding:4px 6px; width:24%;">Distribusi Pertemuan</th>
               </tr>
-              ${tpDistributionRowsHtml}
+              `)}
+              ${buildSafeBody(tpDistributionRowsHtml, 1)}
             </table>
             ${tableSpacer(9)}
 
             <!-- BAGIAN 3: DESAIN LINTAS DISIPLIN, EKOSISTEM & INTEGRASI PEMBELAJARAN -->
             <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall}; page-break-inside:avoid;">
+              ${buildRepeatHead(`
               <tr>
                 <td colspan="2" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
                   <div style="${noPara}">3. DESAIN LINTAS DISIPLIN, EKOSISTEM &amp; INTEGRASI PEMBELAJARAN</div>
@@ -5204,12 +5305,14 @@ if (el.getBoundingClientRect().width < 150) return;
                 <th style="border:${borderCell} padding:4px 8px; width:28%; text-align:left;">Komponen</th>
                 <th style="border:${borderCell} padding:4px 8px; width:72%; text-align:left;">Penerapan Spesifik dalam Pembelajaran</th>
               </tr>
-              ${desainRowsHtml}
+              `)}
+              ${buildSafeBody(desainRowsHtml, 1)}
             </table>
             ${tableSpacer(9)}
 
             <!-- BAGIAN 4: PETA JALAN PEMBAGIAN SUB-MATERI & STRATEGI -->
             <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall};">
+              ${buildRepeatHead(`
               <tr>
                 <td colspan="6" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
                   <div style="${noPara}">4. PETA JALAN PEMBAGIAN SUB-MATERI &amp; STRATEGI (PERTEMUAN 1&ndash;${safeUnits.length})</div>
@@ -5223,24 +5326,26 @@ if (el.getBoundingClientRect().width < 150) return;
                 <th style="border:${borderCell} padding:4px 8px; width:20%; text-align:left;">Metode Pedagogis</th>
                 <th style="border:${borderCell} padding:4px 8px; width:23%; text-align:left;">Bukti Belajar / Tagihan</th>
               </tr>
-              ${petaJalanRowsHtml}
+              `)}
+              ${buildSafeBody(petaJalanRowsHtml, 1)}
             </table>
             ${tableSpacer(9)}
 
             <!-- BAGIAN 5: LANGKAH-LANGKAH PEMBELAJARAN MENDALAM (PER PERTEMUAN) -->
-            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; margin-bottom:${forWord ? '0' : '6px'};">
+            <table class="rpm-keep-next" width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; margin-bottom:${forWord ? '0' : '6px'}; ${keepInsideCss} ${keepNextCss}">
               <tr>
-                <td bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
-                  <div style="${noPara}">5. LANGKAH-LANGKAH PEMBELAJARAN MENDALAM (PER PERTEMUAN)</div>
+                <td bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px; ${keepNextCss}">
+                  <div style="${noPara} ${keepNextCss}">4. LANGKAH-LANGKAH PEMBELAJARAN MENDALAM (PER PERTEMUAN)</div>
                 </td>
               </tr>
             </table>
-            ${tableSpacer(5)}
+            ${tableSpacer(5, true)}
             ${pengalamanBelajarHtml}
             ${tableSpacer(9)}
 
             <!-- BAGIAN 6: ASESMEN PEMBELAJARAN & RUBRIK KKTP -->
             <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '8px'}; border:${borderOuter} font-size:${fsSmall};">
+              ${buildRepeatHead(`
               <tr>
                 <td colspan="3" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
                   <div style="${noPara}">6. ASESMEN PEMBELAJARAN &amp; RUBRIK KKTP</div>
@@ -5251,6 +5356,8 @@ if (el.getBoundingClientRect().width < 150) return;
                 <th style="border:${borderCell} padding:4px 8px; width:40%; text-align:left;">Teknik &amp; Ragam Bukti Belajar</th>
                 <th style="border:${borderCell} padding:4px 8px; width:40%; text-align:left;">Fokus Pengukuran</th>
               </tr>
+              `)}
+              ${buildSafeBody(`
               <tr>
                 <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:4px 6px; font-weight:bold;">Diagnostik (Awal)</td>
                 <td style="border:${borderCell} padding:4px 8px;">Tanya jawab pemantik &amp; pemetaan kesiapan prasyarat pada Pertemuan 1.</td>
@@ -5266,11 +5373,13 @@ if (el.getBoundingClientRect().width < 150) return;
                 <td style="border:${borderCell} padding:4px 8px;">Unjuk kerja / proyek / portofolio / penilaian komprehensif akhir unit.</td>
                 <td style="border:${borderCell} padding:4px 8px;">Mengukur ketercapaian menyeluruh seluruh Tujuan Pembelajaran.</td>
               </tr>
+              `, 1)}
             </table>
             ${tableSpacer(6)}
 
             <!-- Rubrik KKTP 4 Skala -->
             <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '8px'}; border:${borderCell} font-size:${fsSmall};">
+              ${buildRepeatHead(`
               <tr bgcolor="${theme.dark}" style="background-color:${theme.dark}; color:${theme.darkText};">
                 <th colspan="5" style="padding:4px 8px; text-align:left;">Rubrik KKTP 4 Skala ${f.rubrikKktp.length > 0 ? '' : '(Otomatis Turunan TP)'}</th>
               </tr>
@@ -5281,12 +5390,14 @@ if (el.getBoundingClientRect().width < 150) return;
                 <th style="border:${borderCell} padding:4px 6px; width:21%;">Baik (3)</th>
                 <th style="border:${borderCell} padding:4px 6px; width:21%;">Sangat Baik (4)</th>
               </tr>
-              ${kktpTpRowsHtml}
+              `)}
+              ${buildSafeBody(kktpTpRowsHtml, 1)}
             </table>
             ${tableSpacer(6)}
 
             <!-- Checklist Observasi Dimensi & RHK PMM -->
             <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderCell} font-size:${fsSmall};">
+              ${buildRepeatHead(`
               <tr bgcolor="${theme.dark}" style="background-color:${theme.dark}; color:${theme.darkText};">
                 <th colspan="5" style="padding:4px 8px; text-align:left;">Checklist Observasi Ketercapaian Dimensi Profil Lulusan &amp; RHK PMM</th>
               </tr>
@@ -5297,17 +5408,21 @@ if (el.getBoundingClientRect().width < 150) return;
                 <th style="border:${borderCell} padding:4px 6px; width:12%;">Status</th>
                 <th style="border:${borderCell} padding:4px 8px; width:18%; text-align:left;">Catatan</th>
               </tr>
-              ${checklistRowsHtml || `<tr><td colspan="5" style="border:${borderCell} padding:6px; text-align:center; font-style:italic; color:#64748b;">Belum ada dimensi atau indikator PMM yang dipilih.</td></tr>`}
+              `)}
+              ${buildSafeBody(checklistRowsHtml || `<tr><td colspan="5" style="border:${borderCell} padding:6px; text-align:center; font-style:italic; color:#64748b;">Belum ada dimensi atau indikator PMM yang dipilih.</td></tr>`, 1)}
             </table>
             ${tableSpacer(9)}
 
             <!-- BAGIAN 7: TINDAK LANJUT, REFLEKSI, KERANGKA LKPD & GLOSARIUM -->
             <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '8px'}; border:${borderOuter} font-size:${fsSmall};">
+              ${buildRepeatHead(`
               <tr>
                 <td colspan="2" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
                   <div style="${noPara}">7. TINDAK LANJUT, REFLEKSI, KERANGKA LKPD &amp; GLOSARIUM</div>
                 </td>
               </tr>
+              `)}
+              ${buildSafeBody(`
               <tr>
                 <td width="50%" style="width:50%; border:${borderCell} padding:6px 10px; vertical-align:top;">
                   <div style="${noPara} font-weight:bold; color:${theme.primarySub};">Pengayaan</div>
@@ -5354,28 +5469,37 @@ if (el.getBoundingClientRect().width < 150) return;
                   <div style="${noPara}"><b>Media:</b> ${esc(f.mediaAlatSumber.media || '-')} &nbsp;|&nbsp; <b>Alat/Bahan:</b> ${esc(f.mediaAlatSumber.alatBahan || '-')} &nbsp;|&nbsp; <b>Sumber:</b> ${esc(f.mediaAlatSumber.sumberBelajar || '-')}</div>
                 </td>
               </tr>` : ''}
+              `, 0)}
             </table>
             ${tableSpacer(6)}
 
             <!-- Glosarium -->
-            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderCell} font-size:${fsSmall};">
+            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderCell} font-size:${fsSmall}; ${keepInsideCss}">
+              ${buildRepeatHead(`
               <tr bgcolor="${theme.dark}" style="background-color:${theme.dark}; color:${theme.darkText};">
                 <th colspan="2" style="border:${borderCell} padding:4px 8px; text-align:left;">Glosarium ${f.glosarium.length > 0 ? `(${topGlosariumTerms.length} Istilah Kunci)` : `Otomatis (${topGlosariumTerms.length} Istilah Kunci Terpenting)`}</th>
               </tr>
+              `)}
+              ${buildSafeBody(`
               <tr>
                 <td width="50%" style="width:50%; border:${borderCell} padding:5px 8px; vertical-align:top;">${colLeftTerms || '-'}</td>
                 <td width="50%" style="width:50%; border:${borderCell} padding:5px 8px; vertical-align:top;">${colRightTerms || '-'}</td>
               </tr>
+              `, 0)}
             </table>
             ${tableSpacer(9)}
 
             <!-- BAGIAN 8: INTEGRASI KINERJA PMM & PENGESAHAN -->
+            <!-- BAGIAN 7: INTEGRASI KINERJA PMM & PENGESAHAN -->
             <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall};">
+              ${buildRepeatHead(`
               <tr>
                 <td colspan="2" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
-                  <div style="${noPara}">8. INTEGRASI KINERJA PMM &amp; PENGESAHAN</div>
+                  <div style="${noPara}">7. INTEGRASI KINERJA PMM &amp; PENGESAHAN</div>
                 </td>
               </tr>
+              `)}
+              ${buildSafeBody(`
               <tr>
                 <td width="28%" bgcolor="#f8fafc" style="width:28%; background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">RHK Prioritas di PMM</td>
                 <td width="72%" style="width:72%; border:${borderCell} padding:6px 10px; font-weight:bold; color:${theme.accentStrongText};">${esc(rhk.title)}</td>
@@ -5388,30 +5512,34 @@ if (el.getBoundingClientRect().width < 150) return;
                 <td bgcolor="#f8fafc" style="background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Bukti Dukung Praktik</td>
                 <td style="border:${borderCell} padding:6px 10px;">Dokumen RPM ini, lembar observasi keterlaksanaan RHK, dokumentasi aktivitas kelompok, serta kumpulan bukti belajar peserta didik.</td>
               </tr>
+              `, 1)}
             </table>
             ${tableSpacer(10)}
 
-            <div style="page-break-inside: avoid; ${noPara}">
-              <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border:none; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; font-size:${fsBase};">
-                <tr>
-                  <td width="50%" style="width:50%; border:none; text-align:left; vertical-align:top; padding:6px 16px 0 8px;">
-                    <div style="${noPara}">Mengetahui,</div>
-                    <div style="${noPara} font-weight:bold;">Kepala Sekolah</div>
-                    ${ttdSpace(state.assets.ttdKepsek)}
-                    <div style="${noPara} font-weight:bold; text-decoration:underline;">${esc(namaKepsek)}</div>
-                    <div style="${noPara}">NIP. ${esc(nipKepsek)}</div>
-                  </td>
-                  <td width="50%" style="width:50%; border:none; text-align:left; vertical-align:top; padding:6px 8px 0 24px;">
-                    <div style="${noPara}">${esc(tempatTanggal)}</div>
-                    <div style="${noPara} font-weight:bold;">Guru Mata Pelajaran</div>
-                    ${ttdSpace(state.assets.ttdGuru)}
-                    <div style="${noPara} font-weight:bold; text-decoration:underline;">${esc(namaGuru)}</div>
-                    <div style="${noPara}">NIP. ${esc(nipGuru)}</div>
-                  </td>
-                </tr>
+            <div class="rpm-keep-together" style="${keepInsideCss} ${noPara}">
+              <table class="rpm-keep-together" width="100%" cellpadding="0" cellspacing="0" style="width:100%; border:none; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; font-size:${fsBase}; ${keepInsideCss}">
+                <tbody>
+                  <tr class="rpm-keep-together" style="${keepInsideCss}">
+                    <td width="50%" style="width:50%; border:none; text-align:left; vertical-align:top; padding:6px 16px 0 8px; ${keepInsideCss}">
+                      <div style="${noPara} ${keepNextCss}">Mengetahui,</div>
+                      <div style="${noPara} font-weight:bold; ${keepNextCss}">Kepala Sekolah</div>
+                      ${ttdSpace(state.assets.ttdKepsek)}
+                      <div style="${noPara} font-weight:bold; text-decoration:underline; ${keepNextCss}">${esc(namaKepsek)}</div>
+                      <div style="${noPara}">NIP. ${esc(nipKepsek)}</div>
+                    </td>
+                    <td width="50%" style="width:50%; border:none; text-align:left; vertical-align:top; padding:6px 8px 0 24px; ${keepInsideCss}">
+                      <div style="${noPara} ${keepNextCss}">${esc(tempatTanggal)}</div>
+                      <div style="${noPara} font-weight:bold; ${keepNextCss}">Guru Mata Pelajaran</div>
+                      ${ttdSpace(state.assets.ttdGuru)}
+                      <div style="${noPara} font-weight:bold; text-decoration:underline; ${keepNextCss}">${esc(namaGuru)}</div>
+                      <div style="${noPara}">NIP/NUPTK. ${esc(nipGuru)}</div>
+                    </td>
+                  </tr>
+                </tbody>
               </table>
             </div>
 
+            ${(lampiranSoalHtml || lampiranLkpdHtml) ? pageBreakHtml : ''}
             ${lampiranSoalHtml}
             ${lampiranLkpdHtml}
           </div>`;
@@ -5423,9 +5551,39 @@ if (el.getBoundingClientRect().width < 150) return;
         paper.innerHTML = buildRpmDocumentHtml(false);
         applyAutoJustify(paper);
         document.getElementById('previewBadge').textContent = `${state.form.ukuranKertas} · Portrait`;
-        document.getElementById('printPageStyle').textContent = state.form.ukuranKertas === 'F4'
+        const pageRule = state.form.ukuranKertas === 'F4'
           ? '@page { size: 215mm 330mm; margin: 10mm 11mm; }'
           : '@page { size: A4 portrait; margin: 10mm 11mm; }';
+        document.getElementById('printPageStyle').textContent = `${pageRule}
+@media print {
+  thead { display: table-header-group; }
+  tbody { display: table-row-group; }
+  tfoot { display: table-footer-group; }
+  table { border-collapse: collapse; }
+  tr { page-break-inside: avoid; break-inside: avoid; }
+  .rpm-repeat-head, .rpm-repeat-head tr, .rpm-repeat-head th, .rpm-repeat-head td {
+    page-break-inside: avoid;
+    break-inside: avoid;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  .rpm-keep-next, .rpm-keep-next tr, .rpm-keep-next th, .rpm-keep-next td {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+  .rpm-keep-together {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  .rpm-page-break {
+    page-break-before: always !important;
+    break-before: page !important;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+}`;
       }
 
       function schedulePreview() {
@@ -5495,6 +5653,25 @@ table {
     border-collapse: collapse;
     mso-table-lspace: 0pt;
     mso-table-rspace: 0pt;
+}
+thead {
+    display: table-header-group;
+}
+tbody {
+    display: table-row-group;
+}
+tr {
+    page-break-inside: avoid;
+}
+.rpm-repeat-head, .rpm-repeat-head tr, .rpm-repeat-head th, .rpm-repeat-head td, .rpm-repeat-head p, .rpm-repeat-head div {
+    page-break-inside: avoid;
+    page-break-after: avoid;
+}
+.rpm-keep-next, .rpm-keep-next tr, .rpm-keep-next th, .rpm-keep-next td, .rpm-keep-next p, .rpm-keep-next div {
+    page-break-after: avoid;
+}
+.rpm-keep-together, .rpm-keep-together tr, .rpm-keep-together td {
+    page-break-inside: avoid;
 }
 </style>
 </head>
