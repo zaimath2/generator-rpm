@@ -5141,28 +5141,39 @@ if (el.getBoundingClientRect().width < 150) return;
             <!-- KOP SURAT & LOGO -->
             ${(() => {
               const sKop = window.AppAuth?.school || {};
-              const logoL = state.assets.logoPemda
-                ? `<img src="${esc(state.assets.logoPemda)}" alt="Logo Daerah" height="52" style="height:52px; max-width:60px; object-fit:contain; border:0;">`
-                : '';
-              const logoR = state.assets.logoSekolah
-                ? `<img src="${esc(state.assets.logoSekolah)}" alt="Logo Sekolah" height="52" style="height:52px; max-width:60px; object-fit:contain; border:0;">`
-                : '';
+              const szL = state.assetSizes?.logoPemda || { w: 52, h: 52 };
+              const szR = state.assetSizes?.logoSekolah || { w: 52, h: 52 };
+              const buildLogoTag = (url, alt, sz) => {
+                if (!url) return '';
+                if (forWord) {
+                  const wPt = (sz.w * 0.75).toFixed(1);
+                  const hPt = (sz.h * 0.75).toFixed(1);
+                  return `<img src="${esc(url)}" alt="${alt}" width="${sz.w}" height="${sz.h}" style="width:${wPt}pt; height:${hPt}pt; border:0;">`;
+                }
+                return `<img src="${esc(url)}" alt="${alt}" style="max-height:52px; max-width:60px; width:auto; height:auto; object-fit:contain; border:0;">`;
+              };
+              const logoL = buildLogoTag(state.assets.logoPemda, 'Logo Daerah', szL);
+              const logoR = buildLogoTag(state.assets.logoSekolah, 'Logo Sekolah', szR);
               if (!logoL && !logoR && !sKop.instansi_induk && !sKop.alamat && !sKop.npsn) return '';
               return `
-                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; border-bottom:2.5px solid ${theme.primaryMain};">
+                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; table-layout:fixed; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; border-bottom:2.5px solid ${theme.primaryMain};">
+                  <colgroup>
+                    <col style="width:13%;">
+                    <col style="width:74%;">
+                    <col style="width:13%;">
+                  </colgroup>
                   <tr>
-                    <td width="68" style="width:68px; text-align:left; vertical-align:middle; padding-bottom:6px;">${logoL}</td>
-                    <td style="text-align:center; vertical-align:middle; padding-bottom:6px;">
+                    <td width="13%" style="width:13%; text-align:left; vertical-align:middle; padding-bottom:6px;">${logoL || '&nbsp;'}</td>
+                    <td width="74%" style="width:74%; text-align:center; vertical-align:middle; padding-bottom:6px;">
                       ${sKop.instansi_induk ? `<div style="${noPara} font-size:${forWord ? '9pt' : '11px'}; font-weight:bold; text-transform:uppercase;">${esc(sKop.instansi_induk)}</div>` : ''}
                       <div style="${noPara} font-size:${forWord ? '13pt' : '16px'}; font-weight:bold; color:${theme.primaryMain};">${esc(satuanPendidikan || sKop.nama_sekolah || 'Satuan Pendidikan')}</div>
                       ${(sKop.alamat || sKop.npsn) ? `<div style="${noPara} font-size:${fsSmall}; color:#475569;">${esc(sKop.alamat || '')}${sKop.alamat && sKop.npsn ? ' &bull; ' : ''}${sKop.npsn ? `NPSN: ${esc(sKop.npsn)}` : ''}</div>` : ''}
                     </td>
-                    <td width="68" style="width:68px; text-align:right; vertical-align:middle; padding-bottom:6px;">${logoR}</td>
+                    <td width="13%" style="width:13%; text-align:right; vertical-align:middle; padding-bottom:6px;">${logoR || '&nbsp;'}</td>
                   </tr>
                 </table>
                 ${tableSpacer(8)}`;
             })()}
-
             <!-- HEADER JUDUL -->
             <div style="text-align:center; padding-bottom:${forWord ? '0' : '10px'}; ${noPara}">
               <h1 style="${noPara} font-size:${forWord ? '16pt' : '19px'}; font-weight:bold; color:#0f172a; text-transform:uppercase; letter-spacing:0.4px;">
@@ -5717,11 +5728,40 @@ tr {
           s.ttd_kepsek_path ? window.AppAuth.getSignatureSignedUrl(s.ttd_kepsek_path) : Promise.resolve(''),
           p.ttd_path ? window.AppAuth.getSignatureSignedUrl(p.ttd_path) : Promise.resolve(''),
         ]);
-        state.assets = {
-          logoPemda: s.logo_pemda_path ? window.AppAuth.getBrandingUrl(s.logo_pemda_path) : '',
-          logoSekolah: s.logo_sekolah_path ? window.AppAuth.getBrandingUrl(s.logo_sekolah_path) : '',
-          ttdKepsek,
-          ttdGuru,
+        const logoPemda = s.logo_pemda_path ? window.AppAuth.getBrandingUrl(s.logo_pemda_path) : '';
+        const logoSekolah = s.logo_sekolah_path ? window.AppAuth.getBrandingUrl(s.logo_sekolah_path) : '';
+        state.assets = { logoPemda, logoSekolah, ttdKepsek, ttdGuru };
+
+        const calcFitSize = (natW, natH, maxW, maxH, fbW, fbH) => {
+          if (!natW || !natH) return { w: fbW, h: fbH };
+          const ratio = Math.min(maxW / natW, maxH / natH);
+          return {
+            w: Math.max(1, Math.round(natW * ratio)),
+            h: Math.max(1, Math.round(natH * ratio)),
+          };
+        };
+        const measure = (url, maxW, maxH, fbW, fbH) => new Promise((resolve) => {
+          if (!url) return resolve({ w: fbW, h: fbH });
+          let done = false;
+          const finish = (res) => { if (!done) { done = true; resolve(res); } };
+          const timer = setTimeout(() => finish({ w: fbW, h: fbH }), 4000);
+          const img = new Image();
+          img.onload = () => { clearTimeout(timer); finish(calcFitSize(img.naturalWidth, img.naturalHeight, maxW, maxH, fbW, fbH)); };
+          img.onerror = () => { clearTimeout(timer); finish({ w: fbW, h: fbH }); };
+          img.src = url;
+        });
+
+        const [logoPemdaSz, logoSekolahSz, ttdKepsekSz, ttdGuruSz] = await Promise.all([
+          measure(logoPemda, 60, 52, 52, 52),
+          measure(logoSekolah, 60, 52, 52, 52),
+          measure(ttdKepsek, 120, 44, 110, 44),
+          measure(ttdGuru, 120, 44, 110, 44),
+        ]);
+        state.assetSizes = {
+          logoPemda: logoPemdaSz,
+          logoSekolah: logoSekolahSz,
+          ttdKepsek: ttdKepsekSz,
+          ttdGuru: ttdGuruSz,
         };
       }
 
