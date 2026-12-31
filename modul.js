@@ -5191,15 +5191,12 @@ if (el.getBoundingClientRect().width < 150) return;
 
             <!-- BAGIAN 1: IDENTITAS -->
             <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsBase};">
-              ${buildRepeatHead(`
               <tr>
                 <td colspan="2" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px; letter-spacing:0.4px;">
                   <div style="${noPara}">1. IDENTITAS</div>
                 </td>
               </tr>
-              `)}
-              ${buildSafeBody(`
-              <tr>
+             <tr>
                 <td width="30%" bgcolor="#f8fafc" style="width:30%; background-color:#f8fafc; border:${borderCell} padding:6px 10px; font-weight:bold; vertical-align:top;">Nama Satuan Pendidikan</td>
                 <td width="70%" style="width:70%; border:${borderCell} padding:6px 10px;">${esc(satuanPendidikan)}</td>
               </tr>
@@ -5284,7 +5281,7 @@ if (el.getBoundingClientRect().width < 150) return;
               ${buildRepeatHead(`
               <tr bgcolor="${theme.primarySubheadBg}" style="background-color:${theme.primarySubheadBg}; color:${theme.primarySubheadText};">
                 <th style="border:${borderCell} padding:4px 6px; width:10%;">TP</th>
-                <th style="border:${borderCell} padding:4px 8px; width:48%; text-align:left;">Bunyi Tujuan Pembelajaran</th>
+                <th style="border:${borderCell} padding:4px 8px; width:48%;">Bunyi Tujuan Pembelajaran</th>
                 <th style="border:${borderCell} padding:4px 6px; width:18%;">Level Kognitif</th>
                 <th style="border:${borderCell} padding:4px 6px; width:24%;">Distribusi Pertemuan</th>
               </tr>
@@ -5294,13 +5291,17 @@ if (el.getBoundingClientRect().width < 150) return;
             ${tableSpacer(9)}
 
             <!-- BAGIAN 3: DESAIN LINTAS DISIPLIN, EKOSISTEM & INTEGRASI PEMBELAJARAN -->
-            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall}; page-break-inside:avoid;">
-              ${buildRepeatHead(`
+            <table class="rpm-keep-next" width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:0; border:${borderOuter} border-bottom:none; ${keepInsideCss} ${keepNextCss}">
               <tr>
-                <td colspan="2" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
-                  <div style="${noPara}">3. DESAIN LINTAS DISIPLIN, EKOSISTEM &amp; INTEGRASI PEMBELAJARAN</div>
+                <td bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px; border:none; ${keepNextCss}">
+                  <div style="${noPara} ${keepNextCss}">3. DESAIN LINTAS DISIPLIN, EKOSISTEM &amp; INTEGRASI PEMBELAJARAN</div>
                 </td>
               </tr>
+            </table>
+            ${tableSpacer(1, true)}
+
+                <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall}; page-break-inside:avoid;">
+              ${buildRepeatHead(`
               <tr bgcolor="${theme.primarySubheadBg}" style="background-color:${theme.primarySubheadBg}; color:${theme.primarySubheadText};">
                 <th style="border:${borderCell} padding:4px 8px; width:28%; text-align:left;">Komponen</th>
                 <th style="border:${borderCell} padding:4px 8px; width:72%; text-align:left;">Penerapan Spesifik dalam Pembelajaran</th>
@@ -5311,13 +5312,16 @@ if (el.getBoundingClientRect().width < 150) return;
             ${tableSpacer(9)}
 
             <!-- BAGIAN 4: PETA JALAN PEMBAGIAN SUB-MATERI & STRATEGI -->
-            <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall};">
-              ${buildRepeatHead(`
-              <tr>
+            <table class="rpm-keep-next" width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:0; border:${borderOuter} border-bottom:none; ${keepInsideCss} ${keepNextCss}">
+                <tr>
                 <td colspan="6" bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px;">
                   <div style="${noPara}">4. PETA JALAN PEMBAGIAN SUB-MATERI &amp; STRATEGI (PERTEMUAN 1&ndash;${safeUnits.length})</div>
                 </td>
               </tr>
+
+<table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall};">
+              
+                ${buildRepeatHead(`
               <tr bgcolor="${theme.primarySubheadBg}" style="background-color:${theme.primarySubheadBg}; color:${theme.primarySubheadText};">
                 <th style="border:${borderCell} padding:4px 6px; width:7%;">Ke-</th>
                 <th style="border:${borderCell} padding:4px 8px; width:27%; text-align:left;">Sub-Materi Spesifik</th>
@@ -5335,7 +5339,7 @@ if (el.getBoundingClientRect().width < 150) return;
             <table class="rpm-keep-next" width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; margin-bottom:${forWord ? '0' : '6px'}; ${keepInsideCss} ${keepNextCss}">
               <tr>
                 <td bgcolor="${theme.primaryMain}" style="background-color:${theme.primaryMain}; color:${theme.primaryHeaderText}; font-weight:bold; font-size:${fsHead}; padding:6px 12px; ${keepNextCss}">
-                  <div style="${noPara} ${keepNextCss}">4. LANGKAH-LANGKAH PEMBELAJARAN MENDALAM (PER PERTEMUAN)</div>
+                  <div style="${noPara} ${keepNextCss}">5. LANGKAH-LANGKAH PEMBELAJARAN MENDALAM (PER PERTEMUAN)</div>
                 </td>
               </tr>
             </table>
