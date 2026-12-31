@@ -4826,7 +4826,7 @@ if (el.getBoundingClientRect().width < 150) return;
                   ${u.diferensiasiSingkat ? `<div style="${noPara}"><b>Diferensiasi:</b> ${esc(u.diferensiasiSingkat)}</div>` : ''}
                 </td>
               </tr>
-              ${tableSpacer(1, true)}
+              ${tableSpacer(4, true)}
               <table width="100%" cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; margin-bottom:${forWord ? '0' : '12px'}; border:${borderOuter} font-size:${fsSmall};">
             
               ${buildRepeatHead(`
